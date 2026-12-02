@@ -1,0 +1,122 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowLeft, Check, ClipboardCheck, MapPin, PackageSearch, Truck, Warehouse } from "lucide-react";
+import { ETAPES, STATUTS, formatDate } from "@/lib/colis";
+import { useColis } from "./store";
+import { Badge, Portail, boutonSecondaire, carte } from "./ui";
+
+function Progression({ etape }: { etape: number }) {
+  const livre = etape === ETAPES.length - 1;
+  return (
+    <ol className="flex flex-col gap-4 sm:flex-row sm:gap-0">
+      {ETAPES.map((nom, i) => {
+        const fait = i < etape || livre;
+        const actif = i === etape && !livre;
+        return (
+          <li key={nom} aria-current={i === etape ? "step" : undefined} className="relative flex items-center gap-3 sm:flex-1 sm:flex-col sm:gap-2 sm:text-center">
+            {i > 0 && <span aria-hidden className={`absolute right-1/2 top-4 hidden h-1 w-full sm:block ${i <= etape ? "bg-brand-green" : "bg-line"}`} />}
+            <span
+              className={`relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold ${
+                fait ? "bg-cta text-white" : actif ? "bg-navy text-white ring-4 ring-navy/20" : "border-2 border-line bg-white text-body"
+              }`}
+            >
+              {fait ? <Check className="h-5 w-5" aria-label="Terminé" /> : i + 1}
+            </span>
+            <span className={`text-sm ${i <= etape ? "font-semibold text-navy" : "text-body"}`}>{nom}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function Detail({ code }: { code: string }) {
+  const c = useColis().find((x) => x.code === code);
+  const retour = (
+    <Link href="/espace" className={boutonSecondaire}>
+      <ArrowLeft className="h-4 w-4" aria-hidden />
+      Autre recherche
+    </Link>
+  );
+
+  if (!c)
+    return (
+      <div className={`${carte} mx-auto max-w-md text-center`}>
+        <PackageSearch className="mx-auto h-10 w-10 text-body" aria-hidden />
+        <h1 className="mt-3 text-xl font-bold text-navy">Colis introuvable</h1>
+        <p className="mt-2 text-sm text-body">
+          Aucun colis ne porte le numéro <strong className="font-mono">{code}</strong>. Vérifiez la saisie.
+        </p>
+        <div className="mt-5">{retour}</div>
+      </div>
+    );
+
+  const infos = [
+    { icone: Warehouse, titre: "Point de collecte", valeur: `${c.collecte}, Canada` },
+    { icone: MapPin, titre: "Destination", valeur: `${c.destination}, Madagascar` },
+    { icone: Truck, titre: "Transporteur", valeur: c.transporteur || "Pas encore attribué" },
+    { icone: ClipboardCheck, titre: "Note de vérification", valeur: c.noteVerification || "Vérification pas encore faite" },
+  ];
+  // Les notes internes ne sont jamais montrées au client.
+  const historique = c.evenements.filter((e) => !e.interne).reverse();
+
+  return (
+    <div className="space-y-6">
+      {retour}
+      <section className={carte}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="font-mono text-2xl font-bold text-navy">{c.code}</h1>
+            <p className="text-sm text-body">{c.contenu}</p>
+          </div>
+          <Badge statut={c.statut} />
+        </div>
+        <div className="mt-8">
+          <Progression etape={STATUTS[c.statut].etape} />
+        </div>
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr] lg:items-start">
+        <section className={carte}>
+          <h2 className="font-bold text-navy">Informations</h2>
+          <dl className="mt-4 space-y-4">
+            {infos.map(({ icone: Icone, titre, valeur }) => (
+              <div key={titre} className="flex gap-3">
+                <Icone className="mt-0.5 h-5 w-5 shrink-0 text-green-ink" aria-hidden />
+                <div>
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-body">{titre}</dt>
+                  <dd className="text-navy">{valeur}</dd>
+                </div>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section className={carte}>
+          <h2 className="font-bold text-navy">Historique</h2>
+          <ol className="mt-4 border-l-2 border-line">
+            {historique.map((e, i) => (
+              <li key={`${e.date}-${i}`} className="relative pb-6 pl-6 last:pb-0">
+                <span aria-hidden className={`absolute -left-[7px] top-1.5 h-3 w-3 rounded-full ${i === 0 ? "bg-cta ring-4 ring-cta/20" : "bg-mist"}`} />
+                <p className="font-semibold text-navy">{STATUTS[e.statut].label}</p>
+                <time dateTime={e.date} className="text-xs text-body">
+                  {formatDate(e.date)}
+                </time>
+                {e.note && <p className="mt-1 text-sm text-body">{e.note}</p>}
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+export default function Suivi({ code }: { code: string }) {
+  return (
+    <Portail>
+      <Detail code={code} />
+    </Portail>
+  );
+}
