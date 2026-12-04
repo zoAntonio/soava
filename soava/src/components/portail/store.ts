@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { COLIS_EXEMPLES, COMPTES, prochainCode, type Colis, type Compte, type Lang, type Statut } from "@/lib/colis";
+import { COLIS_EXEMPLES, COMPTES, prochainCode, type Colis, type Compte, type Lang, type Role, type Statut } from "@/lib/colis";
 import { paginer, type DemandePage, type Pagine } from "@/lib/pagination";
 
 // Prototype : tout vit dans le localStorage du navigateur (aucune vraie authentification).
@@ -90,6 +90,12 @@ export const useColisParCode = (code: string | null) => useListe().find((c) => c
 export function useCompteur() {
   const liste = useListe();
   return (criteres: Criteres = {}) => filtrer(liste, criteres).length;
+}
+
+export function useComptesPagines({ role, recherche = "", page, taille }: DemandePage & { role?: Role; recherche?: string } = {}): Pagine<Compte> {
+  const q = recherche.trim().toLowerCase();
+  const retenus = COMPTES.filter((c) => (!role || c.role === role) && (!q || c.nom.toLowerCase().includes(q) || c.courriel.includes(q)));
+  return paginer(retenus, { page, taille });
 }
 
 // Écriture : une opération par colis.

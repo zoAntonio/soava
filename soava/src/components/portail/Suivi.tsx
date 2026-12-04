@@ -1,9 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, ClipboardCheck, MapPin, PackageSearch, Truck, Warehouse } from "lucide-react";
 import { ETAPES, STATUTS, formatDate, nomTransporteur, tx } from "@/lib/colis";
+import { paginer } from "@/lib/pagination";
 import { Portail } from "./Coquille";
+import { Pagination } from "./Pagination";
 import { useColisParCode, useCompte, useLang } from "./store";
 import { useT } from "./textes";
 import { Badge, boutonSecondaire, carte } from "./ui";
@@ -40,6 +43,7 @@ function Detail({ code }: { code: string }) {
   const lang = useLang();
   const compte = useCompte();
   const admin = compte?.role === "admin";
+  const [page, setPage] = useState(1);
   // Un client ne voit que ses propres colis ; l'équipe admin voit tout.
   const trouve = useColisParCode(code);
   const c = trouve && (admin || trouve.client === compte?.nom) ? trouve : undefined;
@@ -69,7 +73,7 @@ function Detail({ code }: { code: string }) {
     { icone: ClipboardCheck, titre: t.suivi.note, valeur: tx(c.noteVerification, lang) || t.suivi.pasVerifie },
   ];
   // Les notes internes ne sont jamais montrées au client.
-  const historique = c.evenements.filter((e) => !e.interne).reverse();
+  const historique = paginer(c.evenements.filter((e) => !e.interne).reverse(), { page });
 
   return (
     <div className="space-y-6">
@@ -106,9 +110,9 @@ function Detail({ code }: { code: string }) {
         <section className={carte}>
           <h2 className="font-bold text-navy">{t.suivi.historique}</h2>
           <ol className="mt-4 border-l-2 border-line">
-            {historique.map((e, i) => (
+            {historique.elements.map((e, i) => (
               <li key={`${e.date}-${i}`} className="relative pb-6 pl-6 last:pb-0">
-                <span aria-hidden className={`absolute -left-[7px] top-1.5 h-3 w-3 rounded-full ${i === 0 ? "bg-cta ring-4 ring-cta/20" : "bg-mist"}`} />
+                <span aria-hidden className={`absolute -left-[7px] top-1.5 h-3 w-3 rounded-full ${historique.page === 1 && i === 0 ? "bg-cta ring-4 ring-cta/20" : "bg-mist"}`} />
                 <p className="font-semibold text-navy">{STATUTS[e.statut].label[lang]}</p>
                 <time dateTime={e.date} className="text-xs text-body">
                   {formatDate(e.date, lang)}
@@ -117,6 +121,7 @@ function Detail({ code }: { code: string }) {
               </li>
             ))}
           </ol>
+          <Pagination {...historique} onPage={setPage} />
         </section>
       </div>
     </div>
@@ -126,7 +131,7 @@ function Detail({ code }: { code: string }) {
 export default function Suivi({ code }: { code: string }) {
   return (
     <Portail>
-      <Detail code={code} />
+      <Detail key={code} code={code} />
     </Portail>
   );
 }

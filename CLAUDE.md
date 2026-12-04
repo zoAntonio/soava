@@ -33,3 +33,4 @@ Application web de suivi logistique permettant aux clients de suivre l'acheminem
 - Toujours garder les statuts et libellés compréhensibles pour des utilisateurs non techniques.
 - Chaque changement de statut doit créer une entrée horodatée dans l'historique du colis (`evenements`).
 - Privilégier des interfaces simples, responsives et rapides à valider avec le client.
+- **Pagination obligatoire** : toute récupération de liste (actuelle ou future, base de données et API comprises) renvoie une page (`Pagine<T>`, voir `soava/src/lib/pagination.ts`), jamais la liste complète. Aucune fonction « tout récupérer » ne doit être exportée ; les compteurs se calculent à part. Toute nouvelle liste à l'écran utilise le composant `Pagination`.

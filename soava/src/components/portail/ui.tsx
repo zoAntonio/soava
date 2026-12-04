@@ -5,8 +5,9 @@ import Image from "next/image";
 import { Lock, X } from "lucide-react";
 import LangSync from "@/components/LangSync";
 import { LOGO_COULEUR } from "@/lib/brand";
-import { COMPTES, STATUTS, trouverCompte, type Compte, type Statut } from "@/lib/colis";
-import { setLang, setSession, useLang } from "./store";
+import { STATUTS, trouverCompte, type Compte, type Statut } from "@/lib/colis";
+import { Pagination } from "./Pagination";
+import { setLang, setSession, useComptesPagines, useLang } from "./store";
 import { useT } from "./textes";
 
 export const champ = "w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-navy placeholder:text-body/60";
@@ -79,6 +80,8 @@ export function Connexion({ onConnecte }: { onConnecte?: (c: Compte) => void }) 
   const [courriel, setCourriel] = useState("");
   const [motDePasse, setMotDePasse] = useState("");
   const [erreur, setErreur] = useState(false);
+  const [page, setPage] = useState(1);
+  const demo = useComptesPagines({ page });
 
   return (
     <main className="grid min-h-screen flex-1 place-items-center bg-tint px-4 py-10">
@@ -127,7 +130,7 @@ export function Connexion({ onConnecte }: { onConnecte?: (c: Compte) => void }) 
         <div className="mt-6 border-t border-line pt-4">
           <p className="text-xs font-semibold text-body">{t.connexion.demo}</p>
           <ul className="mt-2 space-y-1">
-            {COMPTES.map((c) => (
+            {demo.elements.map((c) => (
               <li key={c.courriel}>
                 <button
                   type="button"
@@ -144,6 +147,7 @@ export function Connexion({ onConnecte }: { onConnecte?: (c: Compte) => void }) 
               </li>
             ))}
           </ul>
+          <Pagination {...demo} onPage={setPage} />
           <p className="mt-3 text-center text-xs text-body">{t.connexion.avertissement}</p>
         </div>
       </div>

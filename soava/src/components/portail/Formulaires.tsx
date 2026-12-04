@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import {
-  CLIENTS,
   DESTINATIONS,
   ORDRE,
   POINTS_COLLECTE,
@@ -13,9 +12,12 @@ import {
   nomTransporteur,
   tx,
   type Colis,
+  type Compte,
   type Statut,
 } from "@/lib/colis";
-import { ajouterColis, modifierColis, useLang } from "./store";
+import { paginer } from "@/lib/pagination";
+import { Pagination } from "./Pagination";
+import { ajouterColis, modifierColis, useComptesPagines, useLang } from "./store";
 import { useT } from "./textes";
 import { Modale, bouton, boutonSecondaire, champ } from "./ui";
 
@@ -44,6 +46,8 @@ export function MiseAJour({ colis, onClose, onFait }: Props & { colis: Colis }) 
   const [transporteur, setTransporteur] = useState(colis.transporteur);
   const [commentaire, setCommentaire] = useState("");
   const [interne, setInterne] = useState(false);
+  const [page, setPage] = useState(1);
+  const historique = paginer([...colis.evenements].reverse(), { page });
 
   const inchange = statut === colis.statut && transporteur === colis.transporteur && !commentaire.trim();
   // À partir de l'expédition, le transporteur est obligatoire.
@@ -105,7 +109,7 @@ export function MiseAJour({ colis, onClose, onFait }: Props & { colis: Colis }) 
       <details className="mt-5 border-t border-line pt-4 text-sm">
         <summary className="cursor-pointer font-semibold">{t.form.historiqueComplet} ({colis.evenements.length})</summary>
         <ul className="mt-3 space-y-3">
-          {[...colis.evenements].reverse().map((e, i) => (
+          {historique.elements.map((e, i) => (
             <li key={`${e.date}-${i}`}>
               <p className="font-semibold">
                 {STATUTS[e.statut].label[lang]}
@@ -116,8 +120,56 @@ export function MiseAJour({ colis, onClose, onFait }: Props & { colis: Colis }) 
             </li>
           ))}
         </ul>
+        <Pagination {...historique} onPage={setPage} />
       </details>
     </Modale>
+  );
+}
+
+/** Choix d'un client : recherche et pages, jamais la liste entière dans le menu. */
+function ChoixClient() {
+  const t = useT();
+  const [recherche, setRecherche] = useState("");
+  const [page, setPage] = useState(1);
+  const [choisi, setChoisi] = useState<Compte | null>(null);
+  const resultat = useComptesPagines({ role: "client", recherche, page });
+  // Le client retenu reste proposé même s'il n'est pas sur la page affichée.
+  const options = choisi && !resultat.elements.some((c) => c.courriel === choisi.courriel) ? [choisi, ...resultat.elements] : resultat.elements;
+
+  return (
+    <div className="space-y-2">
+      <input
+        type="search"
+        value={recherche}
+        onChange={(e) => {
+          setRecherche(e.target.value);
+          setPage(1);
+        }}
+        // Entrée sert à chercher, pas à enregistrer le colis.
+        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+        aria-label={t.form.chercherClient}
+        placeholder={t.form.chercherClient}
+        className={champ}
+      />
+      <label className={etiquette}>
+        {t.form.client}
+        <select
+          name="client"
+          required
+          value={choisi?.nom ?? ""}
+          onChange={(e) => setChoisi(options.find((c) => c.nom === e.target.value) ?? null)}
+          className={`${champ} mt-1 font-normal`}
+        >
+          <option value="">{resultat.total ? t.form.choisirClient : t.form.aucunClient}</option>
+          {options.map((c) => (
+            <option key={c.courriel} value={c.nom}>
+              {c.nom} ({c.courriel})
+            </option>
+          ))}
+        </select>
+      </label>
+      <Pagination {...resultat} onPage={setPage} />
+    </div>
   );
 }
 
@@ -146,16 +198,7 @@ export function NouveauColis({ onClose, onFait }: Props) {
           onFait(`${t.form.cree} ${code}`);
         }}
       >
-        <label className={etiquette}>
-          {t.form.client}
-          <select name="client" className={`${champ} mt-1 font-normal`}>
-            {CLIENTS.map((c) => (
-              <option key={c.courriel} value={c.nom}>
-                {c.nom} ({c.courriel})
-              </option>
-            ))}
-          </select>
-        </label>
+        <ChoixClient />
         <label className={etiquette}>
           {t.form.contenu}
           <input name="contenu" required pattern=".*\S.*" className={`${champ} mt-1 font-normal`} />

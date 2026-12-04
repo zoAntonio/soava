@@ -39,7 +39,6 @@ export const COMPTES: Compte[] = [
   { courriel: "client2@demo.soava", motDePasse: "demo1234", nom: "Client exemple B", role: "client" },
   { courriel: "admin@demo.soava", motDePasse: "demo1234", nom: "Équipe SOAVA", role: "admin" },
 ];
-export const CLIENTS = COMPTES.filter((c) => c.role === "client");
 export const trouverCompte = (courriel: string, motDePasse: string) =>
   COMPTES.find((c) => c.courriel === courriel.trim().toLowerCase() && c.motDePasse === motDePasse);
 

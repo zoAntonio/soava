@@ -4,11 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 import { Portail } from "@/components/portail/Coquille";
 import { Pagination } from "@/components/portail/Pagination";
-import { useColisPagines, useCompteur } from "@/components/portail/store";
+import { useColisPagines, useCompteur, useComptesPagines } from "@/components/portail/store";
 import { useT } from "@/components/portail/textes";
 import { carte, titrePage } from "@/components/portail/ui";
-import { CLIENTS, ORDRE, type Compte } from "@/lib/colis";
-import { paginer } from "@/lib/pagination";
+import { ORDRE, type Compte } from "@/lib/colis";
 
 const EN_COURS = ORDRE.filter((s) => s !== "LIVRE");
 
@@ -41,7 +40,7 @@ function Fiche({ client }: { client: Compte }) {
 function Clients() {
   const t = useT();
   const [page, setPage] = useState(1);
-  const resultat = paginer(CLIENTS, { page });
+  const resultat = useComptesPagines({ role: "client", page });
 
   return (
     <div className="space-y-6">

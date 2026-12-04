@@ -16,8 +16,8 @@ const eslintConfig = defineConfig([
           patterns: [
             {
               group: ["**/colis"],
-              importNames: ["COLIS_EXEMPLES"],
-              message: "Lecture directe interdite : utiliser useColisPagines / useActivite (components/portail/store).",
+              importNames: ["COLIS_EXEMPLES", "COMPTES"],
+              message: "Lecture directe interdite : utiliser useColisPagines / useActivite / useComptesPagines (components/portail/store).",
             },
           ],
         },
