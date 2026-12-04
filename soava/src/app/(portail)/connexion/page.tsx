@@ -5,5 +5,5 @@ import { Connexion } from "@/components/portail/ui";
 
 export default function Page() {
   const router = useRouter();
-  return <Connexion onConnecte={(role) => router.push(role === "admin" ? "/admin" : "/espace")} />;
+  return <Connexion onConnecte={(c) => router.push(c.role === "admin" ? "/admin" : "/suivi")} />;
 }

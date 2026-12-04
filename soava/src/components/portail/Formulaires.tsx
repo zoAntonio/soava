@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  CLIENTS,
   DESTINATIONS,
   ORDRE,
   POINTS_COLLECTE,
@@ -9,11 +10,13 @@ import {
   TRANSPORTEURS,
   appliquerMaj,
   formatDate,
-  prochainCode,
+  nomTransporteur,
+  tx,
   type Colis,
   type Statut,
 } from "@/lib/colis";
-import { enregistrerColis, useColis } from "./store";
+import { ajouterColis, modifierColis, useLang } from "./store";
+import { useT } from "./textes";
 import { Modale, bouton, boutonSecondaire, champ } from "./ui";
 
 const etiquette = "block text-sm font-semibold text-navy";
@@ -21,10 +24,11 @@ const etiquette = "block text-sm font-semibold text-navy";
 type Props = { onClose: () => void; onFait: (message: string) => void };
 
 function Actions({ onClose, libelle, desactive }: { onClose: () => void; libelle: string; desactive?: boolean }) {
+  const t = useT();
   return (
     <div className="flex justify-end gap-2 pt-2">
       <button type="button" onClick={onClose} className={boutonSecondaire}>
-        Annuler
+        {t.form.annuler}
       </button>
       <button type="submit" disabled={desactive} className={bouton}>
         {libelle}
@@ -34,7 +38,8 @@ function Actions({ onClose, libelle, desactive }: { onClose: () => void; libelle
 }
 
 export function MiseAJour({ colis, onClose, onFait }: Props & { colis: Colis }) {
-  const liste = useColis();
+  const t = useT();
+  const lang = useLang();
   const [statut, setStatut] = useState<Statut>(colis.statut);
   const [transporteur, setTransporteur] = useState(colis.transporteur);
   const [commentaire, setCommentaire] = useState("");
@@ -45,68 +50,69 @@ export function MiseAJour({ colis, onClose, onFait }: Props & { colis: Colis }) 
   const transporteurRequis = ORDRE.indexOf(statut) >= ORDRE.indexOf("EN_TRANSIT");
 
   return (
-    <Modale titre={`Mettre à jour ${colis.code}`} onClose={onClose}>
+    <Modale titre={`${t.form.titreMaj} ${colis.code}`} onClose={onClose}>
       <form
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
-          const maj = appliquerMaj(colis, { statut, transporteur, commentaire, interne }, new Date().toISOString());
-          enregistrerColis(liste.map((c) => (c.code === colis.code ? maj : c)));
-          onFait(`${colis.code} mis à jour : ${STATUTS[statut].label}.`);
+          modifierColis(appliquerMaj(colis, { statut, transporteur, commentaire, interne }, new Date().toISOString()));
+          onFait(`${colis.code} ${t.form.misAJour} ${STATUTS[statut].label[lang]}.`);
         }}
       >
         <label className={etiquette}>
-          Statut
+          {t.form.statut}
           <select value={statut} onChange={(e) => setStatut(e.target.value as Statut)} className={`${champ} mt-1 font-normal`}>
             {ORDRE.map((s) => (
               <option key={s} value={s}>
-                {STATUTS[s].label}
+                {STATUTS[s].label[lang]}
               </option>
             ))}
           </select>
         </label>
         <label className={etiquette}>
-          Transporteur {transporteurRequis && <span className="font-normal text-body">(obligatoire)</span>}
+          {t.form.transporteur} {transporteurRequis && <span className="font-normal text-body">{t.form.obligatoire}</span>}
           <select required={transporteurRequis} value={transporteur} onChange={(e) => setTransporteur(e.target.value)} className={`${champ} mt-1 font-normal`}>
-            <option value="">Pas encore attribué</option>
-            {TRANSPORTEURS.map((t) => (
-              <option key={t}>{t}</option>
+            <option value="">{t.suivi.pasTransporteur}</option>
+            {TRANSPORTEURS.map((nom) => (
+              <option key={nom} value={nom}>
+                {nomTransporteur(nom, lang)}
+              </option>
             ))}
           </select>
         </label>
         <label className={etiquette}>
-          Commentaire de vérification ou de suivi
+          {t.form.commentaire}
           <textarea
             rows={3}
             value={commentaire}
             onChange={(e) => setCommentaire(e.target.value)}
-            placeholder="Ex. Emballage intact, contenu conforme."
+            placeholder={t.form.exempleCommentaire}
             className={`${champ} mt-1 font-normal`}
           />
         </label>
         <label className="flex items-center gap-2 text-sm text-navy">
           <input type="checkbox" checked={interne} onChange={(e) => setInterne(e.target.checked)} className="h-4 w-4" />
-          Note interne (le client ne la voit pas)
+          {t.form.interne}
         </label>
         {/* Une note interne seule ne doit pas masquer au client un changement de statut. */}
         {interne && statut !== colis.statut && (
-          <p className="text-sm text-orange-800">Le client verra le nouveau statut, mais pas ce commentaire.</p>
+          <p className="text-sm text-orange-800">{t.form.avisInterne}</p>
         )}
 
-        <Actions onClose={onClose} libelle="Enregistrer" desactive={inchange} />
+        <Actions onClose={onClose} libelle={t.form.enregistrer} desactive={inchange} />
       </form>
 
       <details className="mt-5 border-t border-line pt-4 text-sm">
-        <summary className="cursor-pointer font-semibold">Historique complet ({colis.evenements.length})</summary>
+        <summary className="cursor-pointer font-semibold">{t.form.historiqueComplet} ({colis.evenements.length})</summary>
         <ul className="mt-3 space-y-3">
           {[...colis.evenements].reverse().map((e, i) => (
             <li key={`${e.date}-${i}`}>
               <p className="font-semibold">
-                {STATUTS[e.statut].label}
-                {e.interne && <span className="ml-2 rounded bg-orange-100 px-1.5 py-0.5 text-xs text-orange-800">Interne</span>}
+                {STATUTS[e.statut].label[lang]}
+                {e.interne && <span className="ml-2 rounded bg-orange-100 px-1.5 py-0.5 text-xs text-orange-800">{t.form.badgeInterne}</span>}
               </p>
-              <p className="text-xs text-body">{formatDate(e.date)}</p>
-              {e.note && <p className="text-body">{e.note}</p>}
+              <p className="text-xs text-body">{formatDate(e.date, lang)}</p>
+              {e.note && <p className="text-body">{tx(e.note, lang)}</p>}
             </li>
           ))}
         </ul>
@@ -116,46 +122,47 @@ export function MiseAJour({ colis, onClose, onFait }: Props & { colis: Colis }) 
 }
 
 export function NouveauColis({ onClose, onFait }: Props) {
-  const liste = useColis();
+  const t = useT();
 
   return (
-    <Modale titre="Nouveau colis" onClose={onClose}>
+    <Modale titre={t.admin.nouveau} onClose={onClose}>
       <form
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
           const valeur = (cle: string) => String(f.get(cle) ?? "").trim();
-          const code = prochainCode(liste);
           const statut: Statut = "EN_ATTENTE_COLLECTE";
-          enregistrerColis([
-            {
-              code,
-              client: valeur("client"),
-              contenu: valeur("contenu"),
-              collecte: valeur("collecte"),
-              destination: valeur("destination"),
-              transporteur: "",
-              statut,
-              noteVerification: "",
-              evenements: [{ date: new Date().toISOString(), statut, note: "Colis enregistré.", interne: false }],
-            },
-            ...liste,
-          ]);
-          onFait(`Colis ${code} enregistré.`);
+          const code = ajouterColis({
+            client: valeur("client"),
+            contenu: valeur("contenu"),
+            collecte: valeur("collecte"),
+            destination: valeur("destination"),
+            transporteur: "",
+            statut,
+            noteVerification: "",
+            evenements: [{ date: new Date().toISOString(), statut, note: { fr: "Colis enregistré.", en: "Parcel registered." }, interne: false }],
+          });
+          onFait(`${t.form.cree} ${code}`);
         }}
       >
         <label className={etiquette}>
-          Nom du client
-          <input name="client" required pattern=".*\S.*" className={`${champ} mt-1 font-normal`} />
+          {t.form.client}
+          <select name="client" className={`${champ} mt-1 font-normal`}>
+            {CLIENTS.map((c) => (
+              <option key={c.courriel} value={c.nom}>
+                {c.nom} ({c.courriel})
+              </option>
+            ))}
+          </select>
         </label>
         <label className={etiquette}>
-          Contenu du colis
+          {t.form.contenu}
           <input name="contenu" required pattern=".*\S.*" className={`${champ} mt-1 font-normal`} />
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className={etiquette}>
-            Point de collecte
+            {t.suivi.collecte}
             <select name="collecte" className={`${champ} mt-1 font-normal`}>
               {POINTS_COLLECTE.map((v) => (
                 <option key={v}>{v}</option>
@@ -163,7 +170,7 @@ export function NouveauColis({ onClose, onFait }: Props) {
             </select>
           </label>
           <label className={etiquette}>
-            Destination
+            {t.suivi.destination}
             <select name="destination" className={`${champ} mt-1 font-normal`}>
               {DESTINATIONS.map((v) => (
                 <option key={v}>{v}</option>
@@ -171,7 +178,7 @@ export function NouveauColis({ onClose, onFait }: Props) {
             </select>
           </label>
         </div>
-        <Actions onClose={onClose} libelle="Enregistrer le colis" />
+        <Actions onClose={onClose} libelle={t.form.enregistrerColis} />
       </form>
     </Modale>
   );

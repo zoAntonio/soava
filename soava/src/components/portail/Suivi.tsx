@@ -2,15 +2,19 @@
 
 import Link from "next/link";
 import { ArrowLeft, Check, ClipboardCheck, MapPin, PackageSearch, Truck, Warehouse } from "lucide-react";
-import { ETAPES, STATUTS, formatDate } from "@/lib/colis";
-import { useColis } from "./store";
-import { Badge, Portail, boutonSecondaire, carte } from "./ui";
+import { ETAPES, STATUTS, formatDate, nomTransporteur, tx } from "@/lib/colis";
+import { Portail } from "./Coquille";
+import { useColisParCode, useCompte, useLang } from "./store";
+import { useT } from "./textes";
+import { Badge, boutonSecondaire, carte } from "./ui";
 
 function Progression({ etape }: { etape: number }) {
-  const livre = etape === ETAPES.length - 1;
+  const t = useT();
+  const etapes = ETAPES[useLang()];
+  const livre = etape === etapes.length - 1;
   return (
     <ol className="flex flex-col gap-4 sm:flex-row sm:gap-0">
-      {ETAPES.map((nom, i) => {
+      {etapes.map((nom, i) => {
         const fait = i < etape || livre;
         const actif = i === etape && !livre;
         return (
@@ -21,7 +25,7 @@ function Progression({ etape }: { etape: number }) {
                 fait ? "bg-cta text-white" : actif ? "bg-navy text-white ring-4 ring-navy/20" : "border-2 border-line bg-white text-body"
               }`}
             >
-              {fait ? <Check className="h-5 w-5" aria-label="Terminé" /> : i + 1}
+              {fait ? <Check className="h-5 w-5" aria-label={t.suivi.termine} /> : i + 1}
             </span>
             <span className={`text-sm ${i <= etape ? "font-semibold text-navy" : "text-body"}`}>{nom}</span>
           </li>
@@ -32,11 +36,17 @@ function Progression({ etape }: { etape: number }) {
 }
 
 function Detail({ code }: { code: string }) {
-  const c = useColis().find((x) => x.code === code);
+  const t = useT();
+  const lang = useLang();
+  const compte = useCompte();
+  const admin = compte?.role === "admin";
+  // Un client ne voit que ses propres colis ; l'équipe admin voit tout.
+  const trouve = useColisParCode(code);
+  const c = trouve && (admin || trouve.client === compte?.nom) ? trouve : undefined;
   const retour = (
-    <Link href="/espace" className={boutonSecondaire}>
+    <Link href={admin ? "/admin/colis" : "/mes-colis"} className={boutonSecondaire}>
       <ArrowLeft className="h-4 w-4" aria-hidden />
-      Autre recherche
+      {admin ? t.nav.colis : t.suivi.retour}
     </Link>
   );
 
@@ -44,19 +54,19 @@ function Detail({ code }: { code: string }) {
     return (
       <div className={`${carte} mx-auto max-w-md text-center`}>
         <PackageSearch className="mx-auto h-10 w-10 text-body" aria-hidden />
-        <h1 className="mt-3 text-xl font-bold text-navy">Colis introuvable</h1>
+        <h1 className="mt-3 text-xl font-bold text-navy">{t.suivi.introuvable}</h1>
         <p className="mt-2 text-sm text-body">
-          Aucun colis ne porte le numéro <strong className="font-mono">{code}</strong>. Vérifiez la saisie.
+          {t.suivi.aucunNumero} <strong className="font-mono">{code}</strong>. {t.suivi.verifiez}
         </p>
         <div className="mt-5">{retour}</div>
       </div>
     );
 
   const infos = [
-    { icone: Warehouse, titre: "Point de collecte", valeur: `${c.collecte}, Canada` },
-    { icone: MapPin, titre: "Destination", valeur: `${c.destination}, Madagascar` },
-    { icone: Truck, titre: "Transporteur", valeur: c.transporteur || "Pas encore attribué" },
-    { icone: ClipboardCheck, titre: "Note de vérification", valeur: c.noteVerification || "Vérification pas encore faite" },
+    { icone: Warehouse, titre: t.suivi.collecte, valeur: `${c.collecte}, Canada` },
+    { icone: MapPin, titre: t.suivi.destination, valeur: `${c.destination}, Madagascar` },
+    { icone: Truck, titre: t.suivi.transporteur, valeur: nomTransporteur(c.transporteur, lang) || t.suivi.pasTransporteur },
+    { icone: ClipboardCheck, titre: t.suivi.note, valeur: tx(c.noteVerification, lang) || t.suivi.pasVerifie },
   ];
   // Les notes internes ne sont jamais montrées au client.
   const historique = c.evenements.filter((e) => !e.interne).reverse();
@@ -68,7 +78,7 @@ function Detail({ code }: { code: string }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="font-mono text-2xl font-bold text-navy">{c.code}</h1>
-            <p className="text-sm text-body">{c.contenu}</p>
+            <p className="text-sm text-body">{tx(c.contenu, lang)}</p>
           </div>
           <Badge statut={c.statut} />
         </div>
@@ -79,7 +89,7 @@ function Detail({ code }: { code: string }) {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr] lg:items-start">
         <section className={carte}>
-          <h2 className="font-bold text-navy">Informations</h2>
+          <h2 className="font-bold text-navy">{t.suivi.informations}</h2>
           <dl className="mt-4 space-y-4">
             {infos.map(({ icone: Icone, titre, valeur }) => (
               <div key={titre} className="flex gap-3">
@@ -94,16 +104,16 @@ function Detail({ code }: { code: string }) {
         </section>
 
         <section className={carte}>
-          <h2 className="font-bold text-navy">Historique</h2>
+          <h2 className="font-bold text-navy">{t.suivi.historique}</h2>
           <ol className="mt-4 border-l-2 border-line">
             {historique.map((e, i) => (
               <li key={`${e.date}-${i}`} className="relative pb-6 pl-6 last:pb-0">
                 <span aria-hidden className={`absolute -left-[7px] top-1.5 h-3 w-3 rounded-full ${i === 0 ? "bg-cta ring-4 ring-cta/20" : "bg-mist"}`} />
-                <p className="font-semibold text-navy">{STATUTS[e.statut].label}</p>
+                <p className="font-semibold text-navy">{STATUTS[e.statut].label[lang]}</p>
                 <time dateTime={e.date} className="text-xs text-body">
-                  {formatDate(e.date)}
+                  {formatDate(e.date, lang)}
                 </time>
-                {e.note && <p className="mt-1 text-sm text-body">{e.note}</p>}
+                {e.note && <p className="mt-1 text-sm text-body">{tx(e.note, lang)}</p>}
               </li>
             ))}
           </ol>
