@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Calculateur de Frais d’Envoi</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #007bff, #00c6ff);
+  margin: 0;
+  padding: 20px;
+}
+
+.container {
+  max-width: 420px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+h2 {
+  text-align: center;
+  color: #333;
+}
+
+label {
+  font-weight: bold;
+  display: block;
+  margin-top: 10px;
+}
+
+input, select {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+button {
+  margin-top: 15px;
+  width: 100%;
+  padding: 12px;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #0056b3;
+}
+
+.result {
+  margin-top: 20px;
+  padding: 15px;
+  background: #f1f8ff;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.total {
+  margin-top: 10px;
+  font-size: 20px;
+  color: green;
+  font-weight: bold;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Calculateur de Frais d’Envoi</h2>
+
+<label>Zone :</label>
+<select id="zone">
+  <option value="1">Zone 1</option>
+  <option value="2">Zone 2</option>
+  <option value="3">Zone 3</option>
+  <option value="4">Zone 4</option>
+  <option value="5">Zone 5</option>
+  <option value="6">Zone 6</option>
+  <option value="7">Zone 7</option>
+  <option value="8">Zone 8</option>
+</select>
+
+<label>Poids réel (kg) :</label>
+<input type="number" id="weight" step="0.1">
+
+<label>Longueur (cm) :</label>
+<input type="number" id="length">
+
+<label>Largeur (cm) :</label>
+<input type="number" id="width">
+
+<label>Hauteur (cm) :</label>
+<input type="number" id="height">
+
+<button onclick="calculate()">Calculer</button>
+
+<div class="result" id="result"></div>
+</div>
+
+<script>
+function calculate() {
+
+  let weight = parseFloat(document.getElementById("weight").value);
+  let L = parseFloat(document.getElementById("length").value);
+  let W = parseFloat(document.getElementById("width").value);
+  let H = parseFloat(document.getElementById("height").value);
+  let zone = document.getElementById("zone").value;
+
+  if (!weight || !L || !W || !H) {
+    alert("Veuillez remplir tous les champs");
+    return;
+  }
+
+  let volumetric = (L * W * H) / 5000;
+  let chargeable = Math.max(weight, volumetric);
+
+  let baseRate = {
+    1: 70000,
+    2: 75000,
+    3: 79000,
+    4: 90000,
+    5: 100000,
+    6: 110000,
+    7: 120000,
+    8: 140000
+  };
+
+  let dhl = baseRate[zone] * chargeable;
+  let fuel = dhl * 0.48;
+  let profit = 105000 + (chargeable * 16000);
+  let total = dhl + fuel + profit;
+
+  total = Math.ceil(total / 100) * 100;
+
+  document.getElementById("result").innerHTML = `
+    📦 Poids réel : ${weight} kg<br>
+    📐 Poids volumétrique : ${volumetric.toFixed(2)} kg<br>
+    ⚖️ Poids facturé : ${chargeable.toFixed(2)} kg<br><br>
+
+    🚚 Prix transport : ${dhl.toLocaleString()} Ar<br>
+    ⛽ Surcharge carburant (48%) : ${fuel.toLocaleString()} Ar<br>
+    💼 Bénéfice : ${profit.toLocaleString()} Ar<br><br>
+
+    <div class="total">TOTAL : ${total.toLocaleString()} Ar</div>
+  `;
+}
+</script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Calculateur de Frais d’Envoi</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #007bff, #00c6ff);
+  margin: 0;
+  padding: 20px;
+}
+
+.container {
+  max-width: 420px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+h2 {
+  text-align: center;
+  color: #333;
+}
+
+label {
+  font-weight: bold;
+  display: block;
+  margin-top: 10px;
+}
+
+input, select {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+button {
+  margin-top: 15px;
+  width: 100%;
+  padding: 12px;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #0056b3;
+}
+
+.result {
+  margin-top: 20px;
+  padding: 15px;
+  background: #f1f8ff;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.total {
+  margin-top: 10px;
+  font-size: 20px;
+  color: green;
+  font-weight: bold;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Calculateur de Frais d’Envoi</h2>
+
+<label>Zone :</label>
+<select id="zone">
+  <option value="1">Zone 1</option>
+  <option value="2">Zone 2</option>
+  <option value="3">Zone 3</option>
+  <option value="4">Zone 4</option>
+  <option value="5">Zone 5</option>
+  <option value="6">Zone 6</option>
+  <option value="7">Zone 7</option>
+  <option value="8">Zone 8</option>
+</select>
+
+<label>Poids réel (kg) :</label>
+<input type="number" id="weight" step="0.1">
+
+<label>Longueur (cm) :</label>
+<input type="number" id="length">
+
+<label>Largeur (cm) :</label>
+<input type="number" id="width">
+
+<label>Hauteur (cm) :</label>
+<input type="number" id="height">
+
+<button onclick="calculate()">Calculer</button>
+
+<div class="result" id="result"></div>
+</div>
+
+<script>
+function calculate() {
+
+  let weight = parseFloat(document.getElementById("weight").value);
+  let L = parseFloat(document.getElementById("length").value);
+  let W = parseFloat(document.getElementById("width").value);
+  let H = parseFloat(document.getElementById("height").value);
+  let zone = document.getElementById("zone").value;
+
+  if (!weight || !L || !W || !H) {
+    alert("Veuillez remplir tous les champs");
+    return;
+  }
+
+  let volumetric = (L * W * H) / 5000;
+  let chargeable = Math.max(weight, volumetric);
+
+  let baseRate = {
+    1: 70000,
+    2: 75000,
+    3: 79000,
+    4: 90000,
+    5: 100000,
+    6: 110000,
+    7: 120000,
+    8: 140000
+  };
+
+  let dhl = baseRate[zone] * chargeable;
+  let fuel = dhl * 0.48;
+  let profit = 105000 + (chargeable * 16000);
+  let total = dhl + fuel + profit;
+
+  total = Math.ceil(total / 100) * 100;
+
+  document.getElementById("result").innerHTML = `
+    📦 Poids réel : ${weight} kg<br>
+    📐 Poids volumétrique : ${volumetric.toFixed(2)} kg<br>
+    ⚖️ Poids facturé : ${chargeable.toFixed(2)} kg<br><br>
+
+    🚚 Prix transport : ${dhl.toLocaleString()} Ar<br>
+    ⛽ Surcharge carburant (48%) : ${fuel.toLocaleString()} Ar<br>
+    💼 Bénéfice : ${profit.toLocaleString()} Ar<br><br>
+
+    <div class="total">TOTAL : ${total.toLocaleString()} Ar</div>
+  `;
+}
+</script>
+
+</body>
+</html>
