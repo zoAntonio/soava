@@ -42,7 +42,7 @@ export const company = {
   name: "SOAVA Global Logistics Inc.",
   shortName: "SOAVA",
   tagline: "Beyond Borders",
-  email: "falitianandisa@gmail.com",
+  email: "info@soavagroup.com",
   offices,
 };
 
