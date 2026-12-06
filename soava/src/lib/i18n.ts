@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export type Lang = "fr" | "en";
-export type Route = "home" | "about" | "contact";
+export type Route = "home" | "about" | "contact" | "devis" | "confidentialite";
 
 type Item = { title: string; text: string };
 type PageMeta = { title: string; description: string };
@@ -11,7 +11,7 @@ export type Dict = {
   locale: string;
   meta: Record<Route, PageMeta>;
   skip: string;
-  nav: { poles: string; about: string; contact: string };
+  nav: { poles: string; about: string; contact: string; devis: string; suivi: string };
   menuOpen: string;
   switchLabel: string;
   cta: { divisions: string; contact: string; learnMore: string };
@@ -44,7 +44,8 @@ export type Dict = {
     qrAlt: string;
     qrDownload: string;
   };
-  footer: { tagline: string; offices: string; navigate: string; rights: string };
+  devis: Record<"title" | "text" | "pays" | "choisirPays" | "poids" | "longueur" | "largeur" | "hauteur" | "calculer" | "resultat" | "poidsReel" | "poidsVolumetrique" | "poidsFacture" | "total" | "note" | "demander" | "coordonnees" | "nom" | "courriel" | "telephone" | "envoyer" | "envoi" | "merci" | "erreur" | "suiviTitre" | "suiviTexte" | "suiviChamp" | "suiviBouton" | "destinataire" | "destNom" | "destTelephone" | "destRue" | "destVille" | "destCode" | "articles" | "articleDesc" | "articleQte" | "articleValeur" | "articleAjouter" | "articleRetirer" | "articleAide" | "motif" | "motifChoisir" | "motifCadeau" | "motifPersonnel" | "motifVente" | "interdit" | "remarque" | "bureaux" | "delai", string>;
+  footer: { tagline: string; offices: string; navigate: string; rights: string; privacy: string };
   logoAlt: string;
 };
 
@@ -67,9 +68,17 @@ export const dict: Record<Lang, Dict> = {
         title: "Contact | Soava Group",
         description: "Écrivez à Soava Group ou appelez l'un de nos bureaux : Ottawa, Montréal ou Québec.",
       },
+      devis: {
+        title: "Estimer le prix d'un envoi | Soava Express",
+        description: "Calculez en quelques secondes le prix de votre colis ou de vos bagages, puis demandez votre devis.",
+      },
+      confidentialite: {
+        title: "Politique de confidentialité | Soava Group",
+        description: "Les renseignements que Soava recueille, pourquoi, et comment exercer vos droits (LPRPDE et Loi 25).",
+      },
     },
     skip: "Aller au contenu",
-    nav: { poles: "Pôles d'activités", about: "À propos", contact: "Contact" },
+    nav: { poles: "Pôles d'activités", about: "À propos", contact: "Contact", devis: "Devis", suivi: "Suivre un colis" },
     menuOpen: "Ouvrir le menu",
     switchLabel: "Changer la langue",
     cta: { divisions: "Nos pôles d'activités", contact: "Nous contacter", learnMore: "En savoir plus" },
@@ -156,11 +165,64 @@ export const dict: Record<Lang, Dict> = {
       qrAlt: "QR code vers le site Soava",
       qrDownload: "Télécharger le QR code",
     },
+    devis: {
+      title: "Estimez le prix de votre envoi",
+      text: "Indiquez ce que vous envoyez : le prix s'affiche tout de suite. S'il vous convient, demandez votre devis et nous vous confirmons le prix final par courriel.",
+      pays: "Pays de destination",
+      choisirPays: "Choisir un pays",
+      poids: "Poids (kg)",
+      longueur: "Longueur (cm)",
+      largeur: "Largeur (cm)",
+      hauteur: "Hauteur (cm)",
+      calculer: "Calculer le prix",
+      resultat: "Votre estimation",
+      poidsReel: "Poids réel",
+      poidsVolumetrique: "Poids volumétrique",
+      poidsFacture: "Poids facturé",
+      total: "Prix estimé",
+      note: "Prix indicatif, transport et surcharge carburant compris. Le prix final vous est confirmé après vérification du colis.",
+      demander: "Demander mon devis",
+      coordonnees: "Vos coordonnées",
+      nom: "Nom complet",
+      courriel: "Courriel",
+      telephone: "Téléphone",
+      envoyer: "Envoyer ma demande",
+      envoi: "Envoi…",
+      merci: "Demande envoyée. Nous vérifions votre envoi et vous répondons par courriel avec le prix final.",
+      erreur: "L'envoi a échoué. Réessayez, ou écrivez-nous directement.",
+      suiviTitre: "Votre colis est déjà parti ?",
+      suiviTexte: "Nos envois passent par DHL : suivez votre colis sur leur site avec votre numéro de suivi.",
+      suiviChamp: "Numéro de suivi DHL",
+      suiviBouton: "Suivre sur DHL",
+      destinataire: "Personne qui reçoit le colis",
+      destNom: "Nom du destinataire",
+      destTelephone: "Téléphone du destinataire",
+      destRue: "Adresse (numéro et rue)",
+      destVille: "Ville",
+      destCode: "Quartier ou code postal",
+      articles: "Contenu du colis",
+      articleDesc: "Description précise",
+      articleQte: "Quantité",
+      articleValeur: "Valeur unitaire (CAD)",
+      articleAjouter: "Ajouter un article",
+      articleRetirer: "Retirer",
+      articleAide: "Soyez précis : « vêtements en coton », pas « divers ». La douane l'exige.",
+      motif: "Motif de l'envoi",
+      motifChoisir: "Choisir un motif",
+      motifCadeau: "Cadeau",
+      motifPersonnel: "Effets personnels",
+      motifVente: "Marchandise vendue",
+      interdit: "Je confirme que le colis ne contient aucun article interdit (produits dangereux, argent, armes, etc.).",
+      remarque: "Remarque (facultatif)",
+      bureaux: "Apportez votre colis à l'un de nos bureaux :",
+      delai: "Délai de livraison : 8 à 9 jours ouvrables.",
+    },
     footer: {
       tagline: "Soava Group, fondé et basé en Ontario, tourné vers le monde.",
       offices: "Bureaux",
       navigate: "Navigation",
       rights: "Tous droits réservés.",
+      privacy: "Politique de confidentialité",
     },
     logoAlt: "Soava Global Logistics Inc., Beyond Borders",
   },
@@ -182,9 +244,17 @@ export const dict: Record<Lang, Dict> = {
         title: "Contact | Soava Group",
         description: "Write to Soava Group or call one of our offices: Ottawa, Montréal or Québec.",
       },
+      devis: {
+        title: "Estimate your shipping price | Soava Express",
+        description: "Get the price of your parcel or luggage in seconds, then request your quote.",
+      },
+      confidentialite: {
+        title: "Privacy policy | Soava Group",
+        description: "What information Soava collects, why, and how to exercise your rights (PIPEDA and Law 25).",
+      },
     },
     skip: "Skip to content",
-    nav: { poles: "Divisions", about: "About", contact: "Contact" },
+    nav: { poles: "Divisions", about: "About", contact: "Contact", devis: "Get a quote", suivi: "Track a parcel" },
     menuOpen: "Open menu",
     switchLabel: "Change language",
     cta: { divisions: "Our divisions", contact: "Contact us", learnMore: "Learn more" },
@@ -271,17 +341,73 @@ export const dict: Record<Lang, Dict> = {
       qrAlt: "QR code to the Soava website",
       qrDownload: "Download the QR code",
     },
+    devis: {
+      title: "Estimate your shipping price",
+      text: "Tell us what you are sending and the price shows right away. If it suits you, request your quote and we will confirm the final price by email.",
+      pays: "Destination country",
+      choisirPays: "Choose a country",
+      poids: "Weight (kg)",
+      longueur: "Length (cm)",
+      largeur: "Width (cm)",
+      hauteur: "Height (cm)",
+      calculer: "Calculate the price",
+      resultat: "Your estimate",
+      poidsReel: "Actual weight",
+      poidsVolumetrique: "Volumetric weight",
+      poidsFacture: "Billed weight",
+      total: "Estimated price",
+      note: "Indicative price, transport and fuel surcharge included. We confirm the final price after checking your shipment.",
+      demander: "Request my quote",
+      coordonnees: "Your details",
+      nom: "Full name",
+      courriel: "Email",
+      telephone: "Phone",
+      envoyer: "Send my request",
+      envoi: "Sending…",
+      merci: "Request sent. We will check your shipment and email you the final price.",
+      erreur: "Sending failed. Try again, or write to us directly.",
+      suiviTitre: "Already shipped?",
+      suiviTexte: "Our shipments go through DHL: track your parcel on their site with your tracking number.",
+      suiviChamp: "DHL tracking number",
+      suiviBouton: "Track on DHL",
+      destinataire: "Person receiving the parcel",
+      destNom: "Recipient's name",
+      destTelephone: "Recipient's phone",
+      destRue: "Address (number and street)",
+      destVille: "City",
+      destCode: "District or postal code",
+      articles: "Parcel contents",
+      articleDesc: "Precise description",
+      articleQte: "Quantity",
+      articleValeur: "Unit value (CAD)",
+      articleAjouter: "Add an item",
+      articleRetirer: "Remove",
+      articleAide: "Be specific: “cotton clothing”, not “misc”. Customs requires it.",
+      motif: "Reason for shipping",
+      motifChoisir: "Choose a reason",
+      motifCadeau: "Gift",
+      motifPersonnel: "Personal effects",
+      motifVente: "Goods sold",
+      interdit: "I confirm the parcel contains no prohibited items (dangerous goods, cash, weapons, etc.).",
+      remarque: "Note (optional)",
+      bureaux: "Bring your parcel to one of our offices:",
+      delai: "Delivery time: 8 to 9 business days.",
+    },
     footer: {
       tagline: "Soava Group, founded and based in Ontario, facing the world.",
       offices: "Offices",
       navigate: "Navigate",
       rights: "All rights reserved.",
+      privacy: "Privacy policy",
     },
     logoAlt: "Soava Global Logistics Inc., Beyond Borders",
   },
 };
 
-const paths: Record<Route, string> = { home: "", about: "/about", contact: "/contact" };
+const paths: Record<Route, string> = { home: "", about: "/about", contact: "/contact", devis: "/devis", confidentialite: "/confidentialite" };
+
+/** Page de suivi DHL : tous les envois Soava passent par DHL. */
+export const dhlSuivi = (lang: Lang) => `https://www.dhl.com/ca-${lang}/home/tracking.html`;
 
 export function routeHref(lang: Lang, route: Route, hash = "") {
   const base = lang === "en" ? "/en" : "";

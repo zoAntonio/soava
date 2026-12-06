@@ -19,8 +19,7 @@ const fr = {
   nav: {
     menu: "Menu",
     rechercher: "Rechercher",
-    mesColis: "Mes colis",
-    historique: "Historique",
+    suiviDhl: "Suivi sur DHL",
     tableau: "Tableau de bord",
     colis: "Colis",
     clients: "Clients",
@@ -36,10 +35,8 @@ const fr = {
     suivre: "Suivre",
     rapides: "Accès rapide à vos colis",
   },
-  mesColis: { titre: "Mes colis", enCours: "En cours", livres: "Livrés", aucun: "Aucun colis pour le moment." },
-  historique: { titre: "Historique", texte: "Tout ce qui s'est passé sur vos colis, du plus récent au plus ancien." },
   suivi: {
-    retour: "Mes colis",
+    retour: "Rechercher",
     introuvable: "Colis introuvable",
     aucunNumero: "Aucun colis ne porte le numéro",
     verifiez: "Vérifiez la saisie.",
@@ -121,8 +118,7 @@ const en: typeof fr = {
   nav: {
     menu: "Menu",
     rechercher: "Search",
-    mesColis: "My parcels",
-    historique: "History",
+    suiviDhl: "Track on DHL",
     tableau: "Dashboard",
     colis: "Parcels",
     clients: "Customers",
@@ -138,10 +134,8 @@ const en: typeof fr = {
     suivre: "Track",
     rapides: "Quick access to your parcels",
   },
-  mesColis: { titre: "My parcels", enCours: "In progress", livres: "Delivered", aucun: "No parcels yet." },
-  historique: { titre: "History", texte: "Everything that happened to your parcels, newest first." },
   suivi: {
-    retour: "My parcels",
+    retour: "Search",
     introuvable: "Parcel not found",
     aucunNumero: "No parcel has the number",
     verifiez: "Please check what you typed.",

@@ -48,7 +48,7 @@ function Detail({ code }: { code: string }) {
   const trouve = useColisParCode(code);
   const c = trouve && (admin || trouve.client === compte?.nom) ? trouve : undefined;
   const retour = (
-    <Link href={admin ? "/admin/colis" : "/mes-colis"} className={boutonSecondaire}>
+    <Link href={admin ? "/admin/colis" : "/suivi"} className={boutonSecondaire}>
       <ArrowLeft className="h-4 w-4" aria-hidden />
       {admin ? t.nav.colis : t.suivi.retour}
     </Link>
