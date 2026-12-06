@@ -1,36 +1,53 @@
-# Contexte du Projet — Suivi de Colis (Canada -> Madagascar)
+# Contexte du Projet — Soava : devis et expédition de colis (Canada -> Madagascar)
 
 ## Vision & Objectif
-Application web de suivi logistique permettant aux clients de suivre l'acheminement de leurs colis achetés au Canada jusqu'à leur livraison à Madagascar.
+Site web permettant à un client d'estimer le prix d'un envoi du Canada vers Madagascar, de demander un devis, de le payer en ligne, puis de suivre son colis. Soava ne suit pas lui-même le colis : l'expédition passe par le compte DHL du frère, et le suivi se fait sur le site du transporteur (plus tard, peut-être directement sur notre site via l'API).
 
-## Flux Métier
-1. **Achat & Collecte (Canada)** : Le client achète au Canada ; l'équipe admin réceptionne le colis dans un point de collecte.
-2. **Vérification (Admin)** : Une équipe vérifie l'état et la conformité du colis.
-3. **Expédition (Fournisseur/Transporteur)** : Remise du colis à un prestataire externe (ex. DHL, FedEx, fret) pour l'envoi vers Madagascar.
-4. **Réception & Livraison (Madagascar)** : Arrivée, dédouanement et remise au client final.
+## Feuille de route métier (processus complet)
+1. **Le client fait sa demande** : il indique ce qu'il envoie (un colis, poids, dimensions, pays de destination). Le site affiche une **estimation du prix** calculée d'après la grille tarifaire (marge incluse). Il remplit ses coordonnées (sans adresse de ramassage) et envoie une **demande de devis**.
+2. **Le frère reçoit et valide** : il reçoit une notification, vérifie le contenu, le poids réel, les articles interdits ou restreints et la douane du pays de destination, puis confirme le prix final (ou l'ajuste si l'estimation diffère de la réalité).
+3. **Le client accepte et paie** : il reçoit le devis final par courriel, accepte et **paie via Stripe**. Le paiement engage la commande.
+4. **Le frère organise l'expédition** : il commande chez DHL (ou un autre transporteur) avec son propre compte client, obtient l'étiquette et le numéro de suivi ; le client a déposé son colis à un bureau (pas de ramassage).
+5. **Suivi** : le numéro de suivi est transmis au client, qui suit son colis via le lien vers la page de suivi du transporteur. À l'arrivée, le frère clôture la commande. En cas de problème (retard, perte, dommage, frais de douane imprévus), il fait le lien entre le client et le transporteur.
 
-## Rôles Utilisateurs
-- **Client** : Recherche un colis par code de suivi (et/ou via son espace), consulte le statut actuel, le transporteur et l'historique chronologique des étapes.
-- **Administrateur / Équipe** : Enregistre les colis, met à jour les statuts, renseigne les résultats de vérification, associe le transporteur/fournisseur et ajoute des notes de suivi visibles ou internes.
+Résumé : Estimation → demande de devis → validation par le frère → paiement → expédition chez DHL → suivi → livraison.
 
-## Cycle de Vie des Colis (Statuts MVP)
-1. `EN_ATTENTE_COLLECTE` — En attente de dépôt / collecte au Canada
-2. `RECU_CANADA` — Reçu au point de collecte (Canada)
-3. `EN_VERIFICATION` — En cours de vérification (état / conformité)
-4. `PRET_EXPEDITION` — Vérifié / Prêt pour expédition
-5. `EN_TRANSIT` — Remis au transporteur / En transit vers Madagascar
-6. `ARRIVE_MADAGASCAR` — Arrivé à Madagascar / Dédouanement
-7. `PRET_LIVRAISON` — Prêt pour retrait / En cours de livraison
-8. `LIVRE` — Livré au client
+## Rôles
+- **Client** : estime, demande un devis, accepte et paie, suit son colis chez le transporteur.
+- **Le frère (équipe Soava)** : valide ou ajuste le devis, organise l'expédition avec son compte DHL, transmet le numéro de suivi, clôture la commande et gère les litiges.
+
+## Prototype du portail de suivi (hors périmètre actuel)
+Le dossier `soava/src/portail/` (pages `suivi`, `admin`, `connexion` sous `app/(portail)`) est un prototype antérieur : suivi interne d'un colis par code, statuts `EN_ATTENTE_COLLECTE` → `RECU_CANADA` → `EN_VERIFICATION` → `PRET_EXPEDITION` → `EN_TRANSIT` → `ARRIVE_MADAGASCAR` → `PRET_LIVRAISON` → `LIVRE`, données fictives dans le `localStorage`. Ce n'est **pas** le produit visé : ne pas le développer davantage sans décision explicite. Tant qu'il existe, chaque changement de statut y crée une entrée horodatée (`evenements`).
 
 ## Architecture & Déploiement
 - **Hébergement applicatif** : Vercel (architecture stateless/serverless — ne pas dépendre d'un système de fichiers local persistant).
 - **Domaine** : Géré via Hostinger (DNS pointant vers Vercel).
-- **Priorité actuelle** : Construction des maquettes / prototypes d'écrans clés avant le développement complet du MVP (vertical slice).
 - **Code applicatif** : dossier `soava/` (Next.js) — voir aussi `soava/AGENTS.md`.
+- **Organisation de `soava/src/`** : `app/` (routes, fichiers `page.tsx` minces ; `app/en/` double les pages en anglais), `components/site/` (corps de page : accueil, à propos, contact, devis, confidentialité, formulaire `Calculateur`), `components/ui/` (briques partagées : `Shell`, `Sections`, `QrCard`, `LangSync`, `RevealInit`, `Interactions`), `lib/` (code commun au site : `i18n`, `company`, `brand`, `photos`, `tarifs`, `confidentialite`, `pagination`), `portail/` (prototype ci-dessus, avec ses données `colis.ts`).
 
 ## Règles de Développement
-- Toujours garder les statuts et libellés compréhensibles pour des utilisateurs non techniques.
-- Chaque changement de statut doit créer une entrée horodatée dans l'historique du colis (`evenements`).
+- Toujours garder les libellés compréhensibles pour des utilisateurs non techniques.
 - Privilégier des interfaces simples, responsives et rapides à valider avec le client.
+- **Confort d'utilisation (UX)** : respecter la loi de Fitts (toute cible cliquable ≥ 44 px, action principale grande et proche), la loi de Hick (peu de choix à la fois : étapes courtes, un seul bouton principal par écran) et le seuil de Doherty (retour visuel < 400 ms, état de chargement immédiat). Mouvements dans `soava/src/app/globals.css` (pulse au clic, ressort, masque d'image, flou derrière les fenêtres) ; respecter `prefers-reduced-motion`.
 - **Pagination obligatoire** : toute récupération de liste (actuelle ou future, base de données et API comprises) renvoie une page (`Pagine<T>`, voir `soava/src/lib/pagination.ts`), jamais la liste complète. Aucune fonction « tout récupérer » ne doit être exportée ; les compteurs se calculent à part. Toute nouvelle liste à l'écran utilise le composant `Pagination`.
+- **Skill UX/UI** : `.claude/skills/ux-ui/SKILL.md` détaille les règles et les classes à utiliser ; le consulter avant tout écran, formulaire, liste, image ou fenêtre.
+- **Calcul des prix = secret commercial** : tarifs, surcharge et marge ne doivent pas arriver dans le navigateur (voir « À faire »).
+
+## Fonctionnement du devis (état au 6 décembre 2026)
+Flux : le client estime son prix sur `/devis` → remplit un formulaire en 3 étapes (client, destinataire, contenu) → fenêtre de confirmation avec récapitulatif → envoi par courriel à l'équipe (Resend) → le frère valide ou ajuste → paiement Stripe (à venir) → expédition DHL avec son propre compte → suivi sur le site de DHL.
+- **Calcul** : `soava/src/lib/tarifs.ts` (zone du pays × poids facturé = max(réel, volumétrique L×l×h/5000) ; surcharge carburant 48 % ; marge 105 000 + 16 000 × kg ; total arrondi aux 100 Ar supérieurs). Test : `node --test src/lib/tarifs.test.ts`.
+- **Envoi** : `soava/src/app/api/devis/route.ts` valide tout, recalcule le prix côté serveur et envoie le courriel. Variables dans `soava/.env.local` : `RESEND_API_KEY`, `DEVIS_DESTINATAIRE` (test : ogs508184@gmail.com), `DEVIS_EXPEDITEUR` (vide tant que le domaine n'est pas vérifié chez Resend ; sans domaine, Resend n'envoie qu'au titulaire du compte).
+- **Formulaire** : `soava/src/components/site/Calculateur.tsx`. Colis unique, pas de ramassage (le client apporte le colis à un bureau, donc pas d'adresse client), pas de « type d'envoi ». Contenu détaillé (description, quantité, valeur en CAD) et motif exigés pour la douane. Délai affiché : 8 à 9 jours ouvrables.
+- **Suivi** : pages « mes colis » et « historique » supprimées ; lien vers le suivi DHL (`dhlSuivi()` dans `i18n.ts`).
+- **Images** : photos importées via `soava/src/lib/photos.ts` (flou de chargement), qualité 75, tailles limitées à 1920 px ; logos avec `sizes`. Le masque d'image s'applique à l'image, jamais au cadre observé (sinon elle reste invisible).
+- **Confidentialité** : `soava/src/lib/confidentialite.ts`, calquée sur l'avis de DHL Express Canada (expéditeur/destinataire, contrôle des sanctions, durée, droits). Un lien vers cette politique figure dans la fenêtre de confirmation.
+
+## À faire / points ouverts
+- **Déplacer le calcul sur le serveur** (ex. `src/app/api/estimation/route.ts`) : aujourd'hui `Calculateur.tsx` (client) importe `tarifs.ts`, donc tarifs, zones et marge sont lisibles par les visiteurs. Ne laisser au navigateur que la liste des pays. Prévoir une limite de requêtes.
+- **Base de données** (décision prise : stocker les demandes, le courriel reste une alerte) : choisir un hébergeur Postgres (région canadienne si possible), numéro de référence par demande, accès admin protégé, suppression/export sur demande. Aucune donnée de carte (Stripe).
+- **Politique de confidentialité** : fixer la durée de conservation des devis sans suite (« [À DÉFINIR] mois » dans le texte), confirmer le responsable (info@soavagroup.com), faire relire par un juriste avant la mise en ligne.
+- **Questions à confirmer avec le frère** : la grille Excel « Zone Nopat Madagascar » est-elle bien dans le sens Canada → Madagascar ? Le poids facturé n'est pas arrondi aux 0,5 kg comme chez DHL. Point de départ des 8–9 jours ouvrables. Valeurs déclarées en CAD. Liste des articles interdits (texte minimal).
+- **Courriel réel** : l'envoi via Resend n'a pas encore été testé de bout en bout ; vérifier le domaine (DNS chez Hostinger) avant la production.
+- **Revue visuelle** : les effets UX et la fenêtre de confirmation n'ont pas été vus dans un navigateur ; les valider à l'écran.
+- **Stripe** (paiement après validation du devis) : non commencé.
+- **Suivi sur notre site** (plus tard) : afficher l'état du colis directement via l'API du transporteur, au lieu du simple lien vers DHL.
