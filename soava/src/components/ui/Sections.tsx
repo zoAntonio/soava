@@ -4,7 +4,7 @@ import { dict, routeHref, type Lang } from "@/lib/i18n";
 import { EMBLEME } from "@/lib/brand";
 import { PHOTOS } from "@/lib/photos";
 
-export const num = (i: number) => String(i + 1).padStart(2, "0");
+const num = (i: number) => String(i + 1).padStart(2, "0");
 
 export function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return (

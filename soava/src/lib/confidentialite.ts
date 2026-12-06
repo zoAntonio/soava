@@ -16,16 +16,25 @@ export const confidentialite: Record<Lang, { titre: string; maj: string; intro: 
       {
         titre: "Les renseignements que nous recueillons",
         texte: [
-          "Lors d'une demande de devis ou d'un message : votre nom, courriel, téléphone, adresses de ramassage et de livraison, et la description du contenu de l'envoi.",
-          "Lors du suivi de vos colis : les informations liées à votre envoi (statut, transporteur, historique des étapes).",
+          "Cette politique s'applique aux expéditeurs (les personnes qui nous confient un colis), aux destinataires (les personnes qui le reçoivent) et aux visiteurs qui nous écrivent.",
+          "Lors d'une demande de devis : votre nom, courriel et téléphone ; le nom, le téléphone et l'adresse de livraison du destinataire ; la description détaillée du contenu (articles, quantités, valeurs) et le motif de l'envoi, exigés par la douane ; les dimensions et le poids du colis.",
+          "Lors du suivi de vos colis : les informations liées à votre envoi (numéro de suivi, statut, transporteur, historique des étapes, preuve de livraison).",
           "Nous ne vous demandons aucun renseignement de paiement sur ce site.",
+        ],
+      },
+      {
+        titre: "Renseignements sur le destinataire",
+        texte: [
+          "Le destinataire ne remplit pas lui-même le formulaire : c'est l'expéditeur qui nous transmet son nom, son téléphone et son adresse. L'expéditeur s'engage à nous fournir des renseignements exacts et à avoir le droit de les communiquer.",
+          "Le destinataire dispose des mêmes droits que toute autre personne (voir « Vos droits »).",
         ],
       },
       {
         titre: "Pourquoi nous les utilisons",
         texte: [
           "Uniquement pour répondre à votre demande, établir votre devis, organiser, expédier et livrer votre colis, vous informer de son avancement et respecter nos obligations légales (douane, comptabilité).",
-          "Nous ne vendons jamais vos renseignements et ne les utilisons pas pour de la publicité.",
+          "Contrôle des envois : comme les transporteurs, nous devons vérifier que le colis ne contient rien d'interdit et que les personnes concernées ne figurent pas sur une liste de sanctions. Un envoi peut être retenu le temps de cette vérification, et nous pouvons vous demander une pièce d'identité pour la compléter.",
+          "Nous ne vendons jamais vos renseignements et ne les utilisons pas pour de la publicité. Nous ne prenons aucune décision automatisée qui aurait des conséquences juridiques pour vous.",
         ],
       },
       {
@@ -37,27 +46,29 @@ export const confidentialite: Record<Lang, { titre: string; maj: string; intro: 
       {
         titre: "Avec qui nous les partageons",
         texte: [
-          "Avec les transporteurs et partenaires nécessaires à l'envoi (par exemple DHL, et nos partenaires de livraison et de dédouanement à Madagascar), ainsi que les autorités douanières lorsque la loi l'exige.",
-          "Avec nos fournisseurs techniques : hébergement du site (Vercel) et envoi de courriels (Resend). Ces services peuvent stocker ou traiter des données à l'extérieur du Québec et du Canada, notamment aux États-Unis. Nous nous assurons qu'ils offrent une protection adéquate.",
+          "Nous ne transmettons que ce qui est nécessaire à chaque étape : avec les transporteurs et partenaires de l'envoi (par exemple DHL, et nos partenaires de livraison et de dédouanement à Madagascar), et avec les autorités douanières ou publiques lorsque la loi l'exige ou pour des raisons de sécurité.",
+          "Avec nos fournisseurs techniques : hébergement du site (Vercel), envoi de courriels (Resend) et conservation des demandes (hébergeur de notre base de données). Ces services peuvent stocker ou traiter des données à l'extérieur du Québec et du Canada, notamment aux États-Unis. Quand des données quittent le Canada, nous nous assurons par contrat que la protection reste adéquate.",
         ],
       },
       {
         titre: "Durée de conservation",
         texte: [
-          "Nous conservons vos renseignements le temps nécessaire à la réalisation du service et aux obligations légales (comptabilité, douane), puis nous les détruisons ou les anonymisons.",
+          "Nous conservons vos renseignements aussi longtemps que nécessaire pour réaliser le service, exécuter nos contrats et respecter la loi (comptabilité, douane). Les durées peuvent varier selon les pays concernés. Nous cherchons à les réduire chaque fois que la loi et les contrats le permettent.",
+          "Les renseignements d'une demande de devis qui n'aboutit pas sont supprimés après [À DÉFINIR] mois. Les renseignements recueillis avec votre consentement sont conservés jusqu'à ce que vous le retiriez ou qu'ils ne soient plus nécessaires. Ensuite, nous les détruisons ou les anonymisons.",
         ],
       },
       {
         titre: "Sécurité",
         texte: [
-          "Nous appliquons des mesures raisonnables pour protéger vos renseignements (connexion chiffrée, accès limité à l'équipe). En cas d'incident présentant un risque de préjudice sérieux, nous avisons les personnes concernées et les autorités compétentes (Commissariat à la protection de la vie privée du Canada, Commission d'accès à l'information du Québec).",
+          "Nous appliquons des mesures raisonnables pour protéger vos renseignements (connexion chiffrée, chiffrement des données conservées lorsque c'est possible, accès limité à l'équipe et protégé par connexion, jamais de coordonnées de carte conservées chez nous). En cas d'incident présentant un risque de préjudice sérieux, nous avisons les personnes concernées et les autorités compétentes (Commissariat à la protection de la vie privée du Canada, Commission d'accès à l'information du Québec).",
         ],
       },
       {
         titre: "Vos droits",
         texte: [
-          "Vous pouvez demander d'accéder à vos renseignements, de les corriger, de retirer votre consentement ou, au Québec, de demander leur suppression ou leur transmission dans un format technologique structuré.",
-          "Nous répondons dans les 30 jours.",
+          "Vous pouvez demander d'accéder à vos renseignements, de les corriger, de vous opposer à certains usages, de limiter leur utilisation, de retirer votre consentement ou, au Québec, de demander leur suppression ou leur transmission dans un format technologique structuré.",
+          "Si vous demandez la suppression, nous ne gardons que le strict minimum exigé par la loi ou nécessaire pour ne plus vous contacter. Si vous refaites appel à nous, vous serez traité comme un nouveau client.",
+          "Pour protéger vos renseignements, nous devons confirmer votre identité avant de donner suite à une demande. Nous répondons dans les 30 jours.",
         ],
       },
       {
@@ -88,16 +99,25 @@ export const confidentialite: Record<Lang, { titre: string; maj: string; intro: 
       {
         titre: "What we collect",
         texte: [
-          "When you request a quote or send a message: your name, email, phone, pickup and delivery addresses, and a description of what you are shipping.",
-          "When you track your parcels: the information tied to your shipment (status, carrier, step history).",
+          "This policy applies to shippers (people who hand us a parcel), recipients (people who receive it) and visitors who write to us.",
+          "When you request a quote: your name, email and phone; the recipient's name, phone and delivery address; a detailed description of the contents (items, quantities, values) and the reason for shipping, which customs requires; and the parcel's size and weight.",
+          "When you track your parcels: the information tied to your shipment (tracking number, status, carrier, step history, proof of delivery).",
           "We do not ask for any payment information on this site.",
+        ],
+      },
+      {
+        titre: "Recipient information",
+        texte: [
+          "The recipient does not fill in the form: the shipper gives us their name, phone and address. The shipper commits to giving us accurate information and to being entitled to share it.",
+          "Recipients have the same rights as anyone else (see “Your rights”).",
         ],
       },
       {
         titre: "Why we use it",
         texte: [
           "Only to answer your request, prepare your quote, organize, ship and deliver your parcel, keep you informed of its progress and meet our legal obligations (customs, accounting).",
-          "We never sell your information and do not use it for advertising.",
+          "Shipment screening: like carriers, we must check that a parcel contains nothing prohibited and that the people involved are not on a sanctions list. A shipment may be held while this check is done, and we may ask for an identity document to complete it.",
+          "We never sell your information and do not use it for advertising. We make no automated decisions that would have legal consequences for you.",
         ],
       },
       {
@@ -109,27 +129,29 @@ export const confidentialite: Record<Lang, { titre: string; maj: string; intro: 
       {
         titre: "Who we share it with",
         texte: [
-          "With the carriers and partners needed for the shipment (for example DHL, and our delivery and customs partners in Madagascar), and with customs authorities where the law requires.",
-          "With our technical providers: site hosting (Vercel) and email delivery (Resend). These services may store or process data outside Quebec and Canada, including in the United States. We make sure they provide adequate protection.",
+          "We share only what each step needs: with the carriers and partners involved in the shipment (for example DHL, and our delivery and customs partners in Madagascar), and with customs or public authorities where the law requires it or for security reasons.",
+          "With our technical providers: site hosting (Vercel), email delivery (Resend) and storage of requests (our database host). These services may store or process data outside Quebec and Canada, including in the United States. When data leaves Canada, we make sure by contract that protection remains adequate.",
         ],
       },
       {
         titre: "How long we keep it",
         texte: [
-          "We keep your information as long as needed to deliver the service and meet legal obligations (accounting, customs), then destroy or anonymize it.",
+          "We keep your information as long as needed to deliver the service, perform our contracts and meet legal obligations (accounting, customs). Periods may vary by country. We try to shorten them whenever the law and contracts allow.",
+          "Information from a quote request that does not go ahead is deleted after [TO BE DEFINED] months. Information collected with your consent is kept until you withdraw it or it is no longer needed. After that, we destroy or anonymize it.",
         ],
       },
       {
         titre: "Security",
         texte: [
-          "We take reasonable measures to protect your information (encrypted connection, access limited to our team). If an incident creates a risk of serious harm, we notify the people concerned and the authorities (Office of the Privacy Commissioner of Canada, Quebec's Commission d'accès à l'information).",
+          "We take reasonable measures to protect your information (encrypted connection, encryption of stored data where possible, access limited to our team and protected by login, no card details ever stored by us). If an incident creates a risk of serious harm, we notify the people concerned and the authorities (Office of the Privacy Commissioner of Canada, Quebec's Commission d'accès à l'information).",
         ],
       },
       {
         titre: "Your rights",
         texte: [
-          "You may ask to access or correct your information, withdraw your consent or, in Quebec, ask for its deletion or its transfer in a structured technological format.",
-          "We reply within 30 days.",
+          "You may ask to access or correct your information, object to certain uses, limit how it is used, withdraw your consent or, in Quebec, ask for its deletion or its transfer in a structured technological format.",
+          "If you ask for deletion, we keep only the bare minimum required by law or needed so that we do not contact you again. If you use our services again, you will be treated as a new customer.",
+          "To protect your information, we must confirm your identity before acting on a request. We reply within 30 days.",
         ],
       },
       {

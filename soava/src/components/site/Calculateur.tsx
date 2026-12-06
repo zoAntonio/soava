@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Loader2, Plus } from "lucide-react";
 import { addressLine, company } from "@/lib/company";
-import type { Dict, Lang } from "@/lib/i18n";
+import { routeHref, type Dict, type Lang } from "@/lib/i18n";
 import { estimer, PAYS, zoneDe } from "@/lib/tarifs";
 
 const champ = "mt-1.5 w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-navy placeholder:text-body/60";
@@ -392,6 +392,11 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
               {ligne(t.motif, libelleMotif[recap.motif])}
               {ligne(t.remarque, recap.remarque)}
             </dl>
+
+            <p className="mt-5 text-xs text-body">
+              {t.confidentialiteTexte}
+              <a href={routeHref(lang, "confidentialite")} target="_blank" rel="noopener noreferrer" className="font-semibold underline">{t.confidentialiteLien}</a>.
+            </p>
 
             {etat === "erreur" && <p role="alert" className="mt-4 text-sm font-semibold text-brand-red">{t.erreur}</p>}
             <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

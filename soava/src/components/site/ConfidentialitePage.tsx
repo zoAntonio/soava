@@ -1,5 +1,5 @@
-import Shell from "@/components/Shell";
-import { Eyebrow, Heading } from "@/components/Sections";
+import Shell from "@/components/ui/Shell";
+import { Eyebrow, Heading } from "@/components/ui/Sections";
 import { confidentialite } from "@/lib/confidentialite";
 import type { Lang } from "@/lib/i18n";
 

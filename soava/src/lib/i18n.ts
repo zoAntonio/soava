@@ -44,7 +44,7 @@ export type Dict = {
     qrAlt: string;
     qrDownload: string;
   };
-  devis: Record<"title" | "text" | "pays" | "choisirPays" | "poids" | "longueur" | "largeur" | "hauteur" | "calculer" | "resultat" | "poidsReel" | "poidsVolumetrique" | "poidsFacture" | "total" | "note" | "demander" | "coordonnees" | "nom" | "courriel" | "telephone" | "envoyer" | "envoi" | "merci" | "erreur" | "suiviTitre" | "suiviTexte" | "suiviChamp" | "suiviBouton" | "destinataire" | "destNom" | "destTelephone" | "destRue" | "destVille" | "destCode" | "articles" | "articleDesc" | "articleQte" | "articleValeur" | "articleAjouter" | "articleRetirer" | "articleAide" | "motif" | "motifChoisir" | "motifCadeau" | "motifPersonnel" | "motifVente" | "interdit" | "remarque" | "bureaux" | "delai" | "etape" | "sur" | "continuer" | "retourEtape" | "verifier" | "recapTitre" | "recapTexte" | "modifier" | "confirmer" | "valeurTotale", string>;
+  devis: Record<"title" | "text" | "pays" | "choisirPays" | "poids" | "longueur" | "largeur" | "hauteur" | "calculer" | "resultat" | "poidsReel" | "poidsVolumetrique" | "poidsFacture" | "total" | "note" | "demander" | "coordonnees" | "nom" | "courriel" | "telephone" | "envoyer" | "envoi" | "merci" | "erreur" | "suiviTitre" | "suiviTexte" | "suiviChamp" | "suiviBouton" | "destinataire" | "destNom" | "destTelephone" | "destRue" | "destVille" | "destCode" | "articles" | "articleDesc" | "articleQte" | "articleValeur" | "articleAjouter" | "articleRetirer" | "articleAide" | "motif" | "motifChoisir" | "motifCadeau" | "motifPersonnel" | "motifVente" | "interdit" | "remarque" | "bureaux" | "delai" | "etape" | "sur" | "continuer" | "retourEtape" | "verifier" | "recapTitre" | "recapTexte" | "modifier" | "confirmer" | "valeurTotale" | "confidentialiteLien" | "confidentialiteTexte", string>;
   footer: { tagline: string; offices: string; navigate: string; rights: string; privacy: string };
   logoAlt: string;
 };
@@ -226,6 +226,8 @@ export const dict: Record<Lang, Dict> = {
       modifier: "Modifier",
       confirmer: "Confirmer et envoyer",
       valeurTotale: "Valeur totale déclarée",
+      confidentialiteTexte: "Ces informations sont utilisées uniquement pour traiter votre demande, selon notre ",
+      confidentialiteLien: "politique de confidentialité",
     },
     footer: {
       tagline: "Soava Group, fondé et basé en Ontario, tourné vers le monde.",
@@ -412,6 +414,8 @@ export const dict: Record<Lang, Dict> = {
       modifier: "Edit",
       confirmer: "Confirm and send",
       valeurTotale: "Total declared value",
+      confidentialiteTexte: "This information is used only to process your request, as described in our ",
+      confidentialiteLien: "privacy policy",
     },
     footer: {
       tagline: "Soava Group, founded and based in Ontario, facing the world.",

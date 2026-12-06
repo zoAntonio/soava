@@ -5,18 +5,16 @@ import QRCode from "qrcode";
 
 // QR code généré à partir de l'adresse réelle du site (marche en local comme en ligne).
 export default function QrCard({ alt, download }: { alt: string; download: string }) {
-  const [url, setUrl] = useState("");
-  const [png, setPng] = useState("");
+  const [{ url, png }, setQr] = useState({ url: "", png: "" });
 
   useEffect(() => {
     const u = window.location.origin;
-    setUrl(u);
     QRCode.toDataURL(u, {
       width: 640,
       margin: 1,
       errorCorrectionLevel: "H",
       color: { dark: "#0a1633", light: "#ffffff" },
-    }).then(setPng);
+    }).then((png) => setQr({ url: u, png }));
   }, []);
 
   return (

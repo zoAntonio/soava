@@ -1,6 +1,6 @@
-import Shell from "@/components/Shell";
-import Calculateur from "@/components/Calculateur";
-import { Eyebrow, Heading } from "@/components/Sections";
+import Shell from "@/components/ui/Shell";
+import Calculateur from "@/components/site/Calculateur";
+import { Eyebrow, Heading } from "@/components/ui/Sections";
 import { dhlSuivi, dict, type Lang } from "@/lib/i18n";
 
 export default function DevisPage({ lang }: { lang: Lang }) {

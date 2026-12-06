@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
-import { STATUTS, nomTransporteur, tx, type Colis } from "@/lib/colis";
+import { STATUTS, nomTransporteur, tx, type Colis } from "@/portail/colis";
 import type { DemandePage } from "@/lib/pagination";
 import { useColisPagines, useCompte, useLang, type Criteres } from "./store";
 import { Progression } from "./Suivi";

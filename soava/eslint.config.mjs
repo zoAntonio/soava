@@ -5,10 +5,10 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Pagination obligatoire : les listes se lisent via components/portail/store (voir lib/pagination).
+  // Pagination obligatoire : les listes se lisent via portail/store (voir lib/pagination).
   {
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/components/portail/store.ts"],
+    ignores: ["src/portail/store.ts"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -17,7 +17,7 @@ const eslintConfig = defineConfig([
             {
               group: ["**/colis"],
               importNames: ["COLIS_EXEMPLES", "COMPTES"],
-              message: "Lecture directe interdite : utiliser useColisPagines / useActivite / useComptesPagines (components/portail/store).",
+              message: "Lecture directe interdite : utiliser useColisPagines / useActivite / useComptesPagines (portail/store).",
             },
           ],
         },

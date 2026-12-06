@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import { Montserrat, Public_Sans, Geist_Mono } from "next/font/google";
-import Interactions from "@/components/Interactions";
+import Interactions from "@/components/ui/Interactions";
 import "./globals.css";
 
 // Montserrat reprend la forme des lettres du logo SOAVA pour les titres.

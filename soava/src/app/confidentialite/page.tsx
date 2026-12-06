@@ -1,4 +1,4 @@
-import ConfidentialitePage from "@/components/ConfidentialitePage";
+import ConfidentialitePage from "@/components/site/ConfidentialitePage";
 import { pageMetadata } from "@/lib/i18n";
 
 export const metadata = pageMetadata("fr", "confidentialite");

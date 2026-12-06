@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Lock, X } from "lucide-react";
-import LangSync from "@/components/LangSync";
+import LangSync from "@/components/ui/LangSync";
 import { LOGO_COULEUR } from "@/lib/brand";
-import { STATUTS, trouverCompte, type Compte, type Statut } from "@/lib/colis";
+import { STATUTS, trouverCompte, type Compte, type Statut } from "@/portail/colis";
 import { Pagination } from "./Pagination";
 import { setLang, setSession, useComptesPagines, useLang } from "./store";
 import { useT } from "./textes";

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { PHOTOS } from "@/lib/photos";
-import Shell from "@/components/Shell";
-import { Band, Eyebrow, Heading, Values, Visual } from "@/components/Sections";
+import Shell from "@/components/ui/Shell";
+import { Band, Eyebrow, Heading, Values, Visual } from "@/components/ui/Sections";
 import { dict, routeHref, type Lang } from "@/lib/i18n";
 
 export default function AboutPage({ lang }: { lang: Lang }) {

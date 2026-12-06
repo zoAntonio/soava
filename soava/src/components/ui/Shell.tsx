@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import LangSync from "@/components/LangSync";
-import RevealInit from "@/components/RevealInit";
+import LangSync from "@/components/ui/LangSync";
+import RevealInit from "@/components/ui/RevealInit";
 import { addressLine, company, telHref } from "@/lib/company";
 import { dhlSuivi, dict, routeHref, type Lang, type Route } from "@/lib/i18n";
 import { LOGO_BLANC, LOGO_COULEUR } from "@/lib/brand";
@@ -28,7 +28,6 @@ export const icons = {
   card: icon(<><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="11" r="2" /><path d="M6 16c.5-1.5 1.7-2 3-2s2.5.5 3 2M15 10h3M15 13h3" /></>),
 };
 
-export const tel = telHref;
 
 function Flag({ lang }: { lang: Lang }) {
   return (
@@ -182,7 +181,7 @@ export default function Shell({
                   <li key={o.label}>
                     <p className="font-semibold text-white">{o.label}</p>
                     <p>{addressLine(o)}</p>
-                    <a href={tel(o.phone)} className="hover:underline">{o.phone}</a>
+                    <a href={telHref(o.phone)} className="hover:underline">{o.phone}</a>
                   </li>
                 ))}
               </ul>

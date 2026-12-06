@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PHOTOS } from "@/lib/photos";
-import Shell from "@/components/Shell";
-import { Band, Divisions, Eyebrow, Heading, Visual } from "@/components/Sections";
+import Shell from "@/components/ui/Shell";
+import { Band, Divisions, Eyebrow, Heading, Visual } from "@/components/ui/Sections";
 import { dict, routeHref, type Lang } from "@/lib/i18n";
 
 export default function HomePage({ lang }: { lang: Lang }) {

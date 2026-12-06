@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
-import { Portail } from "@/components/portail/Coquille";
-import { CarteColis, useMesColis } from "@/components/portail/Liste";
-import { useT } from "@/components/portail/textes";
-import { bouton, champ, titrePage } from "@/components/portail/ui";
+import { Portail } from "@/portail/Coquille";
+import { CarteColis, useMesColis } from "@/portail/Liste";
+import { useT } from "@/portail/textes";
+import { bouton, champ, titrePage } from "@/portail/ui";
 
 function Recherche() {
   const t = useT();

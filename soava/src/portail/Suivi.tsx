@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, ClipboardCheck, MapPin, PackageSearch, Truck, Warehouse } from "lucide-react";
-import { ETAPES, STATUTS, formatDate, nomTransporteur, tx } from "@/lib/colis";
+import { ETAPES, STATUTS, formatDate, nomTransporteur, tx } from "@/portail/colis";
 import { paginer } from "@/lib/pagination";
 import { Portail } from "./Coquille";
 import { Pagination } from "./Pagination";

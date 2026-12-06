@@ -3,13 +3,13 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { Eye, Pencil, Plus, RotateCcw } from "lucide-react";
-import { ORDRE, STATUTS, formatDate, nomTransporteur, tx, type Colis, type Statut } from "@/lib/colis";
-import { MiseAJour, NouveauColis } from "@/components/portail/Formulaires";
-import { reinitialiserColis, useColisPagines, useColisParCode, useLang } from "@/components/portail/store";
-import { Pagination } from "@/components/portail/Pagination";
-import { Portail } from "@/components/portail/Coquille";
-import { useT } from "@/components/portail/textes";
-import { Badge, bouton, boutonSecondaire, carte, champ, titrePage } from "@/components/portail/ui";
+import { ORDRE, STATUTS, formatDate, nomTransporteur, tx, type Colis, type Statut } from "@/portail/colis";
+import { MiseAJour, NouveauColis } from "@/portail/Formulaires";
+import { reinitialiserColis, useColisPagines, useColisParCode, useLang } from "@/portail/store";
+import { Pagination } from "@/portail/Pagination";
+import { Portail } from "@/portail/Coquille";
+import { useT } from "@/portail/textes";
+import { Badge, bouton, boutonSecondaire, carte, champ, titrePage } from "@/portail/ui";
 
 type Filtre = Statut | "TOUS";
 

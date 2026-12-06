@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import Suivi from "@/components/portail/Suivi";
+import Suivi from "@/portail/Suivi";
 
 export default function Page({ params }: PageProps<"/suivi/[code]">) {
   return (
