@@ -1,7 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { COLIS_EXEMPLES, COMPTES, prochainCode, type Colis, type Compte, type Lang, type Role, type Statut } from "@/lib/colis";
+import { COLIS_EXEMPLES, COMPTES, prochainCode, type Colis, type Compte, type Role, type Statut } from "@/portail/colis";
+import type { Lang } from "@/lib/i18n";
 import { paginer, type DemandePage, type Pagine } from "@/lib/pagination";
 
 // Prototype : tout vit dans le localStorage du navigateur (aucune vraie authentification).

@@ -3,13 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CircleCheck, Package, Plane, ShieldCheck } from "lucide-react";
-import { Activite } from "@/components/portail/Activite";
-import { Portail } from "@/components/portail/Coquille";
-import { Pagination } from "@/components/portail/Pagination";
-import { useColisPagines, useCompteur, useLang } from "@/components/portail/store";
-import { useT } from "@/components/portail/textes";
-import { Badge, carte, titrePage } from "@/components/portail/ui";
-import { tx, type Statut } from "@/lib/colis";
+import { Activite } from "@/portail/Activite";
+import { Portail } from "@/portail/Coquille";
+import { Pagination } from "@/portail/Pagination";
+import { useColisPagines, useCompteur, useLang } from "@/portail/store";
+import { useT } from "@/portail/textes";
+import { Badge, carte, titrePage } from "@/portail/ui";
+import { tx, type Statut } from "@/portail/colis";
 
 const KPIS = [
   { filtre: "TOUS", cle: "tous", icone: Package, ton: "text-navy" },

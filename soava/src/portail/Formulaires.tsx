@@ -14,7 +14,7 @@ import {
   type Colis,
   type Compte,
   type Statut,
-} from "@/lib/colis";
+} from "@/portail/colis";
 import { paginer } from "@/lib/pagination";
 import { Pagination } from "./Pagination";
 import { ajouterColis, modifierColis, useComptesPagines, useLang } from "./store";

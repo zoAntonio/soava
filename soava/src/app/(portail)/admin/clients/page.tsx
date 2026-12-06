@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Portail } from "@/components/portail/Coquille";
-import { Pagination } from "@/components/portail/Pagination";
-import { useColisPagines, useCompteur, useComptesPagines } from "@/components/portail/store";
-import { useT } from "@/components/portail/textes";
-import { carte, titrePage } from "@/components/portail/ui";
-import { ORDRE, type Compte } from "@/lib/colis";
+import { Portail } from "@/portail/Coquille";
+import { Pagination } from "@/portail/Pagination";
+import { useColisPagines, useCompteur, useComptesPagines } from "@/portail/store";
+import { useT } from "@/portail/textes";
+import { carte, titrePage } from "@/portail/ui";
+import { ORDRE, type Compte } from "@/portail/colis";
 
 const EN_COURS = ORDRE.filter((s) => s !== "LIVRE");
 

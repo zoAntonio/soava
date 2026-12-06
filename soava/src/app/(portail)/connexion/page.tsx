@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Connexion } from "@/components/portail/ui";
+import { Connexion } from "@/portail/ui";
 
 export default function Page() {
   const router = useRouter();

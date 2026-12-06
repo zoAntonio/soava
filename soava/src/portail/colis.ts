@@ -1,6 +1,6 @@
 // Prototype : données fictives et règles métier du suivi de colis. Aucun serveur.
 
-export type Lang = "fr" | "en";
+import type { Lang } from "@/lib/i18n";
 /** Texte saisi (une seule langue) ou texte de démonstration traduit. */
 export type Texte = string | Record<Lang, string>;
 export const tx = (texte: Texte, lang: Lang) => (typeof texte === "string" ? texte : texte[lang]);

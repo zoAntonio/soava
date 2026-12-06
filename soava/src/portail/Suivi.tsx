@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, ClipboardCheck, MapPin, PackageSearch, Truck, Warehouse } from "lucide-react";
-import { ETAPES, STATUTS, formatDate, nomTransporteur, tx } from "@/lib/colis";
+import { ETAPES, STATUTS, formatDate, nomTransporteur, tx } from "@/portail/colis";
 import { paginer } from "@/lib/pagination";
 import { Portail } from "./Coquille";
 import { Pagination } from "./Pagination";
@@ -11,7 +11,7 @@ import { useColisParCode, useCompte, useLang } from "./store";
 import { useT } from "./textes";
 import { Badge, boutonSecondaire, carte } from "./ui";
 
-function Progression({ etape }: { etape: number }) {
+export function Progression({ etape }: { etape: number }) {
   const t = useT();
   const etapes = ETAPES[useLang()];
   const livre = etape === etapes.length - 1;
@@ -48,7 +48,7 @@ function Detail({ code }: { code: string }) {
   const trouve = useColisParCode(code);
   const c = trouve && (admin || trouve.client === compte?.nom) ? trouve : undefined;
   const retour = (
-    <Link href={admin ? "/admin/colis" : "/mes-colis"} className={boutonSecondaire}>
+    <Link href={admin ? "/admin/colis" : "/suivi"} className={boutonSecondaire}>
       <ArrowLeft className="h-4 w-4" aria-hidden />
       {admin ? t.nav.colis : t.suivi.retour}
     </Link>

@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Lock, X } from "lucide-react";
-import LangSync from "@/components/LangSync";
+import LangSync from "@/components/ui/LangSync";
 import { LOGO_COULEUR } from "@/lib/brand";
-import { STATUTS, trouverCompte, type Compte, type Statut } from "@/lib/colis";
+import { STATUTS, trouverCompte, type Compte, type Statut } from "@/portail/colis";
 import { Pagination } from "./Pagination";
 import { setLang, setSession, useComptesPagines, useLang } from "./store";
 import { useT } from "./textes";
@@ -90,7 +90,7 @@ export function Connexion({ onConnecte }: { onConnecte?: (c: Compte) => void }) 
         <div className="flex justify-end">
           <ChoixLangue />
         </div>
-        <Image {...LOGO_COULEUR} alt="SOAVA Global Logistics Inc." className="mx-auto mt-3 h-12 w-auto" />
+        <Image {...LOGO_COULEUR} alt="SOAVA Global Logistics Inc." sizes="180px" className="mx-auto mt-3 h-12 w-auto" />
         <h1 className="mt-6 text-center text-2xl font-bold text-navy">{t.connexion.titre}</h1>
         <p className="mt-1 text-center text-sm text-body">{t.connexion.sousTitre}</p>
 

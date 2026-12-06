@@ -1,4 +1,4 @@
-import ContactPage from "@/components/ContactPage";
+import ContactPage from "@/components/site/ContactPage";
 import { pageMetadata } from "@/lib/i18n";
 
 export const metadata = pageMetadata("fr", "contact");

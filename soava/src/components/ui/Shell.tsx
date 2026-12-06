@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import LangSync from "@/components/LangSync";
-import RevealInit from "@/components/RevealInit";
+import LangSync from "@/components/ui/LangSync";
+import RevealInit from "@/components/ui/RevealInit";
 import { addressLine, company, telHref } from "@/lib/company";
-import { dict, routeHref, type Lang, type Route } from "@/lib/i18n";
+import { dhlSuivi, dict, routeHref, type Lang, type Route } from "@/lib/i18n";
 import { LOGO_BLANC, LOGO_COULEUR } from "@/lib/brand";
 
 const icon = (d: React.ReactNode) => (
@@ -28,7 +28,6 @@ export const icons = {
   card: icon(<><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="11" r="2" /><path d="M6 16c.5-1.5 1.7-2 3-2s2.5.5 3 2M15 10h3M15 13h3" /></>),
 };
 
-export const tel = telHref;
 
 function Flag({ lang }: { lang: Lang }) {
   return (
@@ -106,9 +105,12 @@ export default function Shell({
   const nav = [
     { key: "poles", href: routeHref(lang, "home", "#poles"), label: t.nav.poles },
     { key: "about", href: routeHref(lang, "about"), label: t.nav.about },
+    { key: "devis", href: routeHref(lang, "devis"), label: t.nav.devis },
+    { key: "suivi", href: dhlSuivi(lang), label: t.nav.suivi },
     { key: "contact", href: routeHref(lang, "contact"), label: t.nav.contact },
   ];
-  const contactHref = routeHref(lang, "contact");
+  // Le suivi des colis se fait sur le site de DHL : nouvel onglet.
+  const externe = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {});
 
   return (
     <>
@@ -124,13 +126,14 @@ export default function Shell({
       <header className="sticky top-3 z-30 px-3 pt-3 sm:px-6">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-2xl bg-tint px-4 py-2.5 shadow-sm sm:px-6">
           <Link href={routeHref(lang, "home")} aria-label={t.logoAlt} className="shrink-0">
-            <Image {...LOGO_COULEUR} alt={t.logoAlt} className="h-9 w-auto sm:h-11" preload />
+            <Image {...LOGO_COULEUR} alt={t.logoAlt} sizes="160px" className="h-9 w-auto sm:h-11" preload />
           </Link>
-          <nav aria-label="Navigation" className="ml-auto mr-4 hidden gap-8 text-sm font-semibold text-navy md:flex">
-            {nav.map((n) => (
+          <nav aria-label="Navigation" className="ml-auto mr-4 hidden gap-6 text-sm font-semibold text-navy md:flex">
+            {nav.filter((n) => n.key !== "devis").map((n) => (
               <Link
                 key={n.key}
                 href={n.href}
+                {...externe(n.href)}
                 aria-current={n.key === route ? "page" : undefined}
                 className={`hover:text-green-ink hover:underline hover:underline-offset-4 ${n.key === route ? "underline decoration-brand-red decoration-2 underline-offset-8" : ""}`}
               >
@@ -139,13 +142,13 @@ export default function Shell({
             ))}
           </nav>
           <LangSwitch lang={lang} route={route} label={t.switchLabel} />
-          <Link href={contactHref} className="hidden rounded-full bg-cta px-5 py-2.5 text-sm font-semibold text-white hover:bg-cta/90 md:inline-block">
-            {t.cta.contact}
+          <Link href={routeHref(lang, "devis")} className="hidden rounded-full bg-cta px-5 py-2.5 text-sm font-semibold text-white hover:bg-cta/90 md:inline-block">
+            {t.cta.devis}
           </Link>
           <details className="relative md:hidden">
             <summary
               aria-label={t.menuOpen}
-              className="grid h-10 w-10 cursor-pointer list-none place-items-center rounded-full bg-navy text-white [&::-webkit-details-marker]:hidden"
+              className="grid h-11 w-11 cursor-pointer list-none place-items-center rounded-full bg-navy text-white [&::-webkit-details-marker]:hidden"
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
                 <path d="M4 7h16M4 12h16M4 17h16" />
@@ -153,7 +156,7 @@ export default function Shell({
             </summary>
             <nav aria-label="Menu" className="absolute right-0 top-12 w-56 overflow-hidden rounded-xl border border-line bg-white text-sm font-semibold text-navy shadow-lg">
               {nav.map((n) => (
-                <Link key={n.key} href={n.href} className="block border-b border-navy/10 px-5 py-3.5 last:border-0 active:bg-navy/5">
+                <Link key={n.key} href={n.href} {...externe(n.href)} className="block border-b border-navy/10 px-5 py-3.5 last:border-0 active:bg-navy/5">
                   {n.label}
                 </Link>
               ))}
@@ -168,7 +171,7 @@ export default function Shell({
         <div className="mx-auto max-w-6xl overflow-hidden rounded-2xl bg-navy text-white">
           <div className="grid gap-10 p-6 text-sm text-mist sm:p-10 md:grid-cols-[1.3fr_1fr_1fr] md:gap-0">
             <div className="md:border-r md:border-white/[0.12] md:pr-10">
-              <Image {...LOGO_BLANC} alt={t.logoAlt} className="h-11 w-auto" />
+              <Image {...LOGO_BLANC} alt={t.logoAlt} sizes="160px" className="h-11 w-auto" />
               <p className="mt-4 max-w-xs">{t.footer.tagline}</p>
             </div>
             <div className="md:px-10">
@@ -178,7 +181,7 @@ export default function Shell({
                   <li key={o.label}>
                     <p className="font-semibold text-white">{o.label}</p>
                     <p>{addressLine(o)}</p>
-                    <a href={tel(o.phone)} className="hover:underline">{o.phone}</a>
+                    <a href={telHref(o.phone)} className="hover:underline">{o.phone}</a>
                   </li>
                 ))}
               </ul>
@@ -187,13 +190,14 @@ export default function Shell({
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/50">{t.footer.navigate}</p>
               <ul className="mt-4 space-y-3">
                 {nav.map((n) => (
-                  <li key={n.key}><Link href={n.href} className="hover:text-white hover:underline">{n.label}</Link></li>
+                  <li key={n.key}><Link href={n.href} {...externe(n.href)} className="hover:text-white hover:underline">{n.label}</Link></li>
                 ))}
               </ul>
             </div>
           </div>
-          <p className="border-t border-white/[0.12] px-6 py-4 text-xs text-white/55 sm:px-10">
-            © 2026 {company.name}. {t.footer.rights}
+          <p className="flex flex-wrap justify-between gap-2 border-t border-white/[0.12] px-6 py-4 text-xs text-white/55 sm:px-10">
+            <span>© 2026 {company.name}. {t.footer.rights}</span>
+            <Link href={routeHref(lang, "confidentialite")} className="hover:text-white hover:underline">{t.footer.privacy}</Link>
           </p>
         </div>
       </footer>

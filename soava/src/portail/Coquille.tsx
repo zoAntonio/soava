@@ -4,10 +4,11 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { History, LayoutDashboard, LogOut, Menu, Package, Search, Users } from "lucide-react";
-import LangSync from "@/components/LangSync";
+import { ExternalLink, LayoutDashboard, LogOut, Menu, Package, Search, Users } from "lucide-react";
+import LangSync from "@/components/ui/LangSync";
 import { LOGO_COULEUR } from "@/lib/brand";
-import type { Compte, Role } from "@/lib/colis";
+import { dhlSuivi } from "@/lib/i18n";
+import type { Compte, Role } from "@/portail/colis";
 import { setSession, useCompte, useLang } from "./store";
 import { useT } from "./textes";
 import { ChoixLangue, Connexion, bouton, carte } from "./ui";
@@ -15,8 +16,6 @@ import { ChoixLangue, Connexion, bouton, carte } from "./ui";
 const MENUS = {
   client: [
     { href: "/suivi", cle: "rechercher", icone: Search },
-    { href: "/mes-colis", cle: "mesColis", icone: Package },
-    { href: "/historique", cle: "historique", icone: History },
   ],
   admin: [
     { href: "/admin", cle: "tableau", icone: LayoutDashboard },
@@ -27,6 +26,7 @@ const MENUS = {
 
 function Cadre({ compte, children }: { compte: Compte; children: React.ReactNode }) {
   const t = useT();
+  const lang = useLang();
   const chemin = usePathname();
   const router = useRouter();
   const [ouvert, setOuvert] = useState(false);
@@ -35,7 +35,7 @@ function Cadre({ compte, children }: { compte: Compte; children: React.ReactNode
     <div className="min-h-screen w-full flex-1 bg-tint lg:flex">
       <aside className="border-b border-line bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between gap-3 px-4 py-4">
-          <Image {...LOGO_COULEUR} alt="SOAVA Global Logistics Inc." className="h-9 w-auto" />
+          <Image {...LOGO_COULEUR} alt="SOAVA Global Logistics Inc." sizes="160px" className="h-9 w-auto" />
           <button
             type="button"
             aria-expanded={ouvert}
@@ -65,6 +65,17 @@ function Cadre({ compte, children }: { compte: Compte; children: React.ReactNode
                 </Link>
               );
             })}
+            {compte.role === "client" && (
+              <a
+                href={dhlSuivi(lang)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-navy hover:bg-tint"
+              >
+                <ExternalLink className="h-5 w-5" aria-hidden />
+                {t.nav.suiviDhl}
+              </a>
+            )}
           </nav>
           <div className="space-y-3 border-t border-line pt-4 lg:mt-auto">
             <div className="px-3">

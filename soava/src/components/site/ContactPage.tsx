@@ -1,7 +1,7 @@
-import Shell, { icons, tel } from "@/components/Shell";
-import QrCard from "@/components/QrCard";
-import { Eyebrow, Heading } from "@/components/Sections";
-import { addressLine, company } from "@/lib/company";
+import Shell, { icons } from "@/components/ui/Shell";
+import QrCard from "@/components/ui/QrCard";
+import { Eyebrow, Heading } from "@/components/ui/Sections";
+import { addressLine, company, telHref } from "@/lib/company";
 import { dict, type Lang } from "@/lib/i18n";
 
 export default function ContactPage({ lang }: { lang: Lang }) {
@@ -26,7 +26,7 @@ export default function ContactPage({ lang }: { lang: Lang }) {
                 {o.label}
               </h2>
               <p data-reveal className="mt-3 text-body">{addressLine(o)}</p>
-              <a href={tel(o.phone)} className="mt-3 flex items-center gap-3 font-semibold text-navy hover:text-green-ink hover:underline">
+              <a href={telHref(o.phone)} className="mt-3 flex items-center gap-3 font-semibold text-navy hover:text-green-ink hover:underline">
                 {icons.phone}
                 {o.phone}
               </a>

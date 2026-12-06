@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { STATUTS, formatDate, tx } from "@/lib/colis";
+import { STATUTS, formatDate, tx } from "@/portail/colis";
 import { Pagination } from "./Pagination";
 import { useActivite, useLang } from "./store";
 

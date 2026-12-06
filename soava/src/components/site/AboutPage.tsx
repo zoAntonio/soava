@@ -1,6 +1,7 @@
 import Link from "next/link";
-import Shell from "@/components/Shell";
-import { Band, Eyebrow, Heading, Values, Visual } from "@/components/Sections";
+import { PHOTOS } from "@/lib/photos";
+import Shell from "@/components/ui/Shell";
+import { Band, Eyebrow, Heading, Values, Visual } from "@/components/ui/Sections";
 import { dict, routeHref, type Lang } from "@/lib/i18n";
 
 export default function AboutPage({ lang }: { lang: Lang }) {
@@ -19,7 +20,7 @@ export default function AboutPage({ lang }: { lang: Lang }) {
             {t.cta.contact}
           </Link>
         </div>
-        <Visual src="/photos/ottawa.jpg" className="min-h-[22rem] lg:min-h-[32rem]">
+        <Visual src={PHOTOS.ottawa} className="min-h-[22rem] lg:min-h-[32rem]">
           <span className="absolute bottom-4 right-4 rounded-full bg-white/90 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-navy">
             {t.about.badge}
           </span>
@@ -43,7 +44,7 @@ export default function AboutPage({ lang }: { lang: Lang }) {
             </div>
           </div>
         </div>
-        <Visual src="/photos/avion.jpg" className="mt-12 min-h-64 sm:min-h-96" />
+        <Visual src={PHOTOS.avion} className="mt-12 min-h-64 sm:min-h-96" />
       </section>
 
       <Values lang={lang} />
