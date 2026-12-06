@@ -45,8 +45,8 @@ function Recherche() {
         <>
           <h2 className="mt-10 text-sm font-semibold uppercase tracking-wider text-body">{t.recherche.rapides}</h2>
           <ul className="mt-3 space-y-3">
-            {rapides.map((c) => (
-              <li key={c.code}>
+            {rapides.map((c, i) => (
+              <li key={c.code} className="elastique" style={{ animationDelay: `${i * 80}ms` }}>
                 <CarteColis colis={c} />
               </li>
             ))}

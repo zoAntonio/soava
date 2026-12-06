@@ -35,7 +35,7 @@ function Cadre({ compte, children }: { compte: Compte; children: React.ReactNode
     <div className="min-h-screen w-full flex-1 bg-tint lg:flex">
       <aside className="border-b border-line bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between gap-3 px-4 py-4">
-          <Image {...LOGO_COULEUR} alt="SOAVA Global Logistics Inc." className="h-9 w-auto" />
+          <Image {...LOGO_COULEUR} alt="SOAVA Global Logistics Inc." sizes="160px" className="h-9 w-auto" />
           <button
             type="button"
             aria-expanded={ouvert}

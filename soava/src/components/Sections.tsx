@@ -1,7 +1,8 @@
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { dict, routeHref, type Lang } from "@/lib/i18n";
 import { EMBLEME } from "@/lib/brand";
+import { PHOTOS } from "@/lib/photos";
 
 export const num = (i: number) => String(i + 1).padStart(2, "0");
 
@@ -39,15 +40,15 @@ export function Visual({
   className = "",
   children,
 }: {
-  src?: string;
+  src?: StaticImageData;
   alt?: string;
   className?: string;
   children?: React.ReactNode;
 }) {
   return (
-    <div data-reveal className={`relative overflow-hidden rounded-2xl bg-tint ${className}`}>
+    <div data-reveal data-mask className={`relative overflow-hidden rounded-2xl bg-tint ${className}`}>
       {src ? (
-        <Image src={src} alt={alt} fill sizes="(min-width: 1024px) 50vw, 100vw" quality={90} className="object-cover" />
+        <Image src={src} alt={alt} fill placeholder="blur" sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
       ) : (
         <>
           <Image {...EMBLEME} alt="" className="absolute left-1/2 top-[40%] h-2/5 max-h-60 w-auto -translate-x-1/2 -translate-y-1/2" />
@@ -69,7 +70,7 @@ export function Divisions({ lang }: { lang: Lang }) {
       <Eyebrow>{t.eyebrow}</Eyebrow>
       <Heading className="max-w-3xl">{t.title}</Heading>
       <div className="mt-10 grid overflow-hidden rounded-2xl border border-line bg-white sm:mt-14 md:grid-cols-[1fr_1.7fr]">
-        <Visual src="/photos/conteneurs.jpg" className="min-h-56 rounded-none md:min-h-full" />
+        <Visual src={PHOTOS.conteneurs} className="min-h-56 rounded-none md:min-h-full" />
         <ol className="divide-y divide-line">
           {t.items.map((d, i) => (
             <li key={d.title} data-reveal style={{ ["--d" as string]: `${i * 90}ms` }} className="p-6 sm:p-8">
@@ -91,7 +92,7 @@ export function Values({ lang }: { lang: Lang }) {
       <Eyebrow>{t.eyebrow}</Eyebrow>
       <Heading className="max-w-xl">{t.title}</Heading>
       <div className="mt-10 grid overflow-hidden rounded-2xl border border-line bg-white sm:mt-14 md:grid-cols-[1fr_1.9fr]">
-        <Visual src="/photos/baobabs.jpg" className="min-h-56 rounded-none md:min-h-full" />
+        <Visual src={PHOTOS.baobabs} className="min-h-56 rounded-none md:min-h-full" />
         <ol className="grid sm:grid-cols-2">
           {t.items.map((v, i) => (
             <li key={v.title} data-reveal style={{ ["--d" as string]: `${i * 90}ms` }} className="border-b border-line p-6 last:border-b-0 sm:p-8 sm:odd:border-r sm:[&:nth-last-child(2)]:border-b-0">

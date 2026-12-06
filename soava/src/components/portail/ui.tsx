@@ -90,7 +90,7 @@ export function Connexion({ onConnecte }: { onConnecte?: (c: Compte) => void }) 
         <div className="flex justify-end">
           <ChoixLangue />
         </div>
-        <Image {...LOGO_COULEUR} alt="SOAVA Global Logistics Inc." className="mx-auto mt-3 h-12 w-auto" />
+        <Image {...LOGO_COULEUR} alt="SOAVA Global Logistics Inc." sizes="180px" className="mx-auto mt-3 h-12 w-auto" />
         <h1 className="mt-6 text-center text-2xl font-bold text-navy">{t.connexion.titre}</h1>
         <p className="mt-1 text-center text-sm text-body">{t.connexion.sousTitre}</p>
 

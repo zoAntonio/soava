@@ -14,7 +14,7 @@ export type Dict = {
   nav: { poles: string; about: string; contact: string; devis: string; suivi: string };
   menuOpen: string;
   switchLabel: string;
-  cta: { divisions: string; contact: string; learnMore: string };
+  cta: { divisions: string; contact: string; devis: string; learnMore: string };
   hero: { eyebrow: string; title: string; text: string; featured: string; tag: string; featuredText: string };
   about: {
     eyebrow: string;
@@ -44,7 +44,7 @@ export type Dict = {
     qrAlt: string;
     qrDownload: string;
   };
-  devis: Record<"title" | "text" | "pays" | "choisirPays" | "poids" | "longueur" | "largeur" | "hauteur" | "calculer" | "resultat" | "poidsReel" | "poidsVolumetrique" | "poidsFacture" | "total" | "note" | "demander" | "coordonnees" | "nom" | "courriel" | "telephone" | "envoyer" | "envoi" | "merci" | "erreur" | "suiviTitre" | "suiviTexte" | "suiviChamp" | "suiviBouton" | "destinataire" | "destNom" | "destTelephone" | "destRue" | "destVille" | "destCode" | "articles" | "articleDesc" | "articleQte" | "articleValeur" | "articleAjouter" | "articleRetirer" | "articleAide" | "motif" | "motifChoisir" | "motifCadeau" | "motifPersonnel" | "motifVente" | "interdit" | "remarque" | "bureaux" | "delai", string>;
+  devis: Record<"title" | "text" | "pays" | "choisirPays" | "poids" | "longueur" | "largeur" | "hauteur" | "calculer" | "resultat" | "poidsReel" | "poidsVolumetrique" | "poidsFacture" | "total" | "note" | "demander" | "coordonnees" | "nom" | "courriel" | "telephone" | "envoyer" | "envoi" | "merci" | "erreur" | "suiviTitre" | "suiviTexte" | "suiviChamp" | "suiviBouton" | "destinataire" | "destNom" | "destTelephone" | "destRue" | "destVille" | "destCode" | "articles" | "articleDesc" | "articleQte" | "articleValeur" | "articleAjouter" | "articleRetirer" | "articleAide" | "motif" | "motifChoisir" | "motifCadeau" | "motifPersonnel" | "motifVente" | "interdit" | "remarque" | "bureaux" | "delai" | "etape" | "sur" | "continuer" | "retourEtape" | "verifier" | "recapTitre" | "recapTexte" | "modifier" | "confirmer" | "valeurTotale", string>;
   footer: { tagline: string; offices: string; navigate: string; rights: string; privacy: string };
   logoAlt: string;
 };
@@ -81,7 +81,7 @@ export const dict: Record<Lang, Dict> = {
     nav: { poles: "Pôles d'activités", about: "À propos", contact: "Contact", devis: "Devis", suivi: "Suivre un colis" },
     menuOpen: "Ouvrir le menu",
     switchLabel: "Changer la langue",
-    cta: { divisions: "Nos pôles d'activités", contact: "Nous contacter", learnMore: "En savoir plus" },
+    cta: { divisions: "Nos pôles d'activités", contact: "Nous contacter", devis: "Obtenir un devis", learnMore: "En savoir plus" },
     hero: {
       eyebrow: "Soava Group · Beyond Borders",
       title: "Une entreprise canadienne portée par une ambition mondiale",
@@ -216,6 +216,16 @@ export const dict: Record<Lang, Dict> = {
       remarque: "Remarque (facultatif)",
       bureaux: "Apportez votre colis à l'un de nos bureaux :",
       delai: "Délai de livraison : 8 à 9 jours ouvrables.",
+      etape: "Étape",
+      sur: "sur",
+      continuer: "Continuer",
+      retourEtape: "Retour",
+      verifier: "Vérifier ma demande",
+      recapTitre: "Vérifiez votre demande",
+      recapTexte: "Relisez bien ces informations. Une fois confirmées, elles sont transmises à notre équipe.",
+      modifier: "Modifier",
+      confirmer: "Confirmer et envoyer",
+      valeurTotale: "Valeur totale déclarée",
     },
     footer: {
       tagline: "Soava Group, fondé et basé en Ontario, tourné vers le monde.",
@@ -257,7 +267,7 @@ export const dict: Record<Lang, Dict> = {
     nav: { poles: "Divisions", about: "About", contact: "Contact", devis: "Get a quote", suivi: "Track a parcel" },
     menuOpen: "Open menu",
     switchLabel: "Change language",
-    cta: { divisions: "Our divisions", contact: "Contact us", learnMore: "Learn more" },
+    cta: { divisions: "Our divisions", contact: "Contact us", devis: "Get a quote", learnMore: "Learn more" },
     hero: {
       eyebrow: "Soava Group · Beyond Borders",
       title: "A Canadian Enterprise Driven by Global Ambition",
@@ -392,6 +402,16 @@ export const dict: Record<Lang, Dict> = {
       remarque: "Note (optional)",
       bureaux: "Bring your parcel to one of our offices:",
       delai: "Delivery time: 8 to 9 business days.",
+      etape: "Step",
+      sur: "of",
+      continuer: "Continue",
+      retourEtape: "Back",
+      verifier: "Review my request",
+      recapTitre: "Review your request",
+      recapTexte: "Please read this carefully. Once confirmed, it is sent to our team.",
+      modifier: "Edit",
+      confirmer: "Confirm and send",
+      valeurTotale: "Total declared value",
     },
     footer: {
       tagline: "Soava Group, founded and based in Ontario, facing the world.",

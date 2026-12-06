@@ -11,7 +11,7 @@ import { useColisParCode, useCompte, useLang } from "./store";
 import { useT } from "./textes";
 import { Badge, boutonSecondaire, carte } from "./ui";
 
-function Progression({ etape }: { etape: number }) {
+export function Progression({ etape }: { etape: number }) {
   const t = useT();
   const etapes = ETAPES[useLang()];
   const livre = etape === etapes.length - 1;

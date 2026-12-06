@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { PHOTOS } from "@/lib/photos";
 import Shell from "@/components/Shell";
 import { Band, Divisions, Eyebrow, Heading, Visual } from "@/components/Sections";
 import { dict, routeHref, type Lang } from "@/lib/i18n";
@@ -10,7 +11,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
     <Shell lang={lang} route="home">
       {/* Premier écran, plein écran, sous l'en-tête flottant */}
       <section className="relative -mt-[5.25rem] flex min-h-[100svh] items-end overflow-hidden bg-navy text-white sm:-mt-[5.5rem]">
-        <Image src="/photos/port.jpg" alt="" fill priority quality={90} sizes="100vw" className="object-cover" />
+        <Image src={PHOTOS.port} alt="" fill priority placeholder="blur" sizes="100vw" className="masque-hero object-cover" />
         <div className="absolute inset-0 bg-navy/60" aria-hidden />
         <div className="relative mx-auto grid w-full max-w-6xl gap-10 px-5 pb-12 pt-28 sm:px-6 sm:pb-16 lg:grid-cols-[1.7fr_1fr] lg:items-end lg:gap-14">
           <div>
@@ -62,7 +63,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
             <Heading light>{t.values.title}</Heading>
             <div className="mt-8 border-t border-white/[0.12]">
               {t.values.items.map((v, i) => (
-                <details key={v.title} name="valeurs" open={i === 0} className="group border-b border-white/[0.12]">
+                <details key={v.title} name="valeurs" open={i === 0} className="deploiement group border-b border-white/[0.12]">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg text-mist group-open:text-white [&::-webkit-details-marker]:hidden">
                     {v.title}
                     <span aria-hidden className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-white/40 text-sm leading-none group-open:hidden">+</span>
@@ -73,7 +74,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
               ))}
             </div>
           </div>
-          <Visual src="/photos/entrepot.jpg" className="min-h-56 rounded-none lg:min-h-full" />
+          <Visual src={PHOTOS.entrepot} className="min-h-56 rounded-none lg:min-h-full" />
         </div>
       </section>
 

@@ -112,7 +112,6 @@ export default function Shell({
   ];
   // Le suivi des colis se fait sur le site de DHL : nouvel onglet.
   const externe = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {});
-  const contactHref = routeHref(lang, "contact");
 
   return (
     <>
@@ -128,10 +127,10 @@ export default function Shell({
       <header className="sticky top-3 z-30 px-3 pt-3 sm:px-6">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-2xl bg-tint px-4 py-2.5 shadow-sm sm:px-6">
           <Link href={routeHref(lang, "home")} aria-label={t.logoAlt} className="shrink-0">
-            <Image {...LOGO_COULEUR} alt={t.logoAlt} className="h-9 w-auto sm:h-11" preload />
+            <Image {...LOGO_COULEUR} alt={t.logoAlt} sizes="160px" className="h-9 w-auto sm:h-11" preload />
           </Link>
           <nav aria-label="Navigation" className="ml-auto mr-4 hidden gap-6 text-sm font-semibold text-navy md:flex">
-            {nav.map((n) => (
+            {nav.filter((n) => n.key !== "devis").map((n) => (
               <Link
                 key={n.key}
                 href={n.href}
@@ -144,13 +143,13 @@ export default function Shell({
             ))}
           </nav>
           <LangSwitch lang={lang} route={route} label={t.switchLabel} />
-          <Link href={contactHref} className="hidden rounded-full bg-cta px-5 py-2.5 text-sm font-semibold text-white hover:bg-cta/90 md:inline-block">
-            {t.cta.contact}
+          <Link href={routeHref(lang, "devis")} className="hidden rounded-full bg-cta px-5 py-2.5 text-sm font-semibold text-white hover:bg-cta/90 md:inline-block">
+            {t.cta.devis}
           </Link>
           <details className="relative md:hidden">
             <summary
               aria-label={t.menuOpen}
-              className="grid h-10 w-10 cursor-pointer list-none place-items-center rounded-full bg-navy text-white [&::-webkit-details-marker]:hidden"
+              className="grid h-11 w-11 cursor-pointer list-none place-items-center rounded-full bg-navy text-white [&::-webkit-details-marker]:hidden"
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
                 <path d="M4 7h16M4 12h16M4 17h16" />
@@ -173,7 +172,7 @@ export default function Shell({
         <div className="mx-auto max-w-6xl overflow-hidden rounded-2xl bg-navy text-white">
           <div className="grid gap-10 p-6 text-sm text-mist sm:p-10 md:grid-cols-[1.3fr_1fr_1fr] md:gap-0">
             <div className="md:border-r md:border-white/[0.12] md:pr-10">
-              <Image {...LOGO_BLANC} alt={t.logoAlt} className="h-11 w-auto" />
+              <Image {...LOGO_BLANC} alt={t.logoAlt} sizes="160px" className="h-11 w-auto" />
               <p className="mt-4 max-w-xs">{t.footer.tagline}</p>
             </div>
             <div className="md:px-10">
