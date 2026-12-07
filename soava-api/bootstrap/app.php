@@ -5,6 +5,7 @@ use App\Http\Middleware\VerifierTurnstile;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -15,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias(['cle.api' => VerifierCleApi::class, 'turnstile' => VerifierTurnstile::class]);
+        // La clé API d'abord : sans elle, X-Client-Ip n'est pas fiable et n'a pas à compter dans la limitation.
+        $middleware->prependToPriorityList(before: ThrottleRequests::class, prepend: VerifierCleApi::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

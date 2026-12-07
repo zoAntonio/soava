@@ -80,6 +80,15 @@ class DevisTest extends TestCase
         $depuis('2.2.2.2', 7)->assertCreated(); // un autre visiteur n'est pas bloqué
     }
 
+    public function test_sans_la_bonne_cle_on_ne_peut_pas_user_le_quota_d_un_visiteur(): void
+    {
+        Mail::fake();
+        foreach (range(1, 8) as $n) {
+            $this->withHeaders(['X-Api-Key' => 'mauvaise', 'X-Client-Ip' => '3.3.3.3'])->postJson('/api/devis', [])->assertUnauthorized();
+        }
+        $this->withHeaders(['X-Api-Key' => 'cle-de-test', 'X-Client-Ip' => '3.3.3.3'])->postJson('/api/devis', $this->demande())->assertCreated();
+    }
+
     public function test_l_estimation_ne_montre_que_le_total_et_les_poids(): void
     {
         $this->appeler('/api/estimation', ['pays' => 'FR', 'poids' => 10, 'longueur' => 10, 'largeur' => 10, 'hauteur' => 10])
