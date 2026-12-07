@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Loader2, Plus } from "lucide-react";
 import { addressLine, company } from "@/lib/company";
 import { routeHref, type Dict, type Lang } from "@/lib/i18n";
-import { estimer, PAYS, zoneDe } from "@/lib/tarifs";
+import { PAYS } from "@/lib/pays";
 
 const champ = "mt-1.5 w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-navy placeholder:text-body/60";
 const etiquette = "block text-sm font-semibold text-navy";
@@ -32,7 +32,13 @@ function Fondu({ actif, children }: { actif: boolean; children: React.ReactNode 
 
 export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] }) {
   const [mesures, setMesures] = useState(VIDE);
-  const [resultat, setResultat] = useState<ReturnType<typeof estimer> | null>(null);
+  // Calculé par le serveur : le navigateur ne connaît ni la grille ni la marge.
+  const [resultat, setResultat] = useState<{ volumetrique: number; facture: number; total: number } | null>(null);
+  const [calcul, setCalcul] = useState(false);
+  // Même clé pour tous les essais d'un même envoi : le serveur n'enregistre la demande qu'une fois.
+  const cleEnvoi = useRef<string | null>(null);
+  const mesuresCourantes = useRef(mesures);
+  mesuresCourantes.current = mesures;
   const [demande, setDemande] = useState(false);
   const [etat, setEtat] = useState<Etat>("saisie");
   const [articles, setArticles] = useState([ARTICLE_VIDE]);
@@ -60,9 +66,9 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
   const pays = useMemo(() => {
     if (lang === "fr") return PAYS;
     const noms = new Intl.DisplayNames(["en"], { type: "region" });
-    return PAYS.map(([code, nom, zone]) => {
+    return PAYS.map(([code, nom]) => {
       const n = noms.of(code);
-      return [code, n && n !== code ? n : nom, zone] as const;
+      return [code, n && n !== code ? n : nom] as const;
     }).sort((a, b) => a[1].localeCompare(b[1], "en"));
   }, [lang]);
 
@@ -82,11 +88,20 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
     setRecap(null);
   };
 
-  const calculer = (e: React.FormEvent) => {
+  const calculer = async (e: React.FormEvent) => {
     e.preventDefault();
-    const zone = zoneDe(mesures.pays);
-    if (!zone) return;
-    setResultat(estimer({ zone, poids: +mesures.poids, longueur: +mesures.longueur, largeur: +mesures.largeur, hauteur: +mesures.hauteur }));
+    if (calcul) return;
+    setCalcul(true); // Seuil de Doherty : le bouton réagit tout de suite.
+    const envoye = mesures;
+    const r = await fetch("/api/estimation", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(envoye),
+    }).catch(() => null);
+    setCalcul(false);
+    // Si les mesures ont changé pendant l'attente, cette réponse ne vaut plus rien.
+    if (!r?.ok || envoye !== mesuresCourantes.current) return;
+    setResultat(await r.json());
   };
 
   // « Continuer » ne passe à l'étape suivante que si les champs de l'étape courante sont valides.
@@ -100,16 +115,18 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
   const verifier = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setEtat("saisie");
+    cleEnvoi.current = null; // nouvelles réponses = nouvel envoi
     setRecap(Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>);
   };
 
   const envoyer = async () => {
     if (!recap || etat === "envoi" || etat === "valide") return;
+    cleEnvoi.current ??= crypto.randomUUID();
     setEtat("envoi"); // Seuil de Doherty : le retour visuel est immédiat, bien avant la réponse du serveur.
     const r = await fetch("/api/devis", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...mesures, ...recap, articles }),
+      body: JSON.stringify({ ...mesures, ...recap, articles, cle: cleEnvoi.current }),
     }).catch(() => null);
     if (!r?.ok) return setEtat("erreur");
     setEtat("valide");
@@ -168,7 +185,10 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
           {mesure("hauteur", t.hauteur, 400)}
         </div>
 
-        <button type="submit" className={bouton}>{t.calculer}</button>
+        <button type="submit" disabled={calcul} className={bouton}>
+          {calcul ? <Loader2 aria-hidden className="mr-2 h-4 w-4 animate-spin" /> : null}
+          {t.calculer}
+        </button>
       </form>
 
       <div className={`${carte} flex flex-col bg-tint`} aria-live="polite">

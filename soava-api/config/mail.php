@@ -2,6 +2,10 @@
 
 return [
 
+    // Boîte de l'équipe qui reçoit l'alerte « nouvelle demande de devis ».
+    'devis_destinataire' => env('DEVIS_DESTINATAIRE'),
+
+
     /*
     |--------------------------------------------------------------------------
     | Default Mailer
