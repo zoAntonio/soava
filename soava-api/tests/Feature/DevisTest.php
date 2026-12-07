@@ -6,6 +6,7 @@ use App\Mail\DemandeDevisRecue;
 use App\Models\Client;
 use App\Models\Devis;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -13,9 +14,21 @@ class DevisTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Réponse de Cloudflare modifiable par test (le premier faux enregistré l'emporte, d'où la fermeture).
+        Http::fake(fn () => Http::response($this->cloudflare ?? ['success' => true], $this->cloudflareStatut));
+    }
+
+    private ?array $cloudflare = null;
+
+    private int $cloudflareStatut = 200;
+
     private function demande(array $sur = []): array
     {
         return [
+            'jeton' => 'jeton-de-test',
             'cle' => '3f1c1c36-6a43-4a43-9f7b-0a1a5f0d9c11',
             'pays' => 'FR', 'poids' => 10, 'longueur' => 10, 'largeur' => 10, 'hauteur' => 10,
             'nom' => 'Jean Client', 'courriel' => 'jean@example.com', 'telephone' => '514 555 0000',
@@ -35,6 +48,23 @@ class DevisTest extends TestCase
     {
         $this->appeler('/api/devis', $this->demande(), 'mauvaise')->assertUnauthorized();
         $this->appeler('/api/estimation', ['pays' => 'FR'], '')->assertUnauthorized();
+    }
+
+    public function test_sans_jeton_anti_robot_valide_rien_n_est_enregistre(): void
+    {
+        Mail::fake();
+
+        $this->appeler('/api/devis', $this->demande(['jeton' => null]))->assertForbidden();
+
+        $this->cloudflare = ['success' => false];
+        $this->appeler('/api/devis', $this->demande())->assertForbidden();
+
+        $this->cloudflare = []; // Cloudflare en panne : on refuse
+        $this->cloudflareStatut = 500;
+        $this->appeler('/api/devis', $this->demande())->assertForbidden();
+
+        $this->assertSame(0, Devis::count());
+        Mail::assertNothingSent();
     }
 
     public function test_les_demandes_sont_limitees_par_visiteur(): void

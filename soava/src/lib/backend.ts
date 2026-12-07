@@ -17,6 +17,7 @@ export async function appelerBackend(chemin: string, corps: unknown, requete: Re
   }).catch(() => null);
   if (!r) return Response.json({ erreur: "envoi" }, { status: 502 });
   if (r.status === 429) return Response.json({ erreur: "limite" }, { status: 429 });
+  if (r.status === 403) return Response.json({ erreur: "robot" }, { status: 403 }); // jeton anti-robot refusé
   if (r.status === 422) return Response.json({ erreur: "champs" }, { status: 400 });
   if (!r.ok) {
     console.error(`Backend /${chemin} : statut`, r.status);

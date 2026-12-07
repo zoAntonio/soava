@@ -33,6 +33,11 @@ return [
         'cle' => env('SITE_API_KEY'),
     ],
 
+    // Clé secrète Cloudflare Turnstile (anti-robot) ; la clé publique est côté site.
+    'turnstile' => [
+        'secret' => env('TURNSTILE_SECRET'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

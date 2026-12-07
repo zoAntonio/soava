@@ -26,6 +26,7 @@
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="SITE_API_KEY" value="cle-de-test"/>
+        <env name="TURNSTILE_SECRET" value="secret-de-test"/>
         <env name="DEVIS_DESTINATAIRE" value="equipe@example.com"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

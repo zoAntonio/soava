@@ -1,17 +1,17 @@
-# Graph Report - soava  (2026-12-06)
+# Graph Report - soava  (2026-12-07)
 
 ## Corpus Check
-- 399 files · ~196,811 words
+- 413 files · ~199,684 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 21 file(s) not represented in the graph (top: (none) 18, .example 1, .xml 1)
+- Unclassified: 22 file(s) not represented in the graph (top: (none) 18, .graphify-bak 1, .example 1)
 
 ## Summary
-- 2640 nodes · 4239 edges · 313 communities (171 shown, 142 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 28 edges (avg confidence: 0.89)
+- 2724 nodes · 4386 edges · 301 communities (159 shown, 142 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 29 edges (avg confidence: 0.89)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e103c734`
+- Built from commit: `3a106aa7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -30,19 +30,19 @@
 - vercel.mjs
 - Vercel CLI with Tokens
 - i18n.ts
-- withRouteShapeWarnings
+- route-normalize.mjs
 - support-topics.mjs
 - Rules
 - collect-signals.mjs
 - lib/reconcile-candidates.mjs
 - investigation-brief.mjs
 - Illuminate\Database\Schema\Blueprint
-- Calculateur.tsx
+- appelerBackend
 - citations.mjs
 - scripts/deep-dive.mjs
-- display-labels.mjs
+- DevisTest
 - gates/index.mjs
-- route-normalize.mjs
+- Devis
 - soava-api/package.json
 - lineOf
 - throttle.mjs
@@ -57,7 +57,7 @@
 - CSS Animation Recipes
 - React Composition Patterns
 - collect-sub-agent-outputs.mjs
-- merge-signals.mjs
+- Estimateur
 - prepare-investigation-brief.mjs
 - 5. Re-render Optimization
 - Sections
@@ -71,27 +71,25 @@
 - Quick Reference
 - React Native Skills
 - Quick Reference
-- lib/budget-summary.mjs
+- i18n.ts
 - Patterns and Guidelines
 - View Transitions in Next.js
 - View Transitions in Next.js
 - Patterns and Guidelines
-- scanners/index.mjs
+- ref_node_fs
 - Doctrine
 - 6. Rendering Performance
 - UserFactory.php
 - React Composition Patterns
-- impact-label.mjs
+- DevisTest.php
 - 3. Server-Side Performance
 - React Best Practices
 - Shell
-- Shell.tsx
+- DevisController.php
 - Contexte du Projet — Soava : devis et expédition de colis (Canada -> Madagascar)
 - React Composition Patterns
 - vercel-optimize/SKILL.md
-- hard-gates.mjs
-- count-correct.mjs
-- ref_node_fs
+- brand.ts
 - scoring.md
 - Pipeline
 - React Best Practices
@@ -100,12 +98,11 @@
 - User
 - scanner-driven.mjs
 - select-candidates.mjs
-- util.mjs
 - 2. List Performance
 - vercel-react-view-transitions/AGENTS.md
 - soava-api/README.md
 - app/layout.tsx
-- rate-limit.mjs
+- missing-cache-headers.mjs
 - Semaphore
 - docs-library.json
 - Vercel Optimize
@@ -113,17 +110,13 @@
 - Implementation Workflow
 - bootstrap/app.php
 - framework-support.mjs
-- cache-components-suspense-dedupe.mjs
 - edge-heavy-import.mjs
-- turbo-force-bypass.mjs
-- use-cache-date-stamp.mjs
+- scanners/index.mjs
 - Observability Plus Stop-And-Ask
 - Verification
 - 1. Eliminating Waterfalls
 - 2. Bundle Size Optimization
 - Sections
-- cost-coverage.mjs
-- undeclared-dep.mjs
 - API service
 - Content site
 - E-commerce
@@ -133,7 +126,7 @@
 - SvelteKit
 - Use Native Navigators for Navigation
 - React View Transitions Skill
-- TestCase
+- Illuminate\Foundation\Testing\TestCase
 - external-api-slow.mjs
 - platform-bot-protection.mjs
 - platform-fluid-compute.mjs
@@ -178,23 +171,18 @@
 - Voice
 - 8. Advanced Patterns
 - Writing Guidelines
-- AppServiceProvider
+- Illuminate\Http\Request
 - build-minutes-fanout.mjs
 - cold-start.mjs
 - isr-overrevalidation.mjs
 - middleware-heavy.mjs
 - observability-events-attribution.mjs
-- bot-protection-certainty.mjs
-- cache-tag-invalidation-certainty.mjs
-- headers-in-page.mjs
-- region-pin-in-config.mjs
 - Support Topics
 - async-cheap-condition-before-await.md
 - Prefer Statically Analyzable Paths
 - server-hoist-static-io.md
 - 3. Animation
 - 6. React State
-- ExampleTest
 - soava/README.md
 - 11. Monorepo
 - 1. Core Rendering
@@ -312,17 +300,16 @@
 - ui-scrollview-content-inset.md
 - ui-styling.md
 - soava/AGENTS.md
-- Controller.php
 
 ## God Nodes (most connected - your core abstractions)
 1. `verifyClaim()` - 42 edges
 2. `renderReport()` - 33 edges
-3. `extractClaims()` - 31 edges
-4. `useT()` - 31 edges
+3. `useT()` - 31 edges
+4. `extractClaims()` - 31 edges
 5. `canonicalizeRoute()` - 27 edges
 6. `useLang()` - 25 edges
-7. `recText()` - 24 edges
-8. `main()` - 24 edges
+7. `main()` - 24 edges
+8. `recText()` - 24 edges
 9. `recText()` - 23 edges
 10. `next` - 23 edges
 
@@ -331,25 +318,25 @@
   CLAUDE.md → soava/src/lib/i18n.ts
 - `Les mouvements` --references--> `Visual()`  [INFERRED]
   .claude/skills/ux-ui/SKILL.md → soava/src/components/ui/Sections.tsx
-- `Error states and fallbacks` --references--> `runVercelJson()`  [INFERRED]
-  .claude/skills/vercel-optimize/references/data-collection.md → .claude/skills/vercel-optimize/lib/vercel.mjs
-- `Why we avoid stderr grep` --references--> `runVercelJson()`  [INFERRED]
-  .claude/skills/vercel-optimize/references/data-collection.md → .claude/skills/vercel-optimize/lib/vercel.mjs
+- `Les mouvements` --references--> `Fondu()`  [INFERRED]
+  .claude/skills/ux-ui/SKILL.md → soava/src/components/site/Calculateur.tsx
+- `Fonctionnement du devis (état au 6 décembre 2026)` --references--> `AppServiceProvider`  [INFERRED]
+  CLAUDE.md → soava-api/app/Providers/AppServiceProvider.php
 - ``vercel contract --format json`` --references--> `inferPlan()`  [INFERRED]
   .claude/skills/vercel-optimize/references/data-collection.md → .claude/skills/vercel-optimize/lib/vercel.mjs
 
 ## Import Cycles
 - 2-file cycle: `soava/src/portail/Pagination.tsx -> soava/src/portail/ui.tsx -> soava/src/portail/Pagination.tsx`
 
-## Communities (313 total, 142 thin omitted)
+## Communities (301 total, 142 thin omitted)
 
 ### Community 0 - "store.ts"
 Cohesion: 0.06
-Nodes (101): lucide-react, next, react, nextConfig, metadata, Clients(), EN_COURS, Fiche() (+93 more)
+Nodes (99): lucide-react, next, react, nextConfig, Clients(), EN_COURS, Fiche(), Page() (+91 more)
 
 ### Community 1 - "verify-claim.mjs"
 Cohesion: 0.06
-Nodes (85): findRecContradictions(), asArray(), buildScriptHasMigrationSideEffect(), cacheInvalidationFileCache, cacheLifeNeedsContentFreshnessProof(), cleanHeaderValue(), compilePattern(), configContainsTag() (+77 more)
+Nodes (86): isKnownUrl(), findRecContradictions(), asArray(), buildScriptHasMigrationSideEffect(), cacheInvalidationFileCache, cacheLifeNeedsContentFreshnessProof(), cleanHeaderValue(), compilePattern() (+78 more)
 
 ### Community 2 - "scripts/render-report.mjs"
 Cohesion: 0.08
@@ -368,8 +355,8 @@ Cohesion: 0.04
 Nodes (48): pestphp/pest-plugin, php-http/discovery, autoload, autoload-dev, psr-4, psr-4, dev-master, config (+40 more)
 
 ### Community 6 - "lib/render-report.mjs"
-Cohesion: 0.10
-Nodes (47): asArray(), assertValidObservations(), buildFinalReportMessage(), candidateForDisplay(), compactFinalText(), costRoundsToCents(), displayCandidate(), displayCandidateObject() (+39 more)
+Cohesion: 0.05
+Nodes (85): buildBudgetSummary(), buildChatPreview(), buildExactChatMessage(), buildOptions(), buildPrintCheck(), buildQuestionPayload(), buildQuestionText(), renderBudgetSummaryMarkdown() (+77 more)
 
 ### Community 7 - "soava/package.json"
 Cohesion: 0.07
@@ -396,12 +383,12 @@ Cohesion: 0.07
 Nodes (28): A) `VERCEL_TOKEN` is already set in the environment, About `.vercel/` Directory, Authentication error, B) Token is in a `.env` file under `VERCEL_TOKEN`, Build failure, C) Token is in a `.env` file under a different name, Check project state first, CLI not installed (+20 more)
 
 ### Community 13 - "i18n.ts"
-Cohesion: 0.11
-Nodes (20): metadata, Page(), metadata, Page(), metadata, Page(), metadata, Page() (+12 more)
+Cohesion: 0.26
+Nodes (8): metadata, Page(), metadata, Page(), ConfidentialitePage(), confidentialite, Section, Lang
 
-### Community 14 - "withRouteShapeWarnings"
-Cohesion: 0.11
-Nodes (23): byRoute(), gate(), metadata, ratioOverThreshold(), round2(), sumRows(), extractErrors(), extractFromStatusRows() (+15 more)
+### Community 14 - "route-normalize.mjs"
+Cohesion: 0.05
+Nodes (66): byRoute(), gate(), metadata, ratioOverThreshold(), round2(), sumRows(), applyHardGates(), FLAGS_ENDPOINT (+58 more)
 
 ### Community 15 - "support-topics.mjs"
 Cohesion: 0.13
@@ -424,40 +411,32 @@ Cohesion: 0.19
 Nodes (23): absoluteBriefPath(), briefRoots(), buildBrief(), cachePolicyGuidance(), capBriefFiles(), closestAncestorLayoutFiles(), isCatchAllPlaceholder(), isDynamicPlaceholder() (+15 more)
 
 ### Community 20 - "Illuminate\Database\Schema\Blueprint"
-Cohesion: 0.14
-Nodes (9): {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}(), {closure#3}() (+1 more)
+Cohesion: 0.10
+Nodes (11): {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}(), {closure#3}() (+3 more)
 
-### Community 21 - "Calculateur.tsx"
-Cohesion: 0.13
-Nodes (15): MOTIFS, nombre(), POST(), texte(), ARTICLE_VIDE, calculer(), Etat, VIDE (+7 more)
+### Community 21 - "appelerBackend"
+Cohesion: 0.60
+Nodes (3): POST(), POST(), appelerBackend()
 
 ### Community 22 - "citations.mjs"
-Cohesion: 0.17
-Nodes (20): compareVersion(), HERE, isKnownUrl(), LIBRARY_PATH, libraryForStack(), loadLibrary(), lookupSkillRule(), lookupUrl() (+12 more)
+Cohesion: 0.18
+Nodes (17): compareVersion(), HERE, LIBRARY_PATH, libraryForStack(), loadLibrary(), lookupSkillRule(), lookupUrl(), matchesFrameworkVersion() (+9 more)
 
 ### Community 23 - "scripts/deep-dive.mjs"
 Cohesion: 0.16
 Nodes (18): escapeODataString(), mergeIntoEvidence(), odataEq(), SCANNER_KINDS, simplify(), SPEC_GENERATORS, specsForCandidate(), getTeamInfo() (+10 more)
 
-### Community 24 - "display-labels.mjs"
-Cohesion: 0.15
-Nodes (20): formatCandidateLabel(), formatKind(), formatNumberLike(), formatPublicText(), formatRoute(), formatSignal(), formatSignalPart(), formatSignalValue() (+12 more)
-
 ### Community 25 - "gates/index.mjs"
-Cohesion: 0.16
-Nodes (16): GATE_VERSION, gates, MAX_CODE_CANDIDATES, metadata, HERE, main(), REFS, renderCandidates() (+8 more)
-
-### Community 26 - "route-normalize.mjs"
-Cohesion: 0.19
-Nodes (20): canonicalRefOf(), enrichRecFromCandidates(), candidateKey(), canonicalizeBranchPrefix(), canonicalizeRoute(), decodeSegmentToken(), dedupeCandidates(), firstRouteSegment() (+12 more)
+Cohesion: 0.15
+Nodes (17): DEFAULT_MAX_CODE_CANDIDATES, GATE_VERSION, gates, MAX_CODE_CANDIDATES, metadata, HERE, main(), REFS (+9 more)
 
 ### Community 27 - "soava-api/package.json"
 Cohesion: 0.13
 Nodes (18): axios, concurrently, laravel-vite-plugin, @tailwindcss/vite, vite, devDependencies, axios@^1.7.4, concurrently@^9.0.1 (+10 more)
 
 ### Community 28 - "lineOf"
-Cohesion: 0.15
-Nodes (15): isApplicable(), metadata, scan(), metadata, scan(), metadata, scan(), metadata (+7 more)
+Cohesion: 0.06
+Nodes (47): apply(), COUNT_CLAIM_TYPES, metadata, rewriteCount(), apply(), metadata, apply(), metadata (+39 more)
 
 ### Community 29 - "throttle.mjs"
 Cohesion: 0.14
@@ -468,16 +447,16 @@ Cohesion: 0.10
 Nodes (19): Animation (HIGH), Core Rendering (CRITICAL), Creating a New Rule, Design System (MEDIUM), Fonts (LOW), JavaScript (LOW), List Performance (HIGH), Monorepo (LOW) (+11 more)
 
 ### Community 31 - "ContactPage.tsx"
-Cohesion: 0.16
-Nodes (13): metadata, Page(), GET(), metadata, Page(), ContactPage(), QrCard(), icons (+5 more)
+Cohesion: 0.12
+Nodes (19): metadata, Page(), GET(), metadata, Page(), ContactPage(), QrCard(), RevealInit() (+11 more)
 
 ### Community 32 - "compilerOptions"
 Cohesion: 0.10
 Nodes (19): compilerOptions, allowImportingTsExtensions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib (+11 more)
 
 ### Community 33 - "gate-investigations.mjs"
-Cohesion: 0.18
-Nodes (15): applyAuthDisqualifier(), AUTH_ROUTE_REGEX, isAuthRoute(), CandidateContractError, candidateLabel(), nonEmptyString(), VALID_SCOPES, validateCandidate() (+7 more)
+Cohesion: 0.20
+Nodes (14): applyAuthDisqualifier(), AUTH_ROUTE_REGEX, isAuthRoute(), CandidateContractError, candidateLabel(), nonEmptyString(), VALID_SCOPES, validateCandidate() (+6 more)
 
 ### Community 34 - "Deploy to Vercel"
 Cohesion: 0.11
@@ -507,9 +486,9 @@ Nodes (16): 1.1 Avoid Boolean Prop Proliferation, 1.2 Use Compound Components, 1
 Cohesion: 0.24
 Nodes (16): collectInputFiles(), escapeRegExp(), extractFenceBlocks(), extractJsonValue(), findBalancedJsonSpans(), inferCandidateRefFromFile(), isRecordObject(), log() (+8 more)
 
-### Community 41 - "merge-signals.mjs"
-Cohesion: 0.23
-Nodes (16): annotateCodebaseScan(), annotateFinding(), assertObject(), bestRouteSummary(), buildRouteMetricIndex(), exists(), formatRouteSignal(), hasTraffic() (+8 more)
+### Community 41 - "Estimateur"
+Cohesion: 0.18
+Nodes (4): Controller, DevisController, Estimateur, EstimateurTest
 
 ### Community 42 - "prepare-investigation-brief.mjs"
 Cohesion: 0.24
@@ -524,20 +503,20 @@ Cohesion: 0.12
 Nodes (15): 10. Design System (design-system), 11. Monorepo (monorepo), 12. Third-Party Dependencies (imports), 13. JavaScript (js), 14. Fonts (fonts), 1. Core Rendering (rendering), 2. List Performance (list-performance), 3. Animation (animation) (+7 more)
 
 ### Community 45 - "Sections.tsx"
-Cohesion: 0.45
-Nodes (13): AboutPage(), HomePage(), Band(), Divisions(), Eyebrow(), Heading(), num(), Values() (+5 more)
+Cohesion: 0.26
+Nodes (12): AboutPage(), HomePage(), Band(), Divisions(), Eyebrow(), Heading(), num(), Values() (+4 more)
 
 ### Community 46 - "Calculateur"
-Cohesion: 0.13
-Nodes (6): Garde-fous, Les 3 lois, Les mouvements, Règles UX/UI Soava, Calculateur(), Fondu()
+Cohesion: 0.08
+Nodes (14): Garde-fous, Les 3 lois, Les mouvements, Règles UX/UI Soava, ARTICLE_VIDE, Calculateur(), Etat, Fondu() (+6 more)
 
 ### Community 47 - "vercel-optimize"
 Cohesion: 0.13
 Nodes (13): Common changes, Contributing to `vercel-optimize`, Output contracts, Rules, Contributing, Install, License, Requirements (+5 more)
 
 ### Community 48 - "sanitizers/index.mjs"
-Cohesion: 0.19
-Nodes (10): applyDollarStrip(), stripDollarLiterals(), metadata, STRING_FIELDS, applySanitizers(), applySanitizersBatch(), recordSanitizer(), SANITIZERS (+2 more)
+Cohesion: 0.06
+Nodes (37): sanitizeCitations(), computeImpactLabel(), cwvIssue(), formatCwvIssue(), formatInteger(), joinEnglish(), parseSigNumber(), round1() (+29 more)
 
 ### Community 49 - "Data collection"
 Cohesion: 0.13
@@ -563,9 +542,9 @@ Nodes (14): 10.1 Use Compound Components Over Polymorphic Children, 10. Design S
 Cohesion: 0.13
 Nodes (14): 1. List Performance (CRITICAL), 2. Animation (HIGH), 3. Navigation (HIGH), 4. UI Patterns (HIGH), 5. State Management (MEDIUM), 6. Rendering (MEDIUM), 7. Monorepo (MEDIUM), 8. Configuration (LOW) (+6 more)
 
-### Community 55 - "lib/budget-summary.mjs"
-Cohesion: 0.29
-Nodes (11): buildBudgetSummary(), buildChatPreview(), buildExactChatMessage(), buildOptions(), buildPrintCheck(), buildQuestionPayload(), buildQuestionText(), renderBudgetSummaryMarkdown() (+3 more)
+### Community 55 - "i18n.ts"
+Cohesion: 0.15
+Nodes (12): metadata, Page(), metadata, Page(), metadata, Page(), metadata, Page() (+4 more)
 
 ### Community 56 - "Patterns and Guidelines"
 Cohesion: 0.14
@@ -583,9 +562,9 @@ Nodes (14): Layout-Level ViewTransition, `loading.tsx` as Suspense Boundary, Nex
 Cohesion: 0.14
 Nodes (14): Animation Timing, Card Expand/Collapse with `startTransition`, Composing with Activity, Cross-Fade Without Remount, Exclude Elements with `useOptimistic`, Isolate Elements from Parent Animations, Layout Displacement Morph, Patterns and Guidelines (+6 more)
 
-### Community 60 - "scanners/index.mjs"
-Cohesion: 0.18
-Nodes (8): scanners, isApplicable(), metadata, scan(), isApplicable(), metadata, scan(), metadata
+### Community 60 - "ref_node_fs"
+Cohesion: 0.27
+Nodes (7): formatBytes(), metadata, scan(), shouldSkip(), SKIP_EXTENSIONS, SKIP_PATH_PREFIXES, walk()
 
 ### Community 61 - "Doctrine"
 Cohesion: 0.17
@@ -599,10 +578,6 @@ Nodes (12): 6.10 Use React DOM Resource Hints, 6.11 Use useTransition Over Manua
 Cohesion: 0.18
 Nodes (10): 1. Component Architecture (HIGH), 2. State Management (MEDIUM), 3. Implementation Patterns (MEDIUM), 4. React 19 APIs (MEDIUM), Full Compiled Document, How to Use, Quick Reference, React Composition Patterns (+2 more)
 
-### Community 65 - "impact-label.mjs"
-Cohesion: 0.38
-Nodes (10): computeImpactLabel(), cwvIssue(), formatCwvIssue(), formatInteger(), joinEnglish(), parseSigNumber(), round1(), round2() (+2 more)
-
 ### Community 66 - "3. Server-Side Performance"
 Cohesion: 0.18
 Nodes (10): 3.10 Use after() for Non-Blocking Operations, 3.1 Authenticate Server Actions Like API Routes, 3.2 Avoid Duplicate Serialization in RSC Props, 3.3 Avoid Shared Module State for Request Data, 3.4 Cross-Request LRU Caching, 3.5 Hoist Static I/O to Module Level, 3.6 Minimize Serialization at RSC Boundaries, 3.7 Parallel Data Fetching with Component Composition (+2 more)
@@ -612,16 +587,12 @@ Cohesion: 0.18
 Nodes (10): Acknowledgments, Contributing, Creating a New Rule, File Naming Convention, Getting Started, Impact Levels, React Best Practices, Rule File Structure (+2 more)
 
 ### Community 68 - "Shell"
-Cohesion: 0.31
-Nodes (7): metadata, Page(), metadata, Page(), DevisPage(), Shell(), dhlSuivi()
-
-### Community 69 - "Shell.tsx"
-Cohesion: 0.24
-Nodes (7): RevealInit(), Flag(), langNames, LangSwitch(), EMBLEME, LOGO_BLANC, Route
+Cohesion: 0.36
+Nodes (6): metadata, Page(), metadata, Page(), DevisPage(), dhlSuivi()
 
 ### Community 70 - "Contexte du Projet — Soava : devis et expédition de colis (Canada -> Madagascar)"
-Cohesion: 0.20
-Nodes (9): Architecture & Déploiement, Contexte du Projet — Soava : devis et expédition de colis (Canada -> Madagascar), Feuille de route métier (processus complet), Fonctionnement du devis (état au 6 décembre 2026), Prototype du portail de suivi (hors périmètre actuel), Règles de Développement, Rôles, Vision & Objectif (+1 more)
+Cohesion: 0.13
+Nodes (11): Architecture & Déploiement, Contexte du Projet — Soava : devis et expédition de colis (Canada -> Madagascar), Feuille de route métier (processus complet), Fonctionnement du devis (état au 6 décembre 2026), graphify, Prototype du portail de suivi (hors périmètre actuel), Règles de Développement, Rôles (+3 more)
 
 ### Community 71 - "React Composition Patterns"
 Cohesion: 0.20
@@ -631,17 +602,9 @@ Nodes (9): Component Architecture (CRITICAL), Core Principles, Creating a New Ru
 Cohesion: 0.27
 Nodes (4): Install, Procedure, Requirements, vercel-optimize
 
-### Community 73 - "hard-gates.mjs"
+### Community 73 - "brand.ts"
 Cohesion: 0.33
-Nodes (9): applyHardGates(), FLAGS_ENDPOINT, flagsEndpointReason(), isFlagsEndpointCandidate(), isWorkflowRuntimeEndpointCandidate(), normalizeRoute(), VERCEL_FLAGS_PACKAGES, WORKFLOW_ENDPOINT_PREFIXES (+1 more)
-
-### Community 74 - "count-correct.mjs"
-Cohesion: 0.27
-Nodes (8): apply(), COUNT_CLAIM_TYPES, metadata, rewriteCount(), apply(), metadata, STRIP_DIRECTIVES, escapeRegex()
-
-### Community 75 - "ref_node_fs"
-Cohesion: 0.27
-Nodes (7): formatBytes(), metadata, scan(), shouldSkip(), SKIP_EXTENSIONS, SKIP_PATH_PREFIXES, walk()
+Nodes (4): metadata, EMBLEME, LOGO_BLANC, LOGO_COULEUR
 
 ### Community 76 - "scoring.md"
 Cohesion: 0.20
@@ -671,10 +634,6 @@ Nodes (8): candidateForGroup(), gate(), groupFindings(), metadata, observedCache
 Cohesion: 0.36
 Nodes (8): candidateIdentity(), DEFAULT_KIND_CAPS, DIVERSITY_ELIGIBILITY, durationMsFromSignal(), isDiversityEligible(), numberFromEvidence(), numberFromSignal(), selectLaunchCandidates()
 
-### Community 84 - "util.mjs"
-Cohesion: 0.33
-Nodes (6): apply(), metadata, apply(), metadata, MODE_PATTERNS, extractRoute()
-
 ### Community 85 - "2. List Performance"
 Cohesion: 0.22
 Nodes (9): 2.1 Avoid Inline Objects in renderItem, 2.2 Hoist callbacks to the root of lists, 2.3 Keep List Items Lightweight, 2.4 Optimize List Performance with Stable Object References, 2.5 Pass Primitives to List Items for Memoization, 2.6 Use a List Virtualizer for Any List, 2.7 Use Compressed Images in Lists, 2.8 Use Item Types for Heterogeneous Lists (+1 more)
@@ -687,9 +646,9 @@ Nodes (8): About Laravel, Code of Conduct, Contributing, Laravel Sponsors, Learn
 Cohesion: 0.28
 Nodes (6): body, head, metadata, mono, RootLayout(), Interactions()
 
-### Community 89 - "rate-limit.mjs"
-Cohesion: 0.36
-Nodes (7): apply(), collectText(), matchConcurrency(), matchProviders(), metadata, PROVIDER_LIMITS, PROVIDER_RE
+### Community 89 - "missing-cache-headers.mjs"
+Cohesion: 0.67
+Nodes (3): isApplicable(), metadata, scan()
 
 ### Community 91 - "docs-library.json"
 Cohesion: 0.25
@@ -711,29 +670,21 @@ Nodes (8): Implementation Workflow, Step 1: Audit the App, Step 2: Add CSS Recip
 Cohesion: 0.43
 Nodes (6): classifyFrameworkSupport(), CORE_SUPPORTED_FRAMEWORKS, frameworkLabel(), LABELS, LIMITED_FRAMEWORKS, normalizeFramework()
 
-### Community 97 - "cache-components-suspense-dedupe.mjs"
-Cohesion: 0.48
-Nodes (6): countMatches(), findRepeated(), metadata, record(), scan(), truncate()
-
 ### Community 98 - "edge-heavy-import.mjs"
 Cohesion: 0.48
 Nodes (6): extractSpecifiers(), HEAVY_PATTERNS, isEdgeRuntimeFile(), isMiddleware(), metadata, scan()
 
-### Community 99 - "turbo-force-bypass.mjs"
-Cohesion: 0.48
-Nodes (6): detectBuildCacheDisabled(), lineOfMatch(), metadata, safeScripts(), scan(), truncate()
-
-### Community 100 - "use-cache-date-stamp.mjs"
-Cohesion: 0.48
-Nodes (6): classifySubtype(), collectRanges(), findMatchingParen(), isInsideAnyRange(), metadata, scan()
+### Community 99 - "scanners/index.mjs"
+Cohesion: 0.17
+Nodes (11): scanners, isApplicable(), metadata, scan(), metadata, detectBuildCacheDisabled(), lineOfMatch(), metadata (+3 more)
 
 ### Community 101 - "Observability Plus Stop-And-Ask"
 Cohesion: 0.29
 Nodes (6): After The User Chooses, Blocker Copy, Observability Plus Stop-And-Ask, Scanner-Only Mode, User Template, Why This Check Exists
 
 ### Community 102 - "Verification"
-Cohesion: 0.29
-Nodes (6): Claim types, Dispositions, Re-gen trigger and accept criteria, Table of contents, Verification, Why mechanical verification
+Cohesion: 0.25
+Nodes (7): Claim types, Dispositions, Re-gen trigger and accept criteria, Table of contents, Verification, Verifier implementation, Why mechanical verification
 
 ### Community 103 - "1. Eliminating Waterfalls"
 Cohesion: 0.29
@@ -746,14 +697,6 @@ Nodes (7): 2.1 Avoid Barrel File Imports, 2.2 Conditional Module Loading, 2.3 De
 ### Community 106 - "Sections"
 Cohesion: 0.33
 Nodes (5): 1. Component Architecture (architecture), 2. State Management (state), 3. Implementation Patterns (patterns), 4. React 19 APIs (react19), Sections
-
-### Community 107 - "cost-coverage.mjs"
-Cohesion: 0.47
-Nodes (5): classifyService(), computeCostCoverage(), escapeCell(), renderCostCoverageMarkdown(), SERVICE_DIMENSION
-
-### Community 108 - "undeclared-dep.mjs"
-Cohesion: 0.47
-Nodes (5): apply(), extractCodeBlocks(), metadata, NODE_BUILTINS, pkgRoot()
 
 ### Community 109 - "API service"
 Cohesion: 0.33
@@ -967,6 +910,10 @@ Nodes (5): 8.1 Do Not Put Effect Events in Dependency Arrays, 8.2 Initialize App
 Cohesion: 0.40
 Nodes (4): Guidelines Source, How It Works, Usage, Writing Guidelines
 
+### Community 163 - "Illuminate\Http\Request"
+Cohesion: 0.20
+Nodes (5): VerifierCleApi, VerifierTurnstile, {closure#1}(), {closure#2}(), {closure#3}()
+
 ### Community 165 - "build-minutes-fanout.mjs"
 Cohesion: 0.67
 Nodes (3): gate(), metadata, unique()
@@ -986,14 +933,6 @@ Nodes (3): gate(), metadata, sumRows()
 ### Community 169 - "observability-events-attribution.mjs"
 Cohesion: 0.67
 Nodes (3): gate(), metadata, sumBilled()
-
-### Community 172 - "headers-in-page.mjs"
-Cohesion: 0.67
-Nodes (3): isApplicable(), metadata, scan()
-
-### Community 173 - "region-pin-in-config.mjs"
-Cohesion: 0.67
-Nodes (3): metadata, parseRegionList(), scan()
 
 ### Community 174 - "Support Topics"
 Cohesion: 0.50
@@ -1033,17 +972,17 @@ Nodes (3): 8.1 Destructure Functions Early in Render (React Compiler), 8.2 Use .
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
+- **Why does `Fonctionnement du devis (état au 6 décembre 2026)` connect `Contexte du Projet — Soava : devis et expédition de colis (Canada -> Madagascar)` to `Shell`?**
+  _High betweenness centrality (0.007) - this node is a cross-community bridge._
 - **Should `store.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.056504898610161766 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05935077519379845 - nodes in this community are weakly interconnected._
+- **Why does `canonicalizeRoute()` connect `route-normalize.mjs` to `verify-claim.mjs`, `scripts/render-report.mjs`, `lib/render-report.mjs`?**
+  _High betweenness centrality (0.007) - this node is a cross-community bridge._
 - **Should `verify-claim.mjs` be split into smaller, more focused modules?**
-  _Cohesion score 0.05854049719326383 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0577324973876698 - nodes in this community are weakly interconnected._
+- **Why does `dhlSuivi()` connect `Shell` to `store.ts`, `i18n.ts`, `Contexte du Projet — Soava : devis et expédition de colis (Canada -> Madagascar)`, `ContactPage.tsx`?**
+  _High betweenness centrality (0.007) - this node is a cross-community bridge._
 - **Should `scripts/render-report.mjs` be split into smaller, more focused modules?**
   _Cohesion score 0.07796610169491526 - nodes in this community are weakly interconnected._
 - **Should `extract-claims.mjs` be split into smaller, more focused modules?**
   _Cohesion score 0.08825248392752776 - nodes in this community are weakly interconnected._
-- **Should `workspace-resolver.mjs` be split into smaller, more focused modules?**
-  _Cohesion score 0.07330827067669173 - nodes in this community are weakly interconnected._
-- **Should `composer.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.04081632653061224 - nodes in this community are weakly interconnected._
-- **Should `lib/render-report.mjs` be split into smaller, more focused modules?**
-  _Cohesion score 0.10283687943262411 - nodes in this community are weakly interconnected._

@@ -1,8 +1,8 @@
 {
   ".claude/settings.json": {
-    "mtime": 1796244681.8412397,
-    "seen": 1796580007.259987,
-    "ast_hash": "fe14b82ca0a94c36a477275d5294c9c4",
+    "mtime": 1796580013.1180923,
+    "seen": 1796623021.9876425,
+    "ast_hash": "9c565a6a9cda16a37bb3575b733a28e4",
     "semantic_hash": ""
   },
   ".claude/skills/vercel-optimize/lib/auth-route.mjs": {
@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "soava-api/app/Providers/AppServiceProvider.php": {
-    "mtime": 1796578991.0210629,
-    "seen": 1796580007.2602303,
-    "ast_hash": "c0094f35cad6bba7636002a62186dae4",
+    "mtime": 1796622443.91667,
+    "seen": 1796623021.9878953,
+    "ast_hash": "2e6000c888106cdfdd6e372ebc0084c5",
     "semantic_hash": ""
   },
   "soava-api/artisan": {
@@ -582,9 +582,9 @@
     "semantic_hash": ""
   },
   "soava-api/bootstrap/app.php": {
-    "mtime": 1796578991.0230765,
-    "seen": 1796580007.2602339,
-    "ast_hash": "3f8974b9195d258cbf6f924c79a66c41",
+    "mtime": 1796623756.7346456,
+    "seen": 1796624157.8282244,
+    "ast_hash": "1adb322a8bde411feb2483c554ae02c7",
     "semantic_hash": ""
   },
   "soava-api/bootstrap/providers.php": {
@@ -636,9 +636,9 @@
     "semantic_hash": ""
   },
   "soava-api/config/mail.php": {
-    "mtime": 1796578991.0412347,
-    "seen": 1796580007.260252,
-    "ast_hash": "2dbee371fe64fc29d4447d5b29c2f8e9",
+    "mtime": 1796615333.097753,
+    "seen": 1796623021.987942,
+    "ast_hash": "02a37621dc212ca4007269b73642dd9d",
     "semantic_hash": ""
   },
   "soava-api/config/queue.php": {
@@ -648,9 +648,9 @@
     "semantic_hash": ""
   },
   "soava-api/config/services.php": {
-    "mtime": 1796578991.044336,
-    "seen": 1796580007.2602558,
-    "ast_hash": "e3185f8bf937203123588b3884abf896",
+    "mtime": 1796623756.7356427,
+    "seen": 1796624157.8282504,
+    "ast_hash": "fee56e03ca7666a6cec449f4b49171ff",
     "semantic_hash": ""
   },
   "soava-api/config/session.php": {
@@ -743,22 +743,10 @@
     "ast_hash": "84625c52e743b1a4178bb27b7afb3615",
     "semantic_hash": ""
   },
-  "soava-api/tests/Feature/ExampleTest.php": {
-    "mtime": 1796578991.0854807,
-    "seen": 1796580007.2602878,
-    "ast_hash": "0f4d91c9c5bbcd4e2f46cf885acb7fb6",
-    "semantic_hash": ""
-  },
   "soava-api/tests/TestCase.php": {
     "mtime": 1796578991.0854807,
     "seen": 1796580007.26029,
     "ast_hash": "7e567dc27e68d5b57bae16af07f68907",
-    "semantic_hash": ""
-  },
-  "soava-api/tests/Unit/ExampleTest.php": {
-    "mtime": 1796578991.087496,
-    "seen": 1796580007.2602916,
-    "ast_hash": "3f679e9508c834f0ad95943455fcd836",
     "semantic_hash": ""
   },
   "soava-api/vite.config.js": {
@@ -834,9 +822,9 @@
     "semantic_hash": ""
   },
   "soava/src/app/api/devis/route.ts": {
-    "mtime": 1796564763.3626764,
-    "seen": 1796580007.2603168,
-    "ast_hash": "abe3b291b5e28a3f29543ba4e6af3695",
+    "mtime": 1796622448.2621565,
+    "seen": 1796623021.9880476,
+    "ast_hash": "08626ff6adccda7b43c275555df58fbb",
     "semantic_hash": ""
   },
   "soava/src/app/confidentialite/page.tsx": {
@@ -936,9 +924,9 @@
     "semantic_hash": ""
   },
   "soava/src/components/site/Calculateur.tsx": {
-    "mtime": 1796568682.4563017,
-    "seen": 1796580007.2603514,
-    "ast_hash": "5a1e605d111377b669cf9ea51ecf8089",
+    "mtime": 1796624099.6050818,
+    "seen": 1796624157.8283806,
+    "ast_hash": "68057cf7e572b6ad2c40f84ad6a7eb01",
     "semantic_hash": ""
   },
   "soava/src/components/site/ConfidentialitePage.tsx": {
@@ -1020,9 +1008,9 @@
     "semantic_hash": ""
   },
   "soava/src/lib/i18n.ts": {
-    "mtime": 1796568682.4563017,
-    "seen": 1796580007.2604132,
-    "ast_hash": "40b75ee6b617b6924b86fe5805b55a4f",
+    "mtime": 1796624084.8884542,
+    "seen": 1796624157.8284197,
+    "ast_hash": "dec48c28876544a6a910aec892a3a085",
     "semantic_hash": ""
   },
   "soava/src/lib/pagination.ts": {
@@ -1035,18 +1023,6 @@
     "mtime": 1796567001.9077606,
     "seen": 1796580007.260422,
     "ast_hash": "7ada67584bf783d23f96084402676bc7",
-    "semantic_hash": ""
-  },
-  "soava/src/lib/tarifs.test.ts": {
-    "mtime": 1796562017.3232358,
-    "seen": 1796580007.260424,
-    "ast_hash": "56ec216d34217de97766ad355fcaf08e",
-    "semantic_hash": ""
-  },
-  "soava/src/lib/tarifs.ts": {
-    "mtime": 1796562005.8740923,
-    "seen": 1796580007.2604263,
-    "ast_hash": "6d73949bb0333300c41fd9f5b209bcfa",
     "semantic_hash": ""
   },
   "soava/src/portail/Activite.tsx": {
@@ -2358,9 +2334,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796576893.3443356,
-    "seen": 1796580007.2608867,
-    "ast_hash": "0b2842c320a75fbca2942154a1df22d2",
+    "mtime": 1796624147.5457706,
+    "seen": 1796624157.8289723,
+    "ast_hash": "7b4015977ed2f5a88940d51b49e9c285",
     "semantic_hash": ""
   },
   "docs/calculateur.html": {
@@ -2505,6 +2481,114 @@
     "mtime": 1795279965.861,
     "seen": 1796580007.260937,
     "ast_hash": "30bb4366f8001b5da853733459e35f95",
+    "semantic_hash": ""
+  },
+  "soava-api/app/Http/Controllers/DevisController.php": {
+    "mtime": 1796615325.380521,
+    "seen": 1796623021.9878814,
+    "ast_hash": "181e642f9dc3a0f63b822081282298e8",
+    "semantic_hash": ""
+  },
+  "soava-api/app/Http/Middleware/VerifierCleApi.php": {
+    "mtime": 1796615302.7355814,
+    "seen": 1796623021.9878843,
+    "ast_hash": "22c085c55f4d1d6275e55dccae19e108",
+    "semantic_hash": ""
+  },
+  "soava-api/app/Mail/DemandeDevisRecue.php": {
+    "mtime": 1796615325.4362292,
+    "seen": 1796623021.9878862,
+    "ast_hash": "617174dcbef4d941bd955a4e27c023b1",
+    "semantic_hash": ""
+  },
+  "soava-api/app/Models/Client.php": {
+    "mtime": 1796615302.5449896,
+    "seen": 1796623021.987888,
+    "ast_hash": "595adc4d25af93c400335ca005ec7452",
+    "semantic_hash": ""
+  },
+  "soava-api/app/Models/Devis.php": {
+    "mtime": 1796615302.607334,
+    "seen": 1796623021.98789,
+    "ast_hash": "3d0730c3ea026c496e06c3fe2124e5ca",
+    "semantic_hash": ""
+  },
+  "soava-api/app/Services/Estimateur.php": {
+    "mtime": 1796615302.672359,
+    "seen": 1796623021.9879155,
+    "ast_hash": "9b6a96fe667e52949877cbe668875158",
+    "semantic_hash": ""
+  },
+  "soava-api/config/tarifs.php": {
+    "mtime": 1796615249.1161218,
+    "seen": 1796623021.987967,
+    "ast_hash": "53ff360a06d499b6a95fb364bee9057e",
+    "semantic_hash": ""
+  },
+  "soava-api/database/migrations/2026_12_07_034800_create_clients_table.php": {
+    "mtime": 1796615302.393436,
+    "seen": 1796623021.9879813,
+    "ast_hash": "7bad4f3a7676f6a52ef4d6ab31cd3090",
+    "semantic_hash": ""
+  },
+  "soava-api/database/migrations/2026_12_07_034802_create_devis_table.php": {
+    "mtime": 1796615302.468059,
+    "seen": 1796623021.9879837,
+    "ast_hash": "a17057795e3ad64eb1110a91e6e720ff",
+    "semantic_hash": ""
+  },
+  "soava-api/resources/views/mail/devis.blade.php": {
+    "mtime": 1796615325.4944575,
+    "seen": 1796623021.9880002,
+    "ast_hash": "d2100018b0e5b5814780eb261f952a60",
+    "semantic_hash": ""
+  },
+  "soava-api/routes/api.php": {
+    "mtime": 1796623756.737644,
+    "seen": 1796624157.828295,
+    "ast_hash": "a6b04ef47c93b9c77b31b43717e4c1aa",
+    "semantic_hash": ""
+  },
+  "soava-api/tests/Feature/DevisTest.php": {
+    "mtime": 1796624092.9190383,
+    "seen": 1796624157.828302,
+    "ast_hash": "83430ba3226d9c80008dfcc227d51c11",
+    "semantic_hash": ""
+  },
+  "soava-api/tests/Unit/EstimateurTest.php": {
+    "mtime": 1796615354.4129925,
+    "seen": 1796623021.9880166,
+    "ast_hash": "6f53c1b2537ff5a4725a2bf4f536c430",
+    "semantic_hash": ""
+  },
+  "soava/src/app/api/estimation/route.ts": {
+    "mtime": 1796622449.147624,
+    "seen": 1796623021.98805,
+    "ast_hash": "73b12c1e843ffa5fb5d2a48a87db8691",
+    "semantic_hash": ""
+  },
+  "soava/src/lib/backend.ts": {
+    "mtime": 1796624089.0643392,
+    "seen": 1796624157.82841,
+    "ast_hash": "8acef2d8b612773401eb58f7305dde4a",
+    "semantic_hash": ""
+  },
+  "soava/src/lib/pays.ts": {
+    "mtime": 1796615249.1181114,
+    "seen": 1796623021.9881353,
+    "ast_hash": "c07350ba7ada53aa81750fefa9f2b3c5",
+    "semantic_hash": ""
+  },
+  "soava-api/app/Http/Middleware/VerifierTurnstile.php": {
+    "mtime": 1796624085.671128,
+    "seen": 1796624157.828203,
+    "ast_hash": "dd796eccdd94e2ab7c7b6f995584aa91",
+    "semantic_hash": ""
+  },
+  "soava/src/components/ui/Turnstile.tsx": {
+    "mtime": 1796623724.0700924,
+    "seen": 1796624157.828407,
+    "ast_hash": "2e0667e2fd4ef9bc921df530fe359ddd",
     "semantic_hash": ""
   },
   "soava/package-lock.json": {

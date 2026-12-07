@@ -44,7 +44,7 @@ export type Dict = {
     qrAlt: string;
     qrDownload: string;
   };
-  devis: Record<"title" | "text" | "pays" | "choisirPays" | "poids" | "longueur" | "largeur" | "hauteur" | "calculer" | "resultat" | "poidsReel" | "poidsVolumetrique" | "poidsFacture" | "total" | "note" | "demander" | "coordonnees" | "nom" | "courriel" | "telephone" | "envoyer" | "envoi" | "merci" | "erreur" | "suiviTitre" | "suiviTexte" | "suiviChamp" | "suiviBouton" | "destinataire" | "destNom" | "destTelephone" | "destRue" | "destVille" | "destCode" | "articles" | "articleDesc" | "articleQte" | "articleValeur" | "articleAjouter" | "articleRetirer" | "articleAide" | "motif" | "motifChoisir" | "motifCadeau" | "motifPersonnel" | "motifVente" | "interdit" | "remarque" | "bureaux" | "delai" | "etape" | "sur" | "continuer" | "retourEtape" | "verifier" | "recapTitre" | "recapTexte" | "modifier" | "confirmer" | "valeurTotale" | "confidentialiteLien" | "confidentialiteTexte", string>;
+  devis: Record<"title" | "text" | "pays" | "choisirPays" | "poids" | "longueur" | "largeur" | "hauteur" | "calculer" | "resultat" | "poidsReel" | "poidsVolumetrique" | "poidsFacture" | "total" | "note" | "demander" | "coordonnees" | "nom" | "courriel" | "telephone" | "envoyer" | "envoi" | "merci" | "erreur" | "erreurLimite" | "erreurRobot" | "suiviTitre" | "suiviTexte" | "suiviChamp" | "suiviBouton" | "destinataire" | "destNom" | "destTelephone" | "destRue" | "destVille" | "destCode" | "articles" | "articleDesc" | "articleQte" | "articleValeur" | "articleAjouter" | "articleRetirer" | "articleAide" | "motif" | "motifChoisir" | "motifCadeau" | "motifPersonnel" | "motifVente" | "interdit" | "remarque" | "bureaux" | "delai" | "etape" | "sur" | "continuer" | "retourEtape" | "verifier" | "recapTitre" | "recapTexte" | "modifier" | "confirmer" | "valeurTotale" | "confidentialiteLien" | "confidentialiteTexte", string>;
   footer: { tagline: string; offices: string; navigate: string; rights: string; privacy: string };
   logoAlt: string;
 };
@@ -190,6 +190,8 @@ export const dict: Record<Lang, Dict> = {
       envoi: "Envoi…",
       merci: "Demande envoyée. Nous vérifions votre envoi et vous répondons par courriel avec le prix final.",
       erreur: "L'envoi a échoué. Réessayez, ou écrivez-nous directement.",
+      erreurLimite: "Trop de demandes en peu de temps. Patientez environ une heure avant de réessayer, ou écrivez-nous directement.",
+      erreurRobot: "La vérification anti-robot a échoué. Rechargez la page puis réessayez.",
       suiviTitre: "Votre colis est déjà parti ?",
       suiviTexte: "Nos envois passent par DHL : suivez votre colis sur leur site avec votre numéro de suivi.",
       suiviChamp: "Numéro de suivi DHL",
@@ -378,6 +380,8 @@ export const dict: Record<Lang, Dict> = {
       envoi: "Sending…",
       merci: "Request sent. We will check your shipment and email you the final price.",
       erreur: "Sending failed. Try again, or write to us directly.",
+      erreurLimite: "Too many requests in a short time. Please wait about an hour before trying again, or write to us directly.",
+      erreurRobot: "The anti-robot check failed. Reload the page and try again.",
       suiviTitre: "Already shipped?",
       suiviTexte: "Our shipments go through DHL: track your parcel on their site with your tracking number.",
       suiviChamp: "DHL tracking number",

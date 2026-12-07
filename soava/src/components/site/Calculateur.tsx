@@ -5,6 +5,7 @@ import { Check, Loader2, Plus } from "lucide-react";
 import { addressLine, company } from "@/lib/company";
 import { routeHref, type Dict, type Lang } from "@/lib/i18n";
 import { PAYS } from "@/lib/pays";
+import Turnstile from "@/components/ui/Turnstile";
 
 const champ = "mt-1.5 w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-navy placeholder:text-body/60";
 const etiquette = "block text-sm font-semibold text-navy";
@@ -38,7 +39,10 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
   // Même clé pour tous les essais d'un même envoi : le serveur n'enregistre la demande qu'une fois.
   const cleEnvoi = useRef<string | null>(null);
   const mesuresCourantes = useRef(mesures);
-  mesuresCourantes.current = mesures;
+  useEffect(() => {
+    mesuresCourantes.current = mesures;
+  }, [mesures]);
+  const [cause, setCause] = useState<"erreur" | "erreurLimite" | "erreurRobot">("erreur");
   const [demande, setDemande] = useState(false);
   const [etat, setEtat] = useState<Etat>("saisie");
   const [articles, setArticles] = useState([ARTICLE_VIDE]);
@@ -49,6 +53,9 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
   const [recap, setRecap] = useState<Record<string, string> | null>(null);
 
   // La fenêtre de confirmation suit `recap` ; elle se ferme d'elle-même une fois la demande envoyée.
+  // Jeton anti-robot (Turnstile) : requis pour envoyer, vérifié par le backend.
+  const [jeton, setJeton] = useState<string | null>(null);
+  const [essai, setEssai] = useState(0);
   const confirmation = !!recap && etat !== "envoye";
   useEffect(() => {
     const d = fenetre.current;
@@ -121,14 +128,20 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
 
   const envoyer = async () => {
     if (!recap || etat === "envoi" || etat === "valide") return;
+    if (!jeton) return;
     cleEnvoi.current ??= crypto.randomUUID();
     setEtat("envoi"); // Seuil de Doherty : le retour visuel est immédiat, bien avant la réponse du serveur.
+    setJeton(null); // à usage unique
     const r = await fetch("/api/devis", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...mesures, ...recap, articles, cle: cleEnvoi.current }),
+      body: JSON.stringify({ ...mesures, ...recap, articles, cle: cleEnvoi.current, jeton }),
     }).catch(() => null);
-    if (!r?.ok) return setEtat("erreur");
+    if (!r?.ok) {
+      setEssai((n) => n + 1); // nouveau jeton pour réessayer
+      setCause(r?.status === 429 ? "erreurLimite" : r?.status === 403 ? "erreurRobot" : "erreur");
+      return setEtat("erreur");
+    }
     setEtat("valide");
     setTimeout(() => setEtat((s) => (s === "valide" ? "envoye" : s)), 900);
   };
@@ -418,12 +431,13 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
               <a href={routeHref(lang, "confidentialite")} target="_blank" rel="noopener noreferrer" className="font-semibold underline">{t.confidentialiteLien}</a>.
             </p>
 
-            {etat === "erreur" && <p role="alert" className="mt-4 text-sm font-semibold text-brand-red">{t.erreur}</p>}
+            <Turnstile onJeton={setJeton} essai={essai} />
+            {etat === "erreur" && <p role="alert" className="mt-4 text-sm font-semibold text-brand-red">{t[cause]}</p>}
             <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button type="button" disabled={etat === "envoi" || etat === "valide"} onClick={() => setRecap(null)} className={`${boutonSecondaire} disabled:opacity-40`}>
                 {t.modifier}
               </button>
-              <button type="button" onClick={envoyer} aria-busy={etat === "envoi"} className={`${bouton} sm:w-auto sm:min-w-56`}>
+              <button type="button" onClick={envoyer} disabled={!jeton && etat !== "envoi" && etat !== "valide"} aria-busy={etat === "envoi"} className={`${bouton} sm:w-auto sm:min-w-56`}>
                 <span className="grid">
                   <Fondu actif={etat === "saisie" || etat === "erreur"}>{t.confirmer}</Fondu>
                   <Fondu actif={etat === "envoi"}>
