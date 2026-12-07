@@ -37,6 +37,19 @@ class DevisTest extends TestCase
         $this->appeler('/api/estimation', ['pays' => 'FR'], '')->assertUnauthorized();
     }
 
+    public function test_les_demandes_sont_limitees_par_visiteur(): void
+    {
+        Mail::fake();
+        $depuis = fn (string $ip, int $n) => $this->withHeaders(['X-Api-Key' => 'cle-de-test', 'X-Client-Ip' => $ip])
+            ->postJson('/api/devis', $this->demande(['cle' => fake()->uuid(), 'courriel' => "c$n@example.com"]));
+
+        foreach (range(1, 5) as $n) {
+            $depuis('1.1.1.1', $n)->assertCreated();
+        }
+        $depuis('1.1.1.1', 6)->assertTooManyRequests();
+        $depuis('2.2.2.2', 7)->assertCreated(); // un autre visiteur n'est pas bloqué
+    }
+
     public function test_l_estimation_ne_montre_que_le_total_et_les_poids(): void
     {
         $this->appeler('/api/estimation', ['pays' => 'FR', 'poids' => 10, 'longueur' => 10, 'largeur' => 10, 'hauteur' => 10])

@@ -6,5 +6,5 @@ export async function POST(request: Request) {
   if (!d || typeof d !== "object") return Response.json({ erreur: "requete" }, { status: 400 });
   // Champ piège invisible : seuls les robots le remplissent.
   if (d.site) return Response.json({ ok: true });
-  return appelerBackend("devis", d);
+  return appelerBackend("devis", d, request);
 }
