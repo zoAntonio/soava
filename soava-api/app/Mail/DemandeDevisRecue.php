@@ -19,7 +19,7 @@ class DemandeDevisRecue extends Mailable
 
         return new Envelope(
             replyTo: [new Address($d->client->courriel, $d->client->nom)],
-            subject: "Demande de devis {$d->reference} : {$d->client->nom} → {$d->pays} (".number_format($d->total, 0, ',', ' ').' Ar)',
+            subject: "Demande de devis {$d->reference} : {$d->client->nom}",
         );
     }
 

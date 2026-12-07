@@ -7,7 +7,7 @@
 @endphp
 Nouvelle demande de devis {{ $d->reference }}
 
-CLIENT (le client apporte le colis à l'un de nos bureaux)
+CLIENT
 Nom : {{ $c->nom }}
 Courriel : {{ $c->courriel }}
 Téléphone : {{ $c->telephone }}
@@ -18,9 +18,9 @@ Téléphone : {{ $d->dest_telephone }}
 Adresse : {{ $d->dest_rue }}
 Ville : {{ $d->dest_ville }}
 Quartier / code postal : {{ $d->dest_code }}
-Pays : {{ $d->pays }}, zone {{ $d->zone }}
+Pays : {{ $d->nomPays() }}
 
-CONTENU (facture douanière, origine : Canada)
+CONTENU
 @foreach ($d->articles as $i => $a)
 {{ $i + 1 }}. {{ $a['description'] }} : {{ $a['quantite'] }} × {{ $cad($a['valeur']) }}
 @endforeach
@@ -37,10 +37,4 @@ Dimensions : {{ $d->longueur }} × {{ $d->largeur }} × {{ $d->hauteur }} cm
 Poids volumétrique : {{ $kg($d->poids_volumetrique) }}
 Poids facturé : {{ $kg($d->poids_facture) }}
 
-ESTIMATION (interne, ne pas transférer telle quelle)
-Transport : {{ $ar($d->transport) }}
-Surcharge carburant : {{ $ar($d->carburant) }}
-Marge : {{ $ar($d->marge) }}
 Total affiché au client : {{ $ar($d->total) }}
-
-Répondre à ce courriel écrit directement au client.

@@ -16,6 +16,12 @@ class Devis extends Model
         return ['articles' => 'array', 'alerte_envoyee_le' => 'datetime'];
     }
 
+    /** Nom du pays en français pour les courriels (« Azerbaïdjan ») ; le code ISO si l'extension intl manque sur le serveur. */
+    public function nomPays(): string
+    {
+        return (class_exists(\Locale::class) ? \Locale::getDisplayRegion('-'.$this->pays, 'fr') : '') ?: $this->pays;
+    }
+
     public function client(): BelongsTo
     {
         return $this->belongsTo(Client::class);

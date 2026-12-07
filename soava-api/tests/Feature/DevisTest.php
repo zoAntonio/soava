@@ -110,7 +110,9 @@ class DevisTest extends TestCase
         $this->assertSame('jean@example.com', $devis->client->courriel);
         Mail::assertSent(DemandeDevisRecue::class, fn ($m) => str_contains($m->render(), 'Livres') && str_contains($m->render(), '12,50 CAD')
             && str_contains(view('mail.devis', ['devis' => $devis])->render(), '1. Livres : 2 × 12,50 CAD') // version texte de secours
-            && $m->hasTo('equipe@example.com') && $m->hasReplyTo('jean@example.com'));
+            && $m->hasTo('equipe@example.com') && $m->hasReplyTo('jean@example.com')
+            && $m->hasSubject("Demande de devis {$devis->reference} : Jean Client")
+            && str_contains($m->render(), 'France') && ! str_contains($m->render(), 'zone') && ! str_contains($m->render(), 'Marge'));
     }
 
     public function test_le_courriel_html_n_execute_pas_le_texte_du_client(): void
