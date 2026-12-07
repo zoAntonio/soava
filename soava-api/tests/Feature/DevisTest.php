@@ -108,7 +108,18 @@ class DevisTest extends TestCase
         $this->assertSame(25.0, (float) $devis->valeur_declaree);
         $this->assertNotNull($devis->alerte_envoyee_le);
         $this->assertSame('jean@example.com', $devis->client->courriel);
-        Mail::assertSent(DemandeDevisRecue::class, fn ($m) => str_contains($m->render(), '1. Livres : 2 × 12,50 CAD') && $m->hasTo('equipe@example.com') && $m->hasReplyTo('jean@example.com'));
+        Mail::assertSent(DemandeDevisRecue::class, fn ($m) => str_contains($m->render(), 'Livres') && str_contains($m->render(), '12,50 CAD')
+            && str_contains(view('mail.devis', ['devis' => $devis])->render(), '1. Livres : 2 × 12,50 CAD') // version texte de secours
+            && $m->hasTo('equipe@example.com') && $m->hasReplyTo('jean@example.com'));
+    }
+
+    public function test_le_courriel_html_n_execute_pas_le_texte_du_client(): void
+    {
+        Mail::fake();
+
+        $this->appeler('/api/devis', $this->demande(['remarque' => '<script>alert(1)</script>']))->assertCreated();
+
+        Mail::assertSent(DemandeDevisRecue::class, fn ($m) => ! str_contains($m->render(), '<script>') && str_contains($m->render(), '&lt;script&gt;'));
     }
 
     public function test_un_double_envoi_n_enregistre_ni_ne_previent_deux_fois(): void

@@ -25,6 +25,7 @@ class DemandeDevisRecue extends Mailable
 
     public function content(): Content
     {
-        return new Content(text: 'mail.devis');
+        // Version HTML pour la lecture, texte brut de secours pour les clients de messagerie qui n'affichent pas le HTML.
+        return new Content(view: 'mail.devis-html', text: 'mail.devis');
     }
 }
