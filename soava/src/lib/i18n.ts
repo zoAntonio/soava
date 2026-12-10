@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export type Lang = "fr" | "en";
 export type Route = "home" | "about" | "contact" | "devis" | "confidentialite" | "suivi" | "merci" | "annule";
 
-type Item = { title: string; text: string };
+type Item = { title: string; text: string; badge?: string };
 type PageMeta = { title: string; description: string };
 
 export type Dict = {
@@ -68,7 +68,7 @@ export const dict: Record<Lang, Dict> = {
       },
       contact: {
         title: "Contact | Soava Group",
-        description: "Écrivez à Soava Group ou appelez l'un de nos bureaux : Ottawa, Montréal ou Québec.",
+        description: "Écrivez à Soava Group ou appelez notre bureau d'Ottawa.",
       },
       devis: {
         title: "Estimer le prix d'un envoi | Soava Express",
@@ -94,7 +94,7 @@ export const dict: Record<Lang, Dict> = {
       featured: "Soava Express",
       tag: "Pôle d'activité",
       featuredText:
-        "Envoi rapide et sécurisé de colis internationaux, fret et solutions de messagerie reliant l'Amérique du Nord, l'Afrique et les grands carrefours commerciaux.",
+        "Envoi rapide et sécurisé de colis internationaux, fret et solutions de messagerie du Canada vers Madagascar.",
     },
     about: {
       eyebrow: "Notre entreprise",
@@ -142,29 +142,31 @@ export const dict: Record<Lang, Dict> = {
       items: [
         {
           title: "Logistique et livraison express",
-          text: "Envoi rapide et sécurisé de colis internationaux, fret et solutions de messagerie reliant l'Amérique du Nord, l'Afrique et les grands carrefours commerciaux.",
+          text: "Envoi rapide et sécurisé de colis internationaux, fret et solutions de messagerie du Canada vers Madagascar.",
         },
         {
           title: "Agroalimentaire et superfoods",
+          badge: "Bientôt disponible",
           text: "Sélection, valorisation et exportation de superfoods riches en nutriments et de denrées agroalimentaires d'exception favorisant la santé et la longévité.",
         },
         {
           title: "Mines et ressources stratégiques",
+          badge: "Bientôt disponible",
           text: "Développement responsable et négoce international de ressources minières dans le respect strict des normes environnementales, sociales et de gouvernance.",
         },
       ],
     },
     band: {
       title: "Parlons de votre projet",
-      text: "Écrivez-nous ou appelez le bureau le plus proche de vous.",
+      text: "Écrivez-nous ou appelez notre bureau d'Ottawa.",
       button: "Nous contacter",
     },
     contactPage: {
       title: "Contactez-nous",
       subtitle: "Démarrons la conversation.",
-      text: "Pour un envoi, un partenariat ou une question sur nos pôles d'activités, écrivez-nous ou appelez le bureau le plus proche de vous.",
-      locations: "Nos bureaux",
-      offices: "Bureaux",
+      text: "Pour un envoi, un partenariat ou une question sur nos pôles d'activités, écrivez-nous ou appelez notre bureau d'Ottawa.",
+      locations: "Notre bureau",
+      offices: "Bureau",
       qrTitle: "Retrouvez-nous plus tard",
       qrText: "Scannez ce code avec votre téléphone pour enregistrer le site.",
       qrAlt: "QR code vers le site Soava",
@@ -248,7 +250,7 @@ export const dict: Record<Lang, Dict> = {
     paiement: {"merciTitre":"Paiement reçu","merciTexte":"Votre colis {numero} sera ramassé dans les prochains jours. Le bordereau de paiement vous est envoyé par courriel.","suivre":"Suivre mon colis","annuleTitre":"Paiement non effectué","annuleTexte":"Votre commande reste enregistrée. Utilisez le lien reçu par courriel pour la payer.","accueil":"Retour à l'accueil"},
     footer: {
       tagline: "Soava Group, fondé et basé en Ontario, tourné vers le monde.",
-      offices: "Bureaux",
+      offices: "Bureau",
       navigate: "Navigation",
       rights: "Tous droits réservés.",
       privacy: "Politique de confidentialité",
@@ -271,7 +273,7 @@ export const dict: Record<Lang, Dict> = {
       },
       contact: {
         title: "Contact | Soava Group",
-        description: "Write to Soava Group or call one of our offices: Ottawa, Montréal or Québec.",
+        description: "Write to Soava Group or call our Ottawa office.",
       },
       devis: {
         title: "Estimate your shipping price | Soava Express",
@@ -297,7 +299,7 @@ export const dict: Record<Lang, Dict> = {
       featured: "Soava Express",
       tag: "Division",
       featuredText:
-        "Fast, secure international parcel shipping, freight, and courier solutions connecting North America, Africa, and major global trade hubs.",
+        "Fast, secure international parcel shipping, freight, and courier solutions from Canada to Madagascar.",
     },
     about: {
       eyebrow: "Our company",
@@ -345,29 +347,31 @@ export const dict: Record<Lang, Dict> = {
       items: [
         {
           title: "Express logistics and delivery",
-          text: "Fast, secure international parcel shipping, freight, and courier solutions connecting North America, Africa, and major global trade hubs.",
+          text: "Fast, secure international parcel shipping, freight, and courier solutions from Canada to Madagascar.",
         },
         {
           title: "Agri-food and superfoods",
+          badge: "Coming soon",
           text: "Sourcing, value-added processing, and export of nutrient-dense superfoods and premium agricultural goods promoting health and longevity.",
         },
         {
           title: "Mining and strategic resources",
+          badge: "Coming soon",
           text: "Responsible development and international trade of strategic mineral resources adhering to strict environmental, social, and governance standards.",
         },
       ],
     },
     band: {
       title: "Let's talk about your project",
-      text: "Write to us or call the office closest to you.",
+      text: "Write to us or call our Ottawa office.",
       button: "Contact us",
     },
     contactPage: {
       title: "Get in touch",
       subtitle: "Let's start a conversation.",
-      text: "For a shipment, a partnership or a question about our divisions, write to us or call the office closest to you.",
-      locations: "Our locations",
-      offices: "Offices",
+      text: "For a shipment, a partnership or a question about our divisions, write to us or call our Ottawa office.",
+      locations: "Our location",
+      offices: "Office",
       qrTitle: "Find us later",
       qrText: "Scan this code with your phone to save the site.",
       qrAlt: "QR code to the Soava website",
@@ -451,7 +455,7 @@ export const dict: Record<Lang, Dict> = {
     paiement: {"merciTitre":"Payment received","merciTexte":"Your parcel {numero} will be picked up in the next few days. Your payment receipt is on its way by email.","suivre":"Track my parcel","annuleTitre":"Payment not completed","annuleTexte":"Your order is saved. Use the link sent to you by email to pay for it.","accueil":"Back to home"},
     footer: {
       tagline: "Soava Group, founded and based in Ontario, facing the world.",
-      offices: "Offices",
+      offices: "Office",
       navigate: "Navigate",
       rights: "All rights reserved.",
       privacy: "Privacy policy",

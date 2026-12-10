@@ -18,7 +18,7 @@ export default function ContactPage({ lang }: { lang: Lang }) {
 
       <section className="mx-auto max-w-6xl px-5 pb-14 sm:px-6 sm:pb-20">
         <Eyebrow>{t.contactPage.locations}</Eyebrow>
-        <div className="mt-6 grid overflow-hidden rounded-2xl border border-line bg-white md:grid-cols-3">
+        <div className="mt-6 grid overflow-hidden rounded-2xl border border-line bg-white md:max-w-md">
           {offices.map((o, i) => (
             <div key={o.label} className="border-b border-line p-6 last:border-b-0 sm:p-8 md:border-b-0 md:border-r md:last:border-r-0">
               <h2 className="text-xl font-medium text-navy">

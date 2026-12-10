@@ -1,6 +1,6 @@
 // Informations de l'entreprise. Seul fichier à modifier pour mettre à jour
 // les contacts affichés sur le site et dans la fiche contact (.vcf).
-// Le courriel et les adresses sont les coordonnées réelles de Soava.
+// Le courriel et l'adresse sont les coordonnées réelles de Soava.
 
 type Office = {
   label: string;
@@ -19,22 +19,6 @@ const offices: Office[] = [
     region: "ON",
     postal: "K0A 1W0",
     phone: "(514) 237-2257",
-  },
-  {
-    label: "Montréal",
-    street: "10082 Av. de Paris",
-    city: "Montréal",
-    region: "QC",
-    postal: "H1H 4J9",
-    phone: "(581) 446-7766",
-  },
-  {
-    label: "Québec",
-    street: "1071 Rue St Gérard",
-    city: "L'Ancienne-Lorette",
-    region: "QC",
-    postal: "G2E 2B2",
-    phone: "(514) 815-6979",
   },
 ];
 
