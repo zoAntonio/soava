@@ -124,20 +124,6 @@ class AdminSuiviTest extends TestCase
         $this->get('/admin?q=%25')->assertDontSee($a->reference);
     }
 
-    public function test_le_numero_dhl_se_saisit_avec_le_numero_soava(): void
-    {
-        $d = $this->commande(['reference' => 'SV-ABCD2345']);
-        $this->post('/admin/dhl', ['reference' => 'SV-ABCD2345', 'numero_dhl' => '1'])->assertRedirect('/admin/connexion');
-        $this->actingAs(User::factory()->create());
-
-        $this->post('/admin/dhl', ['reference' => ' sv-abcd2345 ', 'numero_dhl' => '1234567890'])->assertSessionHas('message');
-        $this->post('/admin/dhl', ['reference' => 'SV-INCONNUE', 'numero_dhl' => '1'])->assertSessionHasErrors('reference');
-
-        $this->assertSame('1234567890', $d->fresh()->numero_dhl);
-        $this->assertSame(['Numéro DHL'], $d->modifications()->pluck('champ')->all());
-        $this->get('/admin?q=1234567890')->assertSee('SV-ABCD2345')->assertSee('DHL 1234567890');
-    }
-
     public function test_le_suivi_ne_montre_que_l_etat_et_les_dates(): void
     {
         $d = $this->commande(['reference' => 'SV-ABCD2345', 'numero_dhl' => '1234567890']);

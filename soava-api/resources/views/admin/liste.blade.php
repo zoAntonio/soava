@@ -18,19 +18,6 @@
     <div class="carte"><span class="discret">Encaissé (CAD)</span><b>{{ number_format($encaisse, 2, ',', ' ') }}</b></div>
   </nav>
 
-  <form method="post" action="/admin/dhl" class="carte recherche">
-    @csrf
-    <div>
-      <label for="reference">Numéro Soava (SV-…)</label>
-      <input id="reference" name="reference" maxlength="40" required value="{{ old('reference') }}">
-    </div>
-    <div>
-      <label for="numero_dhl">Numéro DHL</label>
-      <input id="numero_dhl" name="numero_dhl" maxlength="40" required value="{{ old('numero_dhl') }}">
-    </div>
-    <button>Enregistrer le numéro DHL</button>
-  </form>
-
   <div class="carte">
     <form method="get" action="/admin" role="search" class="recherche">
       <div>
@@ -48,7 +35,7 @@
           @endforeach
         </select>
       </div>
-      <button class="secondaire">Chercher</button>
+      <button>Chercher</button>
     </form>
 
     @if ($commandes->isEmpty())

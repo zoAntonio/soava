@@ -54,7 +54,7 @@ export const confidentialite: Record<Lang, { titre: string; maj: string; intro: 
         titre: "Durée de conservation",
         texte: [
           "Nous conservons vos renseignements aussi longtemps que nécessaire pour réaliser le service, exécuter nos contrats et respecter la loi (comptabilité, douane). Les durées peuvent varier selon les pays concernés. Nous cherchons à les réduire chaque fois que la loi et les contrats le permettent.",
-          "Les renseignements et photos d'une commande non payée sont supprimés après [À DÉFINIR] mois. Les renseignements recueillis avec votre consentement sont conservés jusqu'à ce que vous le retiriez ou qu'ils ne soient plus nécessaires. Ensuite, nous les détruisons ou les anonymisons.",
+          "Les renseignements et photos d'une commande non payée sont conservés seulement le temps nécessaire, puis supprimés. Les renseignements recueillis avec votre consentement sont conservés jusqu'à ce que vous le retiriez ou qu'ils ne soient plus nécessaires. Ensuite, nous les détruisons ou les anonymisons.",
         ],
       },
       {
@@ -137,7 +137,7 @@ export const confidentialite: Record<Lang, { titre: string; maj: string; intro: 
         titre: "How long we keep it",
         texte: [
           "We keep your information as long as needed to deliver the service, perform our contracts and meet legal obligations (accounting, customs). Periods may vary by country. We try to shorten them whenever the law and contracts allow.",
-          "Information and photos from an unpaid order are deleted after [TO BE DEFINED] months. Information collected with your consent is kept until you withdraw it or it is no longer needed. After that, we destroy or anonymize it.",
+          "Information and photos from an unpaid order are kept only as long as necessary, then deleted. Information collected with your consent is kept until you withdraw it or it is no longer needed. After that, we destroy or anonymize it.",
         ],
       },
       {

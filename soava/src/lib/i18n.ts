@@ -454,10 +454,7 @@ export const dict: Record<Lang, Dict> = {
   },
 };
 
-const paths: Record<Route, string> = { home: "", about: "/about", contact: "/contact", devis: "/devis", confidentialite: "/confidentialite", suivi: "/mon-colis", merci: "/paiement/merci", annule: "/paiement/annule" };
-
-/** Ne sert plus qu'au prototype `portail` : le site public ne renvoie pas vers DHL. */
-export const dhlSuivi = (lang: Lang) => `https://www.dhl.com/ca-${lang}/home/tracking.html`;
+const paths: Record<Route, string> = { home: "", about: "/about", contact: "/contact", devis: "/devis", confidentialite: "/confidentialite", suivi: "/colis", merci: "/paiement/merci", annule: "/paiement/annule" };
 
 export function routeHref(lang: Lang, route: Route, hash = "") {
   const base = lang === "en" ? "/en" : "";

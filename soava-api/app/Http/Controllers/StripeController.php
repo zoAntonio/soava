@@ -29,7 +29,7 @@ class StripeController extends Controller
             $site = config('app.site_url').($devis->langue === 'en' ? '/en' : '');
 
             // Une commande annulée n'est pas un paiement reçu.
-            return redirect()->away($devis->statut === 'annule' ? "$site/mon-colis" : "$site/paiement/merci?numero={$devis->reference}");
+            return redirect()->away($devis->statut === 'annule' ? "$site/colis" : "$site/paiement/merci?numero={$devis->reference}");
         }
 
         return redirect()->away($stripe->creerSession($devis), 303);

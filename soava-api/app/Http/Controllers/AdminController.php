@@ -124,20 +124,6 @@ class AdminController extends Controller
         return back()->with('message', 'Commande mise à jour.');
     }
 
-    /** Saisie rapide depuis le tableau de bord : on retrouve la commande par son numéro Soava. */
-    public function numeroDhl(Request $request): RedirectResponse
-    {
-        $d = $request->validate(['reference' => 'required|string|max:40', 'numero_dhl' => 'required|string|max:40']);
-        $devis = Devis::firstWhere('reference', strtoupper(preg_replace('/\s+/', '', $d['reference'])));
-        if (! $devis) {
-            return back()->withErrors(['reference' => 'Aucune commande avec ce numéro Soava.'])->withInput();
-        }
-        $this->noterDhl($devis, trim($d['numero_dhl']));
-        $attention = $devis->paiement ? '' : ' Attention : aucun paiement reçu pour cette commande.';
-
-        return back()->with('message', "Numéro DHL enregistré pour {$devis->reference}.$attention");
-    }
-
     private function noterDhl(Devis $devis, ?string $numero): void
     {
         $this->tracer($devis, ['Numéro DHL' => (string) $devis->numero_dhl], ['Numéro DHL' => (string) $numero]);

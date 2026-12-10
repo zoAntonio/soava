@@ -8,26 +8,23 @@ Site web permettant à un client d'estimer le prix d'un envoi **du Canada vers M
 2. **Commande** : coordonnées et adresse de ramassage au Canada, destinataire à Madagascar, contenu, puis photos du colis (mètre et balance). Tout dépassement du poids ou des dimensions déclarés est à la charge du client (réclamé hors du site).
 3. **Paiement** : Stripe. Le client reçoit le bordereau (récapitulatif de paiement) par courriel ; le frère est alerté. Il n'y a pas de validation avant paiement : un colis refusé est remboursé à la main dans Stripe.
 4. **Expédition** : le frère fait ramasser le colis par DHL, saisit le numéro DHL dans l'admin (jamais montré au client) et change l'état.
-5. **Suivi** : le client entre son numéro **et le courriel de la commande** sur `/mon-colis`. Aucun lien vers DHL.
+5. **Suivi** : le client entre son numéro **et le courriel de la commande** sur `/colis`. Aucun lien vers DHL.
 
 ## Rôles
 - **Client** : estime, commande, paie, suit son colis sur notre site.
 - **Le frère (équipe Soava)** : organise le ramassage et l'expédition, tient l'état à jour, rembourse et gère les litiges.
 
-## Prototype du portail de suivi (hors périmètre actuel)
-Le dossier `soava/src/portail/` (pages `suivi`, `admin`, `connexion` sous `app/(portail)`) est un prototype antérieur : suivi interne d'un colis par code, statuts `EN_ATTENTE_COLLECTE` → `RECU_CANADA` → `EN_VERIFICATION` → `PRET_EXPEDITION` → `EN_TRANSIT` → `ARRIVE_MADAGASCAR` → `PRET_LIVRAISON` → `LIVRE`, données fictives dans le `localStorage`. Ce n'est **pas** le produit visé : ne pas le développer davantage sans décision explicite. Tant qu'il existe, chaque changement de statut y crée une entrée horodatée (`evenements`).
-
 ## Architecture & Déploiement
 - **Hébergement applicatif** : Vercel (architecture stateless/serverless — ne pas dépendre d'un système de fichiers local persistant).
 - **Domaine** : Géré via Hostinger (DNS pointant vers Vercel).
 - **Code applicatif** : dossier `soava/` (Next.js) — voir aussi `soava/AGENTS.md`.
-- **Organisation de `soava/src/`** : `app/` (routes, fichiers `page.tsx` minces ; `app/en/` double les pages en anglais), `components/site/` (corps de page : accueil, à propos, contact, devis, confidentialité, formulaire `Calculateur`), `components/ui/` (briques partagées : `Shell`, `Sections`, `QrCard`, `LangSync`, `RevealInit`, `Interactions`), `lib/` (code commun au site : `i18n`, `company`, `brand`, `photos`, `pays`, `backend`, `confidentialite`, `pagination`), `portail/` (prototype ci-dessus, avec ses données `colis.ts`).
+- **Organisation de `soava/src/`** : `app/` (routes, fichiers `page.tsx` minces ; `app/en/` double les pages en anglais), `components/site/` (corps de page : accueil, à propos, contact, devis, confidentialité, formulaire `Calculateur`), `components/ui/` (briques partagées : `Shell`, `Sections`, `QrCard`, `LangSync`, `RevealInit`, `Interactions`), `lib/` (code commun au site : `i18n`, `company`, `brand`, `photos`, `backend`, `confidentialite`, `pagination`).
 
 ## Règles de Développement
 - Toujours garder les libellés compréhensibles pour des utilisateurs non techniques.
 - Privilégier des interfaces simples, responsives et rapides à valider avec le client.
 - **Confort d'utilisation (UX)** : respecter la loi de Fitts (toute cible cliquable ≥ 44 px, action principale grande et proche), la loi de Hick (peu de choix à la fois : étapes courtes, un seul bouton principal par écran) et le seuil de Doherty (retour visuel < 400 ms, état de chargement immédiat). Mouvements dans `soava/src/app/globals.css` (pulse au clic, ressort, masque d'image, flou derrière les fenêtres) ; respecter `prefers-reduced-motion`.
-- **Pagination obligatoire** : toute récupération de liste (actuelle ou future, base de données et API comprises) renvoie une page (`Pagine<T>`, voir `soava/src/lib/pagination.ts`), jamais la liste complète. Aucune fonction « tout récupérer » ne doit être exportée ; les compteurs se calculent à part. Toute nouvelle liste à l'écran utilise le composant `Pagination`.
+- **Pagination obligatoire** : toute récupération de liste (actuelle ou future, base de données et API comprises) renvoie une page (`Pagine<T>`, voir `soava/src/lib/pagination.ts`), jamais la liste complète. Aucune fonction « tout récupérer » ne doit être exportée ; les compteurs se calculent à part. Toute nouvelle liste à l'écran affiche sa pagination.
 - **Skill UX/UI** : `.claude/skills/ux-ui/SKILL.md` détaille les règles et les classes à utiliser ; le consulter avant tout écran, formulaire, liste, image ou fenêtre.
 - **Calcul des prix = secret commercial** : tarifs, surcharge et marge ne doivent pas arriver dans le navigateur (voir « À faire »).
 
@@ -46,7 +43,7 @@ Spec : `docs/superpowers/specs/2026-12-10-commande-colis-design.md`. Les routes 
 - **Stripe** : jamais essayé avec de vraies clés de test. Mettre `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`, `APP_URL`, `SITE_URL` ; en local : `stripe listen --forward-to localhost:8000/api/stripe/webhook`.
 - **Mise en production** : backend en HTTPS avec disque persistant ; `php artisan migrate` ; `SESSION_SECURE_COOKIE=true` ; derrière un proxy, déclarer les proxys de confiance (sinon les liens signés sont refusés) ; variables `MAIL_*`, `DEVIS_DESTINATAIRE` ; clés Turnstile (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`).
 - **Revue visuelle** : le formulaire en 4 étapes, les photos sur téléphone et les nouvelles pages n'ont pas été vus dans un navigateur.
-- **Confidentialité** : durée de conservation des commandes non payées et des photos (« [À DÉFINIR] mois »), relecture par un juriste.
+- **Confidentialité** : la page ne donne pas de durée chiffrée pour les commandes non payées et les photos (suppression à la main, rien d'automatique) ; relecture par un juriste.
 - **Avec le frère** : 62 $/kg (minimum 80 $) couvre-t-il DHL **avec ramassage à domicile** ? Ramassage possible partout au Canada ? Liste des articles interdits ? Point de départ des 8 à 9 jours ouvrables ?
 - **SPF, DKIM, DMARC** de `soavagroup.com` à vérifier chez Hostinger.
 - **Plus tard** : Madagascar → Canada (dépôt à une adresse locale), supplément payable en ligne, courriel à chaque changement d'état.

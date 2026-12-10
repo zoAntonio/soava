@@ -24,5 +24,5 @@
     @endforeach
   </table>
   <p>{{ $fr ? 'Si le poids ou les dimensions dépassent ce que vous avez déclaré, la différence est à votre charge.' : 'If the weight or size exceeds what you declared, you pay the difference.' }}</p>
-  <p><a href="{{ config('app.site_url').($fr ? '' : '/en') }}/mon-colis">{{ $fr ? 'Suivre mon colis' : 'Track my parcel' }}</a></p>
+  <p><a href="{{ config('app.site_url').($fr ? '' : '/en') }}/colis">{{ $fr ? 'Suivre mon colis' : 'Track my parcel' }}</a></p>
 </div>
