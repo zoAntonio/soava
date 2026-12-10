@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Loader2, Plus } from "lucide-react";
-import { addressLine, company } from "@/lib/company";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { Check, Loader2, Plus, X } from "lucide-react";
 import { routeHref, type Dict, type Lang } from "@/lib/i18n";
-import { PAYS } from "@/lib/pays";
+import { reduireImage } from "@/lib/reduireImage";
 import Turnstile from "@/components/ui/Turnstile";
+import DessinPhoto from "@/components/site/DessinPhoto";
 
 const champ = "mt-1.5 w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-navy placeholder:text-body/60";
 const etiquette = "block text-sm font-semibold text-navy";
@@ -15,10 +15,16 @@ const boutonSecondaire =
   "inline-flex items-center justify-center rounded-full border border-navy/25 bg-white px-6 py-3 text-sm font-semibold text-navy hover:border-navy";
 const carte = "rounded-2xl border border-line bg-white p-5 sm:p-8";
 
-const VIDE = { pays: "", poids: "", longueur: "", largeur: "", hauteur: "" };
+const VIDE = { poids: "", longueur: "", largeur: "", hauteur: "" };
 const ARTICLE_VIDE = { description: "", quantite: "1", valeur: "" };
 const MAX_ARTICLES = 10;
-const ETAPES = 3;
+const ETAPES = 4;
+const PROVINCES = ["AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT"];
+// « Longueur (cm) » devient « Longueur » sous les photos.
+const sansUnite = (libelle: string) => libelle.replace(" (cm)", "");
+type ClePhoto = "longueur" | "hauteur" | "largeur" | "balance";
+type Photo = { blob: Blob; url: string };
+const SANS_PHOTOS: Record<ClePhoto, Photo | null> = { longueur: null, hauteur: null, largeur: null, balance: null };
 // « valide » : courte pause sur l'icône de validation avant le message de remerciement.
 type Etat = "saisie" | "envoi" | "valide" | "envoye" | "erreur";
 
@@ -52,6 +58,11 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
   // Réponses figées au moment de « Vérifier » : ce que la personne confirme est exactement ce qui part.
   const [recap, setRecap] = useState<Record<string, string> | null>(null);
 
+  const [photos, setPhotos] = useState(SANS_PHOTOS);
+  const [enCours, setEnCours] = useState<ClePhoto[]>([]); // photos en cours de réduction
+  const [erreurPhoto, setErreurPhoto] = useState(false);
+  const [commande, setCommande] = useState<{ reference?: string; url?: string | null }>({});
+
   // La fenêtre de confirmation suit `recap` ; elle se ferme d'elle-même une fois la demande envoyée.
   // Jeton anti-robot (Turnstile) : requis pour envoyer, vérifié par le backend.
   const [jeton, setJeton] = useState<string | null>(null);
@@ -69,23 +80,13 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
     if (demande) formulaire.current?.querySelector<HTMLElement>("fieldset:not([hidden]) input, fieldset:not([hidden]) select")?.focus();
   }, [etape, demande]);
 
-  // Noms français du fichier de zones ; en anglais, ceux du navigateur quand il les connaît.
-  const pays = useMemo(() => {
-    if (lang === "fr") return PAYS;
-    const noms = new Intl.DisplayNames(["en"], { type: "region" });
-    return PAYS.map(([code, nom]) => {
-      const n = noms.of(code);
-      return [code, n && n !== code ? n : nom] as const;
-    }).sort((a, b) => a[1].localeCompare(b[1], "en"));
-  }, [lang]);
-
   const nombre = new Intl.NumberFormat(lang === "fr" ? "fr-CA" : "en-CA", { maximumFractionDigits: 2 });
   const kg = (n?: number) => (n === undefined ? "—" : `${nombre.format(n)} kg`);
 
   const changerArticle = (i: number, cle: keyof typeof ARTICLE_VIDE, valeur: string) =>
     setArticles(articles.map((a, j) => (j === i ? { ...a, [cle]: valeur } : a)));
 
-  const changer = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const changer = (e: React.ChangeEvent<HTMLInputElement>) => {
     setMesures({ ...mesures, [e.target.name]: e.target.value });
     // Une estimation ne vaut que pour les mesures qui l'ont produite.
     setResultat(null);
@@ -111,6 +112,28 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
     setResultat(await r.json());
   };
 
+  const choisirPhoto = async (e: React.ChangeEvent<HTMLInputElement>, cle: ClePhoto) => {
+    const entree = e.currentTarget;
+    const fichier = entree.files?.[0];
+    if (!fichier) return;
+    setErreurPhoto(false);
+    setEnCours((c) => [...c, cle]);
+    try {
+      const blob = await reduireImage(fichier);
+      setPhotos((p) => ({ ...p, [cle]: { blob, url: URL.createObjectURL(blob) } }));
+    } catch {
+      entree.value = ""; // le champ redevient vide, donc « requis » bloque la suite
+      setErreurPhoto(true);
+    } finally {
+      setEnCours((c) => c.filter((k) => k !== cle));
+    }
+  };
+
+  const retirerPhoto = (cle: ClePhoto) => {
+    URL.revokeObjectURL(photos[cle]?.url ?? "");
+    setPhotos((p) => ({ ...p, [cle]: null }));
+  };
+
   // « Continuer » ne passe à l'étape suivante que si les champs de l'étape courante sont valides.
   const continuer = (e: React.MouseEvent<HTMLButtonElement>) => {
     const champs = e.currentTarget.closest("fieldset")?.querySelectorAll<HTMLInputElement>("input, select, textarea") ?? [];
@@ -132,18 +155,25 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
     cleEnvoi.current ??= crypto.randomUUID();
     setEtat("envoi"); // Seuil de Doherty : le retour visuel est immédiat, bien avant la réponse du serveur.
     setJeton(null); // à usage unique
-    const r = await fetch("/api/devis", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...mesures, ...recap, articles, cle: cleEnvoi.current, jeton }),
-    }).catch(() => null);
+    const corps = new FormData();
+    corps.set("donnees", JSON.stringify({ ...mesures, ...recap, articles, langue: lang, cle: cleEnvoi.current }));
+    corps.set("jeton", jeton);
+    corps.set("site", recap.site ?? "");
+    Object.values(photos).forEach((p, i) => p && corps.append("photos[]", p.blob, `photo-${i + 1}.jpg`));
+    const r = await fetch("/api/devis", { method: "POST", body: corps }).catch(() => null);
     if (!r?.ok) {
       setEssai((n) => n + 1); // nouveau jeton pour réessayer
       setCause(r?.status === 429 ? "erreurLimite" : r?.status === 403 ? "erreurRobot" : "erreur");
       return setEtat("erreur");
     }
+    const reponse: { reference?: string; url?: string | null } = await r.json();
+    setCommande(reponse);
     setEtat("valide");
-    setTimeout(() => setEtat((s) => (s === "valide" ? "envoye" : s)), 900);
+    // Le message reste derrière la redirection : utile si Stripe ne s'ouvre pas ou si la personne revient en arrière.
+    setTimeout(() => {
+      setEtat((s) => (s === "valide" ? "envoye" : s));
+      if (reponse.url) window.location.assign(reponse.url);
+    }, 900);
   };
 
   const mesure = (name: "poids" | "longueur" | "largeur" | "hauteur", label: string, max: number) => (
@@ -176,21 +206,48 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
     ) : null;
 
   const ouvert = demande && !!resultat;
-  const titres = [t.coordonnees, t.destinataire, t.articles];
+  const titres = [t.coordonnees, t.destinataire, t.articles, t.preuves];
+
+  // Case « + » tant qu'elle est vide, puis aperçu avec un bouton pour retirer la photo (floue, mauvaise).
+  const casePhoto = (cle: ClePhoto, nom: string) => {
+    const photo = photos[cle];
+    return (
+      <div className="flex flex-col gap-1.5 text-center text-sm font-semibold text-navy">
+        {photo ? (
+          <div className="relative aspect-square overflow-hidden rounded-xl border border-line bg-white">
+            {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob:), rien à optimiser */}
+            <img src={photo.url} alt={nom} className="h-full w-full object-contain" />
+            <button type="button" onClick={() => retirerPhoto(cle)} aria-label={`${t.retirerPhoto} : ${nom}`} className="pulse absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-full bg-navy text-white">
+              <X aria-hidden className="h-5 w-5" />
+            </button>
+          </div>
+        ) : (
+          <label className="relative flex aspect-square cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-line bg-white text-body focus-within:border-navy">
+            {enCours.includes(cle) ? <Loader2 aria-hidden className="h-8 w-8 animate-spin" /> : <Plus aria-hidden className="h-8 w-8" />}
+            <input type="file" accept="image/*" required aria-label={nom} onChange={(e) => choisirPhoto(e, cle)} className="absolute inset-0 cursor-pointer opacity-0" />
+          </label>
+        )}
+        {nom}
+      </div>
+    );
+  };
+
+  const groupePhotos = (sorte: "metre" | "balance", titre: string, aide: string, cases: [ClePhoto, string][]) => (
+    <div role="group" aria-label={titre} className="space-y-3">
+      <p className={etiquette}>{titre}</p>
+      <div className="flex items-center gap-3">
+        <DessinPhoto sorte={sorte} />
+        <p className="text-sm text-body">{aide}</p>
+      </div>
+      <div className="grid max-w-md grid-cols-3 gap-3">
+        {cases.map(([cle, nom]) => <Fragment key={cle}>{casePhoto(cle, nom)}</Fragment>)}
+      </div>
+    </div>
+  );
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <form onSubmit={calculer} className={`${carte} space-y-5`}>
-        <label className={etiquette}>
-          {t.pays}
-          <select name="pays" required value={mesures.pays} onChange={changer} className={champ}>
-            <option value="">{t.choisirPays}</option>
-            {pays.map(([code, nom]) => (
-              <option key={code} value={code}>{nom}</option>
-            ))}
-          </select>
-        </label>
-
         {mesure("poids", t.poids, 1000)}
         <div className="grid gap-4 sm:grid-cols-3">
           {mesure("longueur", t.longueur, 400)}
@@ -220,7 +277,7 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
         </dl>
         <p className="mt-6 text-sm font-semibold uppercase tracking-wider text-body">{t.total}</p>
         <p key={resultat?.total ?? "vide"} className="fondu-entrant mt-1 text-4xl font-light text-navy">
-          {resultat ? `${nombre.format(resultat.total)} Ar` : "—"}
+          {resultat ? `${nombre.format(resultat.total)} CAD` : "—"}
         </p>
         <p className="mt-4 text-sm font-semibold text-navy">{t.delai}</p>
         <p className="mt-2 text-sm text-body">{t.note}</p>
@@ -239,15 +296,11 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
             {etat === "envoye" ? (
               <div role="status" className="fondu-entrant">
                 <p className="text-lg font-medium text-green-ink">{t.merci}</p>
+                <p className="mt-2 font-mono text-2xl text-navy">{commande.reference}</p>
                 <p className="mt-2 text-body">{t.delai}</p>
-                <p className="mt-4 font-semibold text-navy">{t.bureaux}</p>
-                <ul className="mt-2 space-y-1 text-body">
-                  {company.offices.map((o) => (
-                    <li key={o.label}>
-                      <span className="font-semibold text-navy">{o.label}</span> : {addressLine(o)}
-                    </li>
-                  ))}
-                </ul>
+                {commande.url && (
+                  <a href={commande.url} className={`${bouton} mt-5 sm:w-auto`}>{t.payer}</a>
+                )}
               </div>
             ) : (
               <form ref={formulaire} onSubmit={verifier} className="space-y-6">
@@ -279,6 +332,27 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
                     <label className={etiquette}>
                       {t.telephone}
                       <input name="telephone" type="tel" required maxLength={40} autoComplete="tel" className={champ} />
+                    </label>
+                  </div>
+                  <p className="text-sm text-body">{t.adresseAide}</p>
+                  <label className={etiquette}>
+                    {t.expRue}
+                    <input name="expRue" required maxLength={200} autoComplete="street-address" className={champ} />
+                  </label>
+                  <div className="grid gap-4 sm:grid-cols-3">
+                    <label className={etiquette}>
+                      {t.expVille}
+                      <input name="expVille" required maxLength={100} autoComplete="address-level2" className={champ} />
+                    </label>
+                    <label className={etiquette}>
+                      {t.expProvince}
+                      <select name="expProvince" required defaultValue="ON" autoComplete="address-level1" className={champ}>
+                        {PROVINCES.map((p) => <option key={p}>{p}</option>)}
+                      </select>
+                    </label>
+                    <label className={etiquette}>
+                      {t.expCodePostal}
+                      <input name="expCodePostal" required maxLength={7} pattern="[A-Za-z][0-9][A-Za-z][ \-]?[0-9][A-Za-z][0-9]" placeholder="K1A 0B1" autoComplete="postal-code" className={champ} />
                     </label>
                   </div>
                   <button type="button" onClick={continuer} className={`${bouton} sm:w-auto`}>{t.continuer}</button>
@@ -358,13 +432,29 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
                     {t.remarque}
                     <textarea name="remarque" maxLength={500} rows={2} className={champ} />
                   </label>
-                  <label className="flex cursor-pointer items-start gap-3 py-1 text-sm text-navy">
-                    <input type="checkbox" name="interdit" required className="mt-0.5 h-5 w-5 shrink-0" />
-                    {t.interdit}
-                  </label>
                   <div className="flex flex-col gap-3 sm:flex-row">
                     <button type="button" onClick={() => setEtape(1)} className={boutonSecondaire}>{t.retourEtape}</button>
-                    <button type="submit" className={`${bouton} sm:w-auto sm:min-w-56`}>{t.verifier}</button>
+                    <button type="button" onClick={continuer} className={`${bouton} sm:w-auto`}>{t.continuer}</button>
+                  </div>
+                </fieldset>
+
+                <fieldset hidden={etape !== 3} className="fondu-entrant space-y-4">
+                  <legend className="text-xl font-medium text-navy">{titres[3]}</legend>
+                  <p role="note" className="rounded-xl border-2 border-brand-red p-4 text-sm font-semibold text-navy">{t.avertissement}</p>
+                  <p className="text-sm text-body">{t.preuvesAide}</p>
+                  {groupePhotos("metre", t.photoMetre, t.aideMetre, [
+                    ["longueur", sansUnite(t.longueur)],
+                    ["hauteur", sansUnite(t.hauteur)],
+                    ["largeur", sansUnite(t.largeur)],
+                  ])}
+                  {groupePhotos("balance", t.photoBalance, t.aideBalance, [["balance", t.poidsPhoto]])}
+                  {erreurPhoto && <p role="alert" className="text-sm font-semibold text-brand-red">{t.photoErreur}</p>}
+                  <div className="flex flex-col gap-3 sm:flex-row">
+                    <button type="button" onClick={() => setEtape(2)} className={boutonSecondaire}>{t.retourEtape}</button>
+                    <button type="submit" disabled={enCours.length > 0} className={`${bouton} sm:w-auto sm:min-w-56`}>
+                      {enCours.length > 0 && <Loader2 aria-hidden className="mr-2 h-4 w-4 animate-spin" />}
+                      {t.verifier}
+                    </button>
                   </div>
                 </fieldset>
               </form>
@@ -388,11 +478,10 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
 
             <h3 className="mt-5 text-sm font-semibold uppercase tracking-wider text-body">{t.resultat}</h3>
             <dl className="divide-y divide-line text-sm">
-              {ligne(t.pays, pays.find(([c]) => c === mesures.pays)?.[1])}
               {ligne(t.poidsReel, kg(+mesures.poids))}
               {ligne(t.poidsVolumetrique, kg(resultat?.volumetrique))}
               {ligne(t.poidsFacture, kg(resultat?.facture))}
-              {ligne(t.total, resultat ? `${nombre.format(resultat.total)} Ar` : undefined)}
+              {ligne(t.total, resultat ? `${nombre.format(resultat.total)} CAD` : undefined)}
             </dl>
 
             <h3 className="mt-5 text-sm font-semibold uppercase tracking-wider text-body">{t.coordonnees}</h3>
@@ -400,6 +489,9 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
               {ligne(t.nom, recap.nom)}
               {ligne(t.courriel, recap.courriel)}
               {ligne(t.telephone, recap.telephone)}
+              {ligne(t.expRue, recap.expRue)}
+              {ligne(t.expVille, `${recap.expVille} (${recap.expProvince})`)}
+              {ligne(t.expCodePostal, recap.expCodePostal)}
             </dl>
 
             <h3 className="mt-5 text-sm font-semibold uppercase tracking-wider text-body">{t.destinataire}</h3>
@@ -425,6 +517,8 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
               {ligne(t.motif, libelleMotif[recap.motif])}
               {ligne(t.remarque, recap.remarque)}
             </dl>
+
+            <p className="mt-5 text-sm font-semibold text-brand-red">{t.avertissement}</p>
 
             <p className="mt-5 text-xs text-body">
               {t.confidentialiteTexte}

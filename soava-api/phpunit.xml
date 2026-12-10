@@ -28,6 +28,9 @@
         <env name="SITE_API_KEY" value="cle-de-test"/>
         <env name="TURNSTILE_SECRET" value="secret-de-test"/>
         <env name="DEVIS_DESTINATAIRE" value="equipe@example.com"/>
+        <env name="STRIPE_SECRET" value="sk_test_factice"/>
+        <env name="STRIPE_WEBHOOK_SECRET" value="whsec_test"/>
+        <env name="SITE_URL" value="https://site.test"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

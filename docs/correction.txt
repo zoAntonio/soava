@@ -1,0 +1,34 @@
+Bonjour , 
+
+Tena nisy olana kely zah fa very ilay enregistrement an'ilay note. 
+Nisy mise à jour ilay prise de note tamiko tato.
+ 
+Ireto aloha ny tadidiko t@ ilay correction ho atao. 
+
+1. Raha mihoatra ilay declarer-na ilay client ny poids an'ilay colis -any de izy no mandoha azy. 
+
+2. Ny information nilaina t@ ilay colis : 
+	- Adresse precis an'ilay client any Canada (ahafahan'i DHL maka ilay colis) 
+	
+
+3. Manao an'ilay commande ilay client : 
+	- Mijery ilay devis-any izy io ilay client (mametraka ireo Longueur , largeur , hauteur an'ilay colis)
+	- Avy mameno ireo information ireo izy (ilay efa ao @ ilay site antsika io) 
+	- Mameno ny preuve sary avec le poids momban'ilay colis izy (ahafahana mi-verifier an'ilay information rehetra) , durant an'izay insertion izay izy de asina prevention hoe raha mihoatra ilay poids de izy ihany no mandoha ny vola difference. 
+	- Tafiditra ilay preuve => Mandeha ny phase de paiement (Stripe) 
+	- Andefasana bordereaux par email ilay client hoe efa payer. 
+	- Effectuer tsara ny paiement dia miditra @ ilay phase hoe afaka alain'ny DHL ilay colis. 
+ 
+4. Soloina hoe "passer ma commande" ilay izy fa tsy "obtenir un devis" 
+
+5. Fafana ilay lien mankany @ DHL fa tsy atao fantatr'ilay client 
+
+6. Misy numero izay azo avy ao @ ilay application antsika. 
+	- iny numero iny no ahafahan'ilay client mijery ny hoe aiza ilay colis en ce moment. (Ny historique an'ilay colis)
+	- iny numero iny no rattacher @ ilay paiement en ligne @ Stripe an'ilay client.
+	- iny numero iny ihany koa no ahafahana mahafantatra hoe inona ny numero ao @ DHL. 
+
+7. Tsoahana ilay Pays bobaka be fa juste hoe CANADA -> Madagascar / M/car -> Canada 
+
+8. 
+	

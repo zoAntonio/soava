@@ -1,24 +1,24 @@
 @php
-  $d = $devis; $c = $d->client;
-  $ar = fn ($n) => number_format($n, 0, ',', ' ').' Ar';
+  $d = $devis;
   $kg = fn ($n) => number_format($n, 2, ',', ' ').' kg';
   $cad = fn ($n) => number_format($n, 2, ',', ' ').' CAD';
   $motifs = ['cadeau' => 'Cadeau', 'personnel' => 'Effets personnels', 'vente' => 'Marchandise vendue'];
 @endphp
-Nouvelle demande de devis {{ $d->reference }}
+Commande payée {{ $d->reference }} : ramassage à organiser
 
 CLIENT
-Nom : {{ $c->nom }}
-Courriel : {{ $c->courriel }}
-Téléphone : {{ $c->telephone }}
+Nom : {{ $d->client_nom }}
+Courriel : {{ $d->client_courriel }}
+Téléphone : {{ $d->client_telephone }}
+Adresse de ramassage : {{ $d->ramassage->rue }}, {{ $d->ramassage->ville }} ({{ $d->ramassage->province }}) {{ $d->ramassage->code_postal }}
 
 DESTINATAIRE
-Nom : {{ $d->dest_nom }}
-Téléphone : {{ $d->dest_telephone }}
-Adresse : {{ $d->dest_rue }}
-Ville : {{ $d->dest_ville }}
-Quartier / code postal : {{ $d->dest_code }}
-Pays : {{ $d->nomPays() }}
+Nom : {{ $d->destinataire->nom }}
+Téléphone : {{ $d->destinataire->telephone }}
+Adresse : {{ $d->destinataire->rue }}
+Ville : {{ $d->destinataire->ville }}
+Quartier / code postal : {{ $d->destinataire->code }}
+Pays : Madagascar
 
 CONTENU
 @foreach ($d->articles as $i => $a)
@@ -26,15 +26,15 @@ CONTENU
 @endforeach
 Valeur totale déclarée : {{ $cad($d->valeur_declaree) }}
 Motif de l'envoi : {{ $motifs[$d->motif] }}
-Le client confirme l'absence d'articles interdits.
 @if ($d->remarque)
 Remarque du client : {{ $d->remarque }}
 @endif
 
 COLIS
-Poids réel : {{ $kg($d->poids) }}
-Dimensions : {{ $d->longueur }} × {{ $d->largeur }} × {{ $d->hauteur }} cm
-Poids volumétrique : {{ $kg($d->poids_volumetrique) }}
-Poids facturé : {{ $kg($d->poids_facture) }}
+Poids réel : {{ $kg($d->colis->poids) }}
+Dimensions : {{ $d->colis->longueur }} × {{ $d->colis->largeur }} × {{ $d->colis->hauteur }} cm
+Poids volumétrique : {{ $kg($d->colis->poids_volumetrique) }}
+Poids facturé : {{ $kg($d->colis->poids_facture) }}
 
-Total affiché au client : {{ $ar($d->total) }}
+Montant payé : {{ $cad($d->colis->total) }}
+Photos et état : {{ url('/admin/commandes/'.$d->reference) }}

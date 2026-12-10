@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Devis;
+use Stripe\StripeClient;
+use Throwable;
+
+/** Seul point de contact avec l'API Stripe. */
+class PaiementStripe
+{
+    /** Page de paiement Stripe pour cette commande ; le montant vient toujours de la base. */
+    public function creerSession(Devis $devis): string
+    {
+        $site = config('app.site_url').($devis->langue === 'en' ? '/en' : '');
+
+        return $this->client()->checkout->sessions->create([
+            'mode' => 'payment',
+            'allowed_payment_method_types' => ['card'],
+            'line_items' => [[
+                'quantity' => 1,
+                'price_data' => [
+                    'currency' => 'cad',
+                    'unit_amount' => $devis->colis->total * 100,
+                    'product_data' => ['name' => "Colis {$devis->reference}"],
+                ],
+            ]],
+            'client_reference_id' => $devis->reference,
+            'metadata' => ['devis' => $devis->reference],
+            'payment_intent_data' => ['metadata' => ['devis' => $devis->reference]],
+            'customer_email' => $devis->client_courriel,
+            'locale' => $devis->langue === 'en' ? 'en' : 'fr-CA',
+            'success_url' => "$site/paiement/merci?numero={$devis->reference}",
+            'cancel_url' => "$site/paiement/annule",
+        ])->url;
+    }
+
+    /** Commission et net en cents ; nulls si Stripe ne les a pas encore. */
+    public function frais(?string $paymentIntent): array
+    {
+        try {
+            $t = $this->client()->paymentIntents->retrieve($paymentIntent, ['expand' => ['latest_charge.balance_transaction']])
+                ->latest_charge?->balance_transaction;
+
+            return ['commission' => $t?->fee, 'net' => $t?->net];
+        } catch (Throwable $ex) {
+            report($ex);
+
+            return ['commission' => null, 'net' => null];
+        }
+    }
+
+    private function client(): StripeClient
+    {
+        return new StripeClient(config('services.stripe.secret'));
+    }
+}

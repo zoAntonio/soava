@@ -38,6 +38,12 @@ return [
         'secret' => env('TURNSTILE_SECRET'),
     ],
 
+    // Clés Stripe : en mode test tant qu'elles commencent par sk_test_.
+    'stripe' => [
+        'secret' => env('STRIPE_SECRET'),
+        'webhook' => env('STRIPE_WEBHOOK_SECRET'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
