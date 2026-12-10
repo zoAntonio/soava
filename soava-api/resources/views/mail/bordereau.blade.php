@@ -4,12 +4,12 @@
   $lignes = [
     ($fr ? 'Numéro de colis' : 'Parcel number') => $d->reference,
     ($fr ? 'Date du paiement' : 'Payment date') => $d->paiement?->paye_le->format('Y-m-d'),
-    ($fr ? 'Expéditeur' : 'Sender') => "{$d->client->nom}, {$d->exp_rue}, {$d->exp_ville} ({$d->exp_province}) {$d->exp_code_postal}",
-    ($fr ? 'Destinataire' : 'Recipient') => "{$d->dest_nom}, {$d->dest_rue}, {$d->dest_ville}, {$d->dest_code}, Madagascar",
+    ($fr ? 'Expéditeur' : 'Sender') => "{$d->client->nom}, {$d->ramassage->rue}, {$d->ramassage->ville} ({$d->ramassage->province}) {$d->ramassage->code_postal}",
+    ($fr ? 'Destinataire' : 'Recipient') => "{$d->destinataire->nom}, {$d->destinataire->rue}, {$d->destinataire->ville}, {$d->destinataire->code}, Madagascar",
     ($fr ? 'Contenu' : 'Contents') => collect($d->articles)->map(fn ($a) => "{$a['quantite']} × {$a['description']}")->join(', '),
-    ($fr ? 'Poids déclaré' : 'Declared weight') => $nombre($d->poids).' kg',
-    ($fr ? 'Dimensions déclarées' : 'Declared size') => "{$d->longueur} × {$d->largeur} × {$d->hauteur} cm",
-    ($fr ? 'Montant payé' : 'Amount paid') => $nombre($d->total).' CAD',
+    ($fr ? 'Poids déclaré' : 'Declared weight') => $nombre($d->colis->poids).' kg',
+    ($fr ? 'Dimensions déclarées' : 'Declared size') => "{$d->colis->longueur} × {$d->colis->largeur} × {$d->colis->hauteur} cm",
+    ($fr ? 'Montant payé' : 'Amount paid') => $nombre($d->colis->total).' CAD',
   ];
 @endphp
 <div style="font:15px/1.5 Arial,Helvetica,sans-serif;color:#0a192f;max-width:560px">

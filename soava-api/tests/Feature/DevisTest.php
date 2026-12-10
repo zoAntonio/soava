@@ -126,12 +126,12 @@ class DevisTest extends TestCase
             ->assertCreated()->assertJsonPath('total', 620)->assertJsonPath('url', 'https://checkout.test/s');
 
         $devis = Devis::sole();
-        $this->assertSame(620, $devis->total); // le prix envoyé par le navigateur est ignoré
-        $this->assertSame('MG', $devis->pays);
+        $this->assertSame(620, $devis->colis->total); // le prix envoyé par le navigateur est ignoré
+        $this->assertSame('MG', $devis->destinataire->pays);
         $this->assertSame('en_attente_paiement', $devis->statut);
-        $this->assertSame('K1N 5W8', $devis->exp_code_postal);
+        $this->assertSame('K1N 5W8', $devis->ramassage->code_postal);
         $this->assertCount(2, $devis->photos);
-        Storage::disk('local')->assertExists($devis->photos);
+        Storage::disk('local')->assertExists($devis->photos->pluck('chemin')->all());
         $this->assertSame(1, $devis->evenements()->count());
         Mail::assertSent(FinaliserPaiement::class, fn ($m) => $m->hasTo('jean@example.com') && str_contains($m->render(), '/paiement/'.$devis->reference));
         Mail::assertNotSent(DemandeDevisRecue::class); // l'équipe n'est prévenue qu'au paiement

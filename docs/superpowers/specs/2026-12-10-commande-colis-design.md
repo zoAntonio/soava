@@ -101,3 +101,10 @@ Découpage des écrans et des composants, simulation de Stripe dans les tests, m
 - Durée de conservation des photos et des commandes non payées.
 - Hébergeur du backend (disque persistant).
 - Avec le frère : tarif suffisant avec le ramassage à domicile ? Ramassage possible partout au Canada ?
+
+## Ajout du 10 décembre 2026 : base découpée et admin
+
+- Tables : `devis` (commande), `statuts` (référencée par `statut_id`), `ramassages`, `destinataires`, `colis`, `articles`, `photos`, `evenements`, `modifications`, `paiements`.
+- Admin : liste filtrée par état avec compteurs, recherche et avancement ; correction des détails tracée (qui, quand, avant, après).
+- Prix : recalculé si le poids ou les dimensions changent sur une commande non payée ; inchangé si payée, l'écart est affiché.
+- Le nom et le contact du client ne sont pas modifiables : la fiche client est partagée entre ses commandes.

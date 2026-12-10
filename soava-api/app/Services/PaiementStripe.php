@@ -21,7 +21,7 @@ class PaiementStripe
                 'quantity' => 1,
                 'price_data' => [
                     'currency' => 'cad',
-                    'unit_amount' => $devis->total * 100,
+                    'unit_amount' => $devis->colis->total * 100,
                     'product_data' => ['name' => "Colis {$devis->reference}"],
                 ],
             ]],

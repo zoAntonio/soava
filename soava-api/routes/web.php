@@ -19,6 +19,8 @@ Route::prefix('admin')->group(function () {
         Route::get('/commandes/{devis:reference}', [AdminController::class, 'fiche']);
         Route::get('/commandes/{devis:reference}/photos/{n}', [AdminController::class, 'photo'])->whereNumber('n');
         Route::post('/commandes/{devis:reference}', [AdminController::class, 'modifier']);
+        Route::get('/commandes/{devis:reference}/details', [AdminController::class, 'details']);
+        Route::post('/commandes/{devis:reference}/details', [AdminController::class, 'enregistrerDetails']);
         Route::post('/deconnexion', [AdminController::class, 'deconnecter']);
     });
 });

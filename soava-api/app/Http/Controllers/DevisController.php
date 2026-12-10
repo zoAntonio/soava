@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\FinaliserPaiement;
 use App\Models\Client;
 use App\Models\Devis;
+use App\Models\Statut;
 use App\Services\Estimateur;
 use App\Services\PaiementStripe;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -25,7 +26,7 @@ class DevisController extends Controller
     /** Estimation affichée au client : jamais le prix au kilo ni le minimum. */
     public function estimation(Request $request): JsonResponse
     {
-        $m = $request->validate($this->reglesMesures());
+        $m = $request->validate(self::reglesMesures());
         $e = Estimateur::estimer($m['poids'], $m['longueur'], $m['largeur'], $m['hauteur']);
 
         return response()->json(['volumetrique' => $e['volumetrique'], 'facture' => $e['facture'], 'total' => $e['total']]);
@@ -40,27 +41,12 @@ class DevisController extends Controller
         }
 
         $d = $request->validate([
-            ...$this->reglesMesures(),
+            ...self::reglesDetails(),
             'cle' => 'required|uuid',
             'langue' => ['nullable', Rule::in(['fr', 'en'])],
             'nom' => 'required|string|max:120',
             'courriel' => 'required|email|max:200',
             'telephone' => 'required|string|max:40',
-            'expRue' => 'required|string|max:200',
-            'expVille' => 'required|string|max:100',
-            'expProvince' => ['required', Rule::in(self::PROVINCES)],
-            'expCodePostal' => ['required', 'regex:/^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/'],
-            'destNom' => 'required|string|max:120',
-            'destTelephone' => 'required|string|max:40',
-            'destRue' => 'required|string|max:200',
-            'destVille' => 'required|string|max:100',
-            'destCode' => 'required|string|max:40',
-            'motif' => ['required', Rule::in(['cadeau', 'personnel', 'vente'])],
-            'remarque' => 'nullable|string|max:500',
-            'articles' => 'required|array|min:1|max:10',
-            'articles.*.description' => 'required|string|max:200',
-            'articles.*.quantite' => 'required|integer|min:1|max:1000',
-            'articles.*.valeur' => 'required|numeric|gt:0|max:100000',
             // Preuves : colis avec le mètre et sur la balance.
             'photos' => 'required|array|min:2|max:4',
             'photos.*' => 'required|file|mimes:jpg,jpeg,png|max:1024',
@@ -85,37 +71,27 @@ class DevisController extends Controller
                 $devis = $client->devis()->create([
                     'reference' => $reference,
                     'cle_idempotence' => $d['cle'],
-                    'statut' => 'en_attente_paiement',
+                    'statut_id' => Statut::idDe('en_attente_paiement'),
                     'langue' => $d['langue'] ?? 'fr',
-                    'exp_rue' => $d['expRue'],
-                    'exp_ville' => $d['expVille'],
-                    'exp_province' => $d['expProvince'],
-                    'exp_code_postal' => Str::upper($d['expCodePostal']),
-                    'dest_nom' => $d['destNom'],
-                    'dest_telephone' => $d['destTelephone'],
-                    'dest_rue' => $d['destRue'],
-                    'dest_ville' => $d['destVille'],
-                    'dest_code' => $d['destCode'],
-                    'pays' => 'MG',
-                    'poids' => $d['poids'],
-                    'longueur' => $d['longueur'],
-                    'largeur' => $d['largeur'],
-                    'hauteur' => $d['hauteur'],
+                    'motif' => $d['motif'],
+                    'remarque' => $d['remarque'] ?? null,
+                    'valeur_declaree' => self::valeurDeclaree($d['articles']),
+                ]);
+                $devis->ramassage()->create(self::ramassage($d));
+                $devis->destinataire()->create(self::destinataire($d) + ['pays' => 'MG']);
+                $devis->colis()->create(self::mesures($d) + [
                     'poids_volumetrique' => $e['volumetrique'],
                     'poids_facture' => $e['facture'],
                     'prix_kg' => $e['prix_kg'],
                     'total' => $e['total'],
-                    'motif' => $d['motif'],
-                    'remarque' => $d['remarque'] ?? null,
-                    'articles' => $d['articles'],
-                    'valeur_declaree' => collect($d['articles'])->sum(fn ($a) => $a['quantite'] * $a['valeur']),
-                    // Disque privé : les photos ne sont lisibles que depuis l'admin.
-                    'photos' => array_map(
-                        fn ($f) => $f->store($dossier, 'local') ?: throw new RuntimeException('photo non enregistrée'),
-                        array_values($request->file('photos')),
-                    ),
                 ]);
-                $devis->evenements()->create(['statut' => $devis->statut]);
+                $devis->articles()->createMany($d['articles']);
+                // Disque privé : les photos ne sont lisibles que depuis l'admin.
+                $devis->photos()->createMany(array_map(
+                    fn ($f) => ['chemin' => $f->store($dossier, 'local') ?: throw new RuntimeException('photo non enregistrée')],
+                    array_values($request->file('photos')),
+                ));
+                $devis->evenements()->create(['statut_id' => $devis->statut_id]);
 
                 return $devis;
             });
@@ -150,10 +126,10 @@ class DevisController extends Controller
             }
         }
 
-        return response()->json(['reference' => $devis->reference, 'total' => $devis->total, 'url' => $url], $statut);
+        return response()->json(['reference' => $devis->reference, 'total' => $devis->colis->total, 'url' => $url], $statut);
     }
 
-    private function reglesMesures(): array
+    private static function reglesMesures(): array
     {
         return [
             'poids' => 'required|numeric|gt:0|max:1000',
@@ -161,5 +137,48 @@ class DevisController extends Controller
             'largeur' => 'required|integer|min:1|max:400',
             'hauteur' => 'required|integer|min:1|max:400',
         ];
+    }
+
+    /** Détails d'une commande : mêmes règles à la création et à la correction dans l'admin. */
+    public static function reglesDetails(): array
+    {
+        return [
+            ...self::reglesMesures(),
+            'expRue' => 'required|string|max:200',
+            'expVille' => 'required|string|max:100',
+            'expProvince' => ['required', Rule::in(self::PROVINCES)],
+            'expCodePostal' => ['required', 'regex:/^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/'],
+            'destNom' => 'required|string|max:120',
+            'destTelephone' => 'required|string|max:40',
+            'destRue' => 'required|string|max:200',
+            'destVille' => 'required|string|max:100',
+            'destCode' => 'required|string|max:40',
+            'motif' => ['required', Rule::in(['cadeau', 'personnel', 'vente'])],
+            'remarque' => 'nullable|string|max:500',
+            'articles' => 'required|array|min:1|max:10',
+            'articles.*.description' => 'required|string|max:200',
+            'articles.*.quantite' => 'required|integer|min:1|max:1000',
+            'articles.*.valeur' => 'required|numeric|gt:0|max:100000',
+        ];
+    }
+
+    public static function ramassage(array $d): array
+    {
+        return ['rue' => $d['expRue'], 'ville' => $d['expVille'], 'province' => $d['expProvince'], 'code_postal' => Str::upper($d['expCodePostal'])];
+    }
+
+    public static function destinataire(array $d): array
+    {
+        return ['nom' => $d['destNom'], 'telephone' => $d['destTelephone'], 'rue' => $d['destRue'], 'ville' => $d['destVille'], 'code' => $d['destCode']];
+    }
+
+    public static function mesures(array $d): array
+    {
+        return array_intersect_key($d, self::reglesMesures());
+    }
+
+    public static function valeurDeclaree(array $articles): float
+    {
+        return collect($articles)->sum(fn ($a) => $a['quantite'] * $a['valeur']);
     }
 }

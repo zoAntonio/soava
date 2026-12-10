@@ -1,4 +1,4 @@
-@php $fr = $devis->langue !== 'en'; $prix = number_format($devis->total, 2, ',', ' ').' CAD'; @endphp
+@php $fr = $devis->langue !== 'en'; $prix = number_format($devis->colis->total, 2, ',', ' ').' CAD'; @endphp
 <div style="font:16px/1.5 Arial,Helvetica,sans-serif;color:#0a192f;max-width:560px">
   <p>{{ $fr ? 'Bonjour' : 'Hello' }} {{ $devis->client->nom }},</p>
   <p>{{ $fr ? 'Votre commande est enregistrée sous le numéro' : 'Your order is registered under number' }} <strong>{{ $devis->reference }}</strong>. {{ $fr ? 'Montant à payer' : 'Amount to pay' }} : <strong>{{ $prix }}</strong>.</p>

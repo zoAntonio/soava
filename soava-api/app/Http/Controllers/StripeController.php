@@ -54,8 +54,12 @@ class StripeController extends Controller
         }
 
         $devis = Devis::firstWhere('reference', $session->metadata->devis ?? null);
-        if (! $devis || $session->currency !== 'cad' || $session->amount_total !== $devis->total * 100) {
+        if (! $devis || $session->currency !== 'cad' || $session->amount_total !== $devis->colis->total * 100) {
             Log::error('Paiement Stripe sans commande ou au mauvais montant', ['session' => $session->id]);
+            // Prix corrigé pendant que la page de paiement était ouverte : l'argent est pris, il faut le rendre.
+            if ($devis) {
+                $this->envoyer(config('mail.devis_destinataire'), new SecondPaiement($devis, (string) $session->payment_intent));
+            }
 
             return response('refusé');
         }

@@ -27,7 +27,7 @@
     <div style="font:13px {{ $police }};color:#cbd5e1">Commande payée : ramassage à organiser</div>
     <div style="font:700 24px {{ $police }};color:#ffffff;margin:4px 0 12px;word-break:break-all">{{ $d->reference }}</div>
     <div style="font:16px/1.4 {{ $police }};color:#ffffff">{{ $c->nom }} &rarr; Madagascar</div>
-    <div style="font:700 28px {{ $police }};color:#1eb88a;margin-top:10px">{{ $cad($d->total) }}</div>
+    <div style="font:700 28px {{ $police }};color:#1eb88a;margin-top:10px">{{ $cad($d->colis->total) }}</div>
   </td></tr>
 
   <tr><td style="padding:0 20px 24px">
@@ -50,15 +50,15 @@
       <tr><td style="{{ $valeur }}"><a href="{{ $tel($c->telephone) }}" style="{{ $lien }}">{{ $c->telephone }}</a></td></tr>
 
       <tr><td style="{{ $etiquette }}">Adresse de ramassage</td></tr>
-      <tr><td style="{{ $valeur }}">{{ $d->exp_rue }}<br>{{ $d->exp_ville }} ({{ $d->exp_province }}) {{ $d->exp_code_postal }}</td></tr>
+      <tr><td style="{{ $valeur }}">{{ $d->ramassage->rue }}<br>{{ $d->ramassage->ville }} ({{ $d->ramassage->province }}) {{ $d->ramassage->code_postal }}</td></tr>
 
       <tr><td style="{{ $titre }}">Destinataire</td></tr>
       <tr><td style="{{ $etiquette }}">Nom</td></tr>
-      <tr><td style="{{ $valeur }}">{{ $d->dest_nom }}</td></tr>
+      <tr><td style="{{ $valeur }}">{{ $d->destinataire->nom }}</td></tr>
       <tr><td style="{{ $etiquette }}">Téléphone</td></tr>
-      <tr><td style="{{ $valeur }}"><a href="{{ $tel($d->dest_telephone) }}" style="{{ $lien }}">{{ $d->dest_telephone }}</a></td></tr>
+      <tr><td style="{{ $valeur }}"><a href="{{ $tel($d->destinataire->telephone) }}" style="{{ $lien }}">{{ $d->destinataire->telephone }}</a></td></tr>
       <tr><td style="{{ $etiquette }}">Adresse</td></tr>
-      <tr><td style="{{ $valeur }}">{{ $d->dest_rue }}<br>{{ $d->dest_ville }}, {{ $d->dest_code }}<br>Madagascar</td></tr>
+      <tr><td style="{{ $valeur }}">{{ $d->destinataire->rue }}<br>{{ $d->destinataire->ville }}, {{ $d->destinataire->code }}<br>Madagascar</td></tr>
 
       <tr><td style="{{ $titre }}">Contenu</td></tr>
       @foreach ($d->articles as $a)
@@ -74,13 +74,13 @@
 
       <tr><td style="{{ $titre }}">Colis</td></tr>
       <tr><td style="{{ $etiquette }}">Poids réel</td></tr>
-      <tr><td style="{{ $valeur }}">{{ $kg($d->poids) }}</td></tr>
+      <tr><td style="{{ $valeur }}">{{ $kg($d->colis->poids) }}</td></tr>
       <tr><td style="{{ $etiquette }}">Dimensions</td></tr>
-      <tr><td style="{{ $valeur }}">{{ $d->longueur }} × {{ $d->largeur }} × {{ $d->hauteur }} cm</td></tr>
+      <tr><td style="{{ $valeur }}">{{ $d->colis->longueur }} × {{ $d->colis->largeur }} × {{ $d->colis->hauteur }} cm</td></tr>
       <tr><td style="{{ $etiquette }}">Poids volumétrique</td></tr>
-      <tr><td style="{{ $valeur }}">{{ $kg($d->poids_volumetrique) }}</td></tr>
+      <tr><td style="{{ $valeur }}">{{ $kg($d->colis->poids_volumetrique) }}</td></tr>
       <tr><td style="{{ $etiquette }}">Poids facturé</td></tr>
-      <tr><td style="font:700 18px {{ $police }};color:#0c7b5a;padding:0 0 4px">{{ $kg($d->poids_facture) }}</td></tr>
+      <tr><td style="font:700 18px {{ $police }};color:#0c7b5a;padding:0 0 4px">{{ $kg($d->colis->poids_facture) }}</td></tr>
     </table>
     <p style="font:14px/1.5 {{ $police }};color:#475569">Photos du colis : <a href="{{ url('/admin/commandes/'.$d->reference) }}" style="{{ $lien }}">ouvrir la commande</a>.</p>
 

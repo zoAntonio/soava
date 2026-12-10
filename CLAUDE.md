@@ -32,13 +32,13 @@ Le dossier `soava/src/portail/` (pages `suivi`, `admin`, `connexion` sous `app/(
 - **Calcul des prix = secret commercial** : tarifs, surcharge et marge ne doivent pas arriver dans le navigateur (voir « À faire »).
 
 ## Fonctionnement de la commande (état au 10 décembre 2026)
-Spec : `docs/superpowers/specs/2026-12-10-commande-colis-design.md`. La table et les routes gardent le nom `devis` ; une ligne `devis` est une commande.
+Spec : `docs/superpowers/specs/2026-12-10-commande-colis-design.md`. Les routes gardent le nom `devis` ; une ligne `devis` est une commande, ses détails sont dans `ramassages`, `destinataires`, `colis`, `articles`, `photos` ; les états dans `statuts` (`statut_id`).
 - **Backend Laravel** (`soava-api/`, MariaDB) : prix, commandes, photos (disque privé `storage/app/private/colis/`), paiement, courriels, admin. Le site ne fait que transmettre (`src/app/api/{estimation,devis,suivi}`, `src/lib/backend.ts`, variables `BACKEND_URL`, `BACKEND_KEY`).
 - **Calcul** (CAD) : `Estimateur.php` + `config/tarifs.php` : poids facturé = max(réel, L×l×h/5000) arrondi au 0,5 kg supérieur ; prix = max(80 $, 62 $ × poids facturé), au dollar supérieur.
 - **Commande** : `POST /api/devis` en multipart (`donnees` JSON, `jeton`, 2 à 4 `photos[]` JPEG/PNG de 1 Mo au plus, réduites dans le navigateur par `lib/reduireImage.ts`).
-- **États** : `en_attente_paiement`, `paye`, `ramasse`, `en_transit`, `arrive` (dernière étape), `annule` (`Devis::changerStatut`, une ligne `evenements` par changement).
+- **États** : `en_attente_paiement`, `paye`, `ramasse`, `en_transit`, `arrive` (dernière étape), `annule` (`Devis::changerStatut`, une ligne `evenements` par changement, avec son auteur).
 - **Paiement** : `PaiementStripe` (Checkout). Seul le webhook signé `POST /api/stripe/webhook` (événement `checkout.session.completed`) marque `paye` et crée la ligne `paiements`. Lien de reprise signé 14 jours : `/paiement/{reference}`.
-- **Admin** : `/admin` sur le backend ; compte créé avec `php artisan admin:creer courriel`.
+- **Admin** : `/admin` sur le backend (liste par état, recherche, correction des détails tracée dans `modifications`) ; compte créé avec `php artisan admin:creer courriel`.
 - **Abus** : clé `X-Api-Key`, limites (commande 5/h par visiteur et 100/h au total, estimation 30/min, suivi 20/min), Turnstile, champ piège `site`.
 - **Tests** : `vendor/bin/phpunit` dans `soava-api/` (SQLite en mémoire, Stripe simulé).
 

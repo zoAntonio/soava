@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Statut;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -18,7 +19,8 @@ class AdminSuiviTest extends TestCase
         foreach (['/admin', "/admin/commandes/{$d->reference}", "/admin/commandes/{$d->reference}/photos/0"] as $url) {
             $this->get($url)->assertRedirect('/admin/connexion');
         }
-        $this->post("/admin/commandes/{$d->reference}", ['statut' => 'arrive'])->assertRedirect('/admin/connexion');
+        $this->post("/admin/commandes/{$d->reference}", ['statut_id' => Statut::idDe('arrive')])->assertRedirect('/admin/connexion');
+        $this->post("/admin/commandes/{$d->reference}/details", [])->assertRedirect('/admin/connexion');
         $this->assertSame('en_attente_paiement', $d->fresh()->statut);
     }
 
@@ -53,13 +55,67 @@ class AdminSuiviTest extends TestCase
         $this->get("/admin/commandes/{$d->reference}/photos/0")->assertOk();
         $this->get("/admin/commandes/{$d->reference}/photos/9")->assertNotFound();
 
-        $maj = ['statut' => 'ramasse', 'numero_dhl' => '1234567890'];
+        $maj = ['statut_id' => Statut::idDe('ramasse'), 'numero_dhl' => '1234567890'];
         $this->post("/admin/commandes/{$d->reference}", $maj)->assertRedirect();
         $this->post("/admin/commandes/{$d->reference}", $maj)->assertRedirect();
-        $this->post("/admin/commandes/{$d->reference}", ['statut' => 'invente'])->assertSessionHasErrors('statut');
+        $this->post("/admin/commandes/{$d->reference}", ['statut_id' => 999])->assertSessionHasErrors('statut_id');
 
         $this->assertSame(['ramasse', '1234567890'], [$d->fresh()->statut, $d->fresh()->numero_dhl]);
         $this->assertSame(2, $d->evenements()->count()); // pas de doublon au second envoi
+    }
+
+    private function correction(array $sur = []): array
+    {
+        return [
+            'expRue' => '10 rue Rideau', 'expVille' => 'Ottawa', 'expProvince' => 'ON', 'expCodePostal' => 'K1N 5W8',
+            'destNom' => 'Rivo', 'destTelephone' => '034 00 000 00', 'destRue' => '1 rue X', 'destVille' => 'Tana', 'destCode' => '101',
+            'poids' => 10, 'longueur' => 10, 'largeur' => 10, 'hauteur' => 10, 'motif' => 'cadeau',
+            'articles' => [['description' => 'Livres', 'quantite' => 2, 'valeur' => 12.5], ['description' => '', 'quantite' => '', 'valeur' => '']],
+            ...$sur,
+        ];
+    }
+
+    public function test_une_correction_est_tracee_et_recalcule_le_prix_non_paye(): void
+    {
+        $d = $this->commande();
+        $this->actingAs(User::factory()->create());
+        $url = "/admin/commandes/{$d->reference}/details";
+
+        $this->get($url)->assertOk()->assertSee('10 rue Rideau');
+        $this->post($url, $this->correction())->assertRedirect();
+        $this->assertSame(0, $d->modifications()->count()); // rien de changé, rien de tracé
+
+        $this->post($url, $this->correction(['poids' => 20, 'expRue' => '99 rue Bank']))->assertRedirect();
+
+        $this->assertSame([1240, '99 rue Bank'], [$d->colis()->first()->total, $d->ramassage()->first()->rue]);
+        $this->assertEqualsCanonicalizing(['Adresse de ramassage', 'Poids et dimensions', 'Prix'], $d->modifications()->pluck('champ')->all());
+        $this->get("/admin/commandes/{$d->reference}")->assertSee('99 rue Bank')->assertSee('10 rue Rideau');
+
+        $this->post($url, $this->correction(['articles' => []]))->assertSessionHasErrors('articles');
+    }
+
+    public function test_une_commande_payee_garde_son_montant_et_montre_l_ecart(): void
+    {
+        $d = $this->commande();
+        $d->paiement()->create(['stripe_session_id' => 'cs_x', 'montant' => 62000, 'devise' => 'cad', 'paye_le' => now()]);
+        $this->actingAs(User::factory()->create());
+
+        $this->post("/admin/commandes/{$d->reference}/details", $this->correction(['poids' => 20]))->assertRedirect();
+
+        $this->assertSame(620, $d->colis()->first()->total);
+        $this->get("/admin/commandes/{$d->reference}")->assertSee('620,00 CAD');
+    }
+
+    public function test_la_liste_se_filtre_et_se_cherche(): void
+    {
+        $a = $this->commande(['reference' => 'SV-AAAAAAAA']);
+        $b = $this->commande(['reference' => 'SV-BBBBBBBB']);
+        $b->changerStatut('paye');
+        $this->actingAs(User::factory()->create());
+
+        $this->get('/admin?etat=paye')->assertSee('SV-BBBBBBBB')->assertDontSee('SV-AAAAAAAA')->assertSee('Toutes (2)');
+        $this->get('/admin?q=aaaa')->assertSee('SV-AAAAAAAA')->assertDontSee('SV-BBBBBBBB');
+        $this->get('/admin?q=%25')->assertDontSee($a->reference);
     }
 
     public function test_le_suivi_ne_montre_que_l_etat_et_les_dates(): void
