@@ -75,6 +75,7 @@ export function Divisions({ lang }: { lang: Lang }) {
           {t.items.map((d, i) => (
             <li key={d.title} data-reveal style={{ ["--d" as string]: `${i * 90}ms` }} className="p-6 sm:p-8">
               <span className="text-xs text-navy/50">{num(i)}</span>
+              {d.badge && <span className="ml-3 rounded-full bg-tint px-3 py-1 text-xs font-semibold text-navy">{d.badge}</span>}
               <h3 className="mt-3 text-xl font-medium text-navy">{d.title}</h3>
               <p className="mt-2 leading-relaxed text-body">{d.text}</p>
             </li>
