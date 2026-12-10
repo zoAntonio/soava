@@ -3,7 +3,7 @@ import Link from "next/link";
 import LangSync from "@/components/ui/LangSync";
 import RevealInit from "@/components/ui/RevealInit";
 import { addressLine, company, telHref } from "@/lib/company";
-import { dhlSuivi, dict, routeHref, type Lang, type Route } from "@/lib/i18n";
+import { dict, routeHref, type Lang, type Route } from "@/lib/i18n";
 import { LOGO_BLANC, LOGO_COULEUR } from "@/lib/brand";
 
 const icon = (d: React.ReactNode) => (
@@ -106,11 +106,9 @@ export default function Shell({
     { key: "poles", href: routeHref(lang, "home", "#poles"), label: t.nav.poles },
     { key: "about", href: routeHref(lang, "about"), label: t.nav.about },
     { key: "devis", href: routeHref(lang, "devis"), label: t.nav.devis },
-    { key: "suivi", href: dhlSuivi(lang), label: t.nav.suivi },
+    { key: "suivi", href: routeHref(lang, "suivi"), label: t.nav.suivi },
     { key: "contact", href: routeHref(lang, "contact"), label: t.nav.contact },
   ];
-  // Le suivi des colis se fait sur le site de DHL : nouvel onglet.
-  const externe = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {});
 
   return (
     <>
@@ -133,7 +131,7 @@ export default function Shell({
               <Link
                 key={n.key}
                 href={n.href}
-                {...externe(n.href)}
+               
                 aria-current={n.key === route ? "page" : undefined}
                 className={`hover:text-green-ink hover:underline hover:underline-offset-4 ${n.key === route ? "underline decoration-brand-red decoration-2 underline-offset-8" : ""}`}
               >
@@ -156,7 +154,7 @@ export default function Shell({
             </summary>
             <nav aria-label="Menu" className="absolute right-0 top-12 w-56 overflow-hidden rounded-xl border border-line bg-white text-sm font-semibold text-navy shadow-lg">
               {nav.map((n) => (
-                <Link key={n.key} href={n.href} {...externe(n.href)} className="block border-b border-navy/10 px-5 py-3.5 last:border-0 active:bg-navy/5">
+                <Link key={n.key} href={n.href} className="block border-b border-navy/10 px-5 py-3.5 last:border-0 active:bg-navy/5">
                   {n.label}
                 </Link>
               ))}
@@ -190,7 +188,7 @@ export default function Shell({
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/50">{t.footer.navigate}</p>
               <ul className="mt-4 space-y-3">
                 {nav.map((n) => (
-                  <li key={n.key}><Link href={n.href} {...externe(n.href)} className="hover:text-white hover:underline">{n.label}</Link></li>
+                  <li key={n.key}><Link href={n.href} className="hover:text-white hover:underline">{n.label}</Link></li>
                 ))}
               </ul>
             </div>

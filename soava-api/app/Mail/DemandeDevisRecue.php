@@ -8,7 +8,7 @@ use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
-/** Alerte interne : la demande est déjà enregistrée, ce courriel ne sert qu'à prévenir l'équipe. */
+/** Alerte interne : une commande vient d'être payée, il faut organiser le ramassage. */
 class DemandeDevisRecue extends Mailable
 {
     public function __construct(public Devis $devis) {}
@@ -19,7 +19,7 @@ class DemandeDevisRecue extends Mailable
 
         return new Envelope(
             replyTo: [new Address($d->client->courriel, $d->client->nom)],
-            subject: "Demande de devis {$d->reference} : {$d->client->nom}",
+            subject: "Commande payée {$d->reference} : {$d->client->nom}",
         );
     }
 

@@ -4,5 +4,5 @@ import { appelerBackend } from "@/lib/backend";
 export async function POST(request: Request) {
   const d = await request.json().catch(() => null);
   if (!d || typeof d !== "object") return Response.json({ erreur: "requete" }, { status: 400 });
-  return appelerBackend("estimation", { pays: d.pays, poids: d.poids, longueur: d.longueur, largeur: d.largeur, hauteur: d.hauteur }, request);
+  return appelerBackend("estimation", { poids: d.poids, longueur: d.longueur, largeur: d.largeur, hauteur: d.hauteur }, request);
 }

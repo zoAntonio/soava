@@ -1,7 +1,6 @@
 @php
   // Couleurs du site (globals.css) : bleu nuit, gris ardoise, gris perle, vert du logo.
   $d = $devis; $c = $d->client;
-  $ar = fn ($n) => number_format($n, 0, ',', ' ').' Ar';
   $kg = fn ($n) => number_format($n, 2, ',', ' ').' kg';
   $cad = fn ($n) => number_format($n, 2, ',', ' ').' CAD';
   $tel = fn ($n) => 'tel:'.preg_replace('/[^\d+]/', '', $n);
@@ -17,7 +16,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Demande de devis {{ $d->reference }}</title>
+  <title>Commande payée {{ $d->reference }}</title>
 </head>
 <body style="margin:0;padding:0;background:#f6f8fa">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f8fa"><tr><td align="center" style="padding:12px 8px">
@@ -25,10 +24,10 @@
 
   {{-- L'essentiel, d'un coup d'œil --}}
   <tr><td style="background:#0a192f;padding:22px 20px;border-bottom:4px solid #1eb88a">
-    <div style="font:13px {{ $police }};color:#cbd5e1">Nouvelle demande de devis</div>
+    <div style="font:13px {{ $police }};color:#cbd5e1">Commande payée : ramassage à organiser</div>
     <div style="font:700 24px {{ $police }};color:#ffffff;margin:4px 0 12px;word-break:break-all">{{ $d->reference }}</div>
-    <div style="font:16px/1.4 {{ $police }};color:#ffffff">{{ $c->nom }} &rarr; {{ $d->nomPays() }}</div>
-    <div style="font:700 28px {{ $police }};color:#1eb88a;margin-top:10px">{{ $ar($d->total) }}</div>
+    <div style="font:16px/1.4 {{ $police }};color:#ffffff">{{ $c->nom }} &rarr; Madagascar</div>
+    <div style="font:700 28px {{ $police }};color:#1eb88a;margin-top:10px">{{ $cad($d->total) }}</div>
   </td></tr>
 
   <tr><td style="padding:0 20px 24px">
@@ -50,13 +49,16 @@
       <tr><td style="{{ $etiquette }}">Téléphone</td></tr>
       <tr><td style="{{ $valeur }}"><a href="{{ $tel($c->telephone) }}" style="{{ $lien }}">{{ $c->telephone }}</a></td></tr>
 
+      <tr><td style="{{ $etiquette }}">Adresse de ramassage</td></tr>
+      <tr><td style="{{ $valeur }}">{{ $d->exp_rue }}<br>{{ $d->exp_ville }} ({{ $d->exp_province }}) {{ $d->exp_code_postal }}</td></tr>
+
       <tr><td style="{{ $titre }}">Destinataire</td></tr>
       <tr><td style="{{ $etiquette }}">Nom</td></tr>
       <tr><td style="{{ $valeur }}">{{ $d->dest_nom }}</td></tr>
       <tr><td style="{{ $etiquette }}">Téléphone</td></tr>
       <tr><td style="{{ $valeur }}"><a href="{{ $tel($d->dest_telephone) }}" style="{{ $lien }}">{{ $d->dest_telephone }}</a></td></tr>
       <tr><td style="{{ $etiquette }}">Adresse</td></tr>
-      <tr><td style="{{ $valeur }}">{{ $d->dest_rue }}<br>{{ $d->dest_ville }}, {{ $d->dest_code }}<br>{{ $d->nomPays() }}</td></tr>
+      <tr><td style="{{ $valeur }}">{{ $d->dest_rue }}<br>{{ $d->dest_ville }}, {{ $d->dest_code }}<br>Madagascar</td></tr>
 
       <tr><td style="{{ $titre }}">Contenu</td></tr>
       @foreach ($d->articles as $a)
@@ -69,7 +71,6 @@
       <tr><td style="font:700 18px {{ $police }};color:#0a192f;padding:0 0 4px">{{ $cad($d->valeur_declaree) }}</td></tr>
       <tr><td style="{{ $etiquette }}">Motif de l'envoi</td></tr>
       <tr><td style="{{ $valeur }}">{{ $motifs[$d->motif] }}</td></tr>
-      <tr><td style="font:14px/1.4 {{ $police }};color:#475569;padding:8px 0 0">Le client confirme l'absence d'articles interdits.</td></tr>
 
       <tr><td style="{{ $titre }}">Colis</td></tr>
       <tr><td style="{{ $etiquette }}">Poids réel</td></tr>
@@ -81,6 +82,7 @@
       <tr><td style="{{ $etiquette }}">Poids facturé</td></tr>
       <tr><td style="font:700 18px {{ $police }};color:#0c7b5a;padding:0 0 4px">{{ $kg($d->poids_facture) }}</td></tr>
     </table>
+    <p style="font:14px/1.5 {{ $police }};color:#475569">Photos du colis : <a href="{{ url('/admin/commandes/'.$d->reference) }}" style="{{ $lien }}">ouvrir la commande</a>.</p>
 
   </td></tr>
 </table>

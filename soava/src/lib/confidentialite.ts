@@ -9,7 +9,7 @@ type Section = { titre: string; texte: string[] };
 export const confidentialite: Record<Lang, { titre: string; maj: string; intro: string; sections: Section[] }> = {
   fr: {
     titre: "Politique de confidentialité",
-    maj: "Dernière mise à jour : 6 décembre 2026",
+    maj: "Dernière mise à jour : 10 décembre 2026",
     intro:
       "SOAVA Global Logistics Inc. respecte votre vie privée. Cette politique explique, en langage simple, quels renseignements nous recueillons, pourquoi, et comment vous gardez le contrôle. Elle respecte la Loi sur la protection des renseignements personnels et les documents électroniques (LPRPDE) et, pour les résidents du Québec, la Loi 25.",
     sections: [
@@ -17,9 +17,9 @@ export const confidentialite: Record<Lang, { titre: string; maj: string; intro: 
         titre: "Les renseignements que nous recueillons",
         texte: [
           "Cette politique s'applique aux expéditeurs (les personnes qui nous confient un colis), aux destinataires (les personnes qui le reçoivent) et aux visiteurs qui nous écrivent.",
-          "Lors d'une demande de devis : votre nom, courriel et téléphone ; le nom, le téléphone et l'adresse de livraison du destinataire ; la description détaillée du contenu (articles, quantités, valeurs) et le motif de l'envoi, exigés par la douane ; les dimensions et le poids du colis.",
+          "Lors d'une commande : votre nom, courriel, téléphone et adresse de ramassage au Canada ; les photos de votre colis (avec le mètre et sur la balance) ; le nom, le téléphone et l'adresse de livraison du destinataire ; la description détaillée du contenu (articles, quantités, valeurs) et le motif de l'envoi, exigés par la douane ; les dimensions et le poids du colis.",
           "Lors du suivi de vos colis : les informations liées à votre envoi (numéro de suivi, statut, transporteur, historique des étapes, preuve de livraison).",
-          "Nous ne vous demandons aucun renseignement de paiement sur ce site.",
+          "Le paiement se fait sur la page sécurisée de Stripe : nous ne voyons ni ne conservons votre numéro de carte, seulement le montant, la date et la référence du paiement.",
         ],
       },
       {
@@ -47,14 +47,14 @@ export const confidentialite: Record<Lang, { titre: string; maj: string; intro: 
         titre: "Avec qui nous les partageons",
         texte: [
           "Nous ne transmettons que ce qui est nécessaire à chaque étape : avec les transporteurs et partenaires de l'envoi (par exemple DHL, et nos partenaires de livraison et de dédouanement à Madagascar), et avec les autorités douanières ou publiques lorsque la loi l'exige ou pour des raisons de sécurité.",
-          "Avec nos fournisseurs techniques : hébergement du site (Vercel), envoi de courriels (Resend) et conservation des demandes (hébergeur de notre base de données). Ces services peuvent stocker ou traiter des données à l'extérieur du Québec et du Canada, notamment aux États-Unis. Quand des données quittent le Canada, nous nous assurons par contrat que la protection reste adéquate.",
+          "Avec nos fournisseurs techniques : hébergement du site (Vercel), envoi de courriels (Hostinger), paiement (Stripe) et conservation des commandes et des photos (hébergeur de notre serveur). Ces services peuvent stocker ou traiter des données à l'extérieur du Québec et du Canada, notamment aux États-Unis. Quand des données quittent le Canada, nous nous assurons par contrat que la protection reste adéquate.",
         ],
       },
       {
         titre: "Durée de conservation",
         texte: [
           "Nous conservons vos renseignements aussi longtemps que nécessaire pour réaliser le service, exécuter nos contrats et respecter la loi (comptabilité, douane). Les durées peuvent varier selon les pays concernés. Nous cherchons à les réduire chaque fois que la loi et les contrats le permettent.",
-          "Les renseignements d'une demande de devis qui n'aboutit pas sont supprimés après [À DÉFINIR] mois. Les renseignements recueillis avec votre consentement sont conservés jusqu'à ce que vous le retiriez ou qu'ils ne soient plus nécessaires. Ensuite, nous les détruisons ou les anonymisons.",
+          "Les renseignements et photos d'une commande non payée sont supprimés après [À DÉFINIR] mois. Les renseignements recueillis avec votre consentement sont conservés jusqu'à ce que vous le retiriez ou qu'ils ne soient plus nécessaires. Ensuite, nous les détruisons ou les anonymisons.",
         ],
       },
       {
@@ -92,7 +92,7 @@ export const confidentialite: Record<Lang, { titre: string; maj: string; intro: 
   },
   en: {
     titre: "Privacy policy",
-    maj: "Last updated: December 6, 2026",
+    maj: "Last updated: December 10, 2026",
     intro:
       "SOAVA Global Logistics Inc. respects your privacy. This policy explains in plain language what information we collect, why, and how you stay in control. It follows the Personal Information Protection and Electronic Documents Act (PIPEDA) and, for Quebec residents, Law 25.",
     sections: [
@@ -100,9 +100,9 @@ export const confidentialite: Record<Lang, { titre: string; maj: string; intro: 
         titre: "What we collect",
         texte: [
           "This policy applies to shippers (people who hand us a parcel), recipients (people who receive it) and visitors who write to us.",
-          "When you request a quote: your name, email and phone; the recipient's name, phone and delivery address; a detailed description of the contents (items, quantities, values) and the reason for shipping, which customs requires; and the parcel's size and weight.",
+          "When you place an order: your name, email, phone and pickup address in Canada; photos of your parcel (with a tape measure and on a scale); the recipient's name, phone and delivery address; a detailed description of the contents (items, quantities, values) and the reason for shipping, which customs requires; and the parcel's size and weight.",
           "When you track your parcels: the information tied to your shipment (tracking number, status, carrier, step history, proof of delivery).",
-          "We do not ask for any payment information on this site.",
+          "Payment happens on Stripe's secure page: we never see or keep your card number, only the amount, date and payment reference.",
         ],
       },
       {
@@ -130,14 +130,14 @@ export const confidentialite: Record<Lang, { titre: string; maj: string; intro: 
         titre: "Who we share it with",
         texte: [
           "We share only what each step needs: with the carriers and partners involved in the shipment (for example DHL, and our delivery and customs partners in Madagascar), and with customs or public authorities where the law requires it or for security reasons.",
-          "With our technical providers: site hosting (Vercel), email delivery (Resend) and storage of requests (our database host). These services may store or process data outside Quebec and Canada, including in the United States. When data leaves Canada, we make sure by contract that protection remains adequate.",
+          "With our technical providers: site hosting (Vercel), email delivery (Hostinger), payment (Stripe) and storage of orders and photos (our server host). These services may store or process data outside Quebec and Canada, including in the United States. When data leaves Canada, we make sure by contract that protection remains adequate.",
         ],
       },
       {
         titre: "How long we keep it",
         texte: [
           "We keep your information as long as needed to deliver the service, perform our contracts and meet legal obligations (accounting, customs). Periods may vary by country. We try to shorten them whenever the law and contracts allow.",
-          "Information from a quote request that does not go ahead is deleted after [TO BE DEFINED] months. Information collected with your consent is kept until you withdraw it or it is no longer needed. After that, we destroy or anonymize it.",
+          "Information and photos from an unpaid order are deleted after [TO BE DEFINED] months. Information collected with your consent is kept until you withdraw it or it is no longer needed. After that, we destroy or anonymize it.",
         ],
       },
       {

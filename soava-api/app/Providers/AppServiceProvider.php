@@ -27,6 +27,7 @@ class AppServiceProvider extends ServiceProvider
         $ip = fn (Request $r) => $r->header('X-Client-Ip') ?: $r->ip();
 
         RateLimiter::for('estimation', fn (Request $r) => Limit::perMinute(30)->by('est:'.$ip($r)));
+        RateLimiter::for('suivi', fn (Request $r) => Limit::perMinute(20)->by('suivi:'.$ip($r)));
         RateLimiter::for('devis', fn (Request $r) => [
             Limit::perHour(5)->by('devis:'.$ip($r)),
             Limit::perHour(100)->by('devis:global'), // plafond d'alertes : protège la boîte mail et les quotas d'envoi
