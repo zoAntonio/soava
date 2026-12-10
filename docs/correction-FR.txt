@@ -1,0 +1,24 @@
+1. Mettre un avertissement lors de la section de preuve pour le colis avant la phase de paiement de la commande. 
+
+2. Il faut l'adresse precis du client qui est au Canada pour que DHL puisse prendre le colis directement. 
+Si le colis vient de Madagascar alors ils doivent se rendre vers l'adresse local à Madagascar pour y deposer leur colis. 
+
+3. Le passage de la commande :
+	- Le client fait son devis etc 
+	- il decide de passer sa commande apres avoir vu son devis. 
+	- il insere les informations necessaire qui se trouvent dans le site
+	- Apres les insertions necessaire , le client insere à nouveau des preuves de son colis avec le metre et le poids du colis dans la photo (pour mesurer les mensurations) 
+	- Une fois tout ça au complet et inserer , on passe alors à la phase de paiement Stripe. 
+	- Une fois le paiement bien effectuer, on envoie le bordereaux du client par email pour l'avertir que c'est payer. 
+	- Alors une fois tous ça effectuer on peut dire que le colis [numero du colis] est en cours de ramassage dans les prochains jours. 
+
+4. On utilisera le [Numero du colis] pour aider le client à savoir dans quelle etat est son colis. 
+
+5. On supprime le lien direct vers DHL pour le client
+
+6. Le numero sera creer à partir du moment ou le client inserera les preuves. 
+	- Ce numero Colis sera le numero dans lequel il pourrait utiliser pour suivre l'avancement de son colis. 
+	- Ce meme numero est rattacher au paiement en ligne de STRIPE du client. 
+	- On rattache ce numero avec le numero DHL pour pouvoir voir ou est son etape dans le DHL. 
+
+7. On enleve les nombreux pays , on garde juste Canada -> Madagascar , ou bien Madagascar -> Canada.  
