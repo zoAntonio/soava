@@ -9,7 +9,7 @@ Le client commande et paie en une seule visite, puis suit son colis sur notre si
 ## Parcours
 1. Estimation : poids et dimensions → prix → bouton **« Passer ma commande »** (remplace « Demander un devis »).
 2. Coordonnées de l'expéditeur avec **adresse précise au Canada** (ramassage DHL), destinataire à Madagascar, contenu (comme aujourd'hui).
-3. Preuves : photos du colis avec le mètre et sur la balance, avec l'avertissement « Si le poids ou les dimensions dépassent ce que vous avez déclaré, la différence est à votre charge. »
+3. Preuves : 4 photos exigées (longueur, hauteur et largeur au mètre, puis le colis sur la balance), avec aperçu et retrait, avec l'avertissement « Si le poids ou les dimensions dépassent ce que vous avez déclaré, la différence est à votre charge. »
 4. Récapitulatif et confirmation → la commande est enregistrée et reçoit son **numéro de colis** (`SV-XXXXXXXX`, la référence actuelle).
 5. Paiement sur Stripe Checkout.
 6. Paiement confirmé : courriel **bordereau** au client, alerte au frère.
@@ -45,7 +45,7 @@ Madagascar → Canada ; paiement en ligne d'un supplément ; remboursement depui
 - La clé d'idempotence, Turnstile, la limitation de requêtes et le champ piège restent.
 
 ### Photos
-- 2 obligatoires (mètre, balance), 4 au maximum, JPEG ou PNG.
+- 4 obligatoires : longueur, hauteur et largeur au mètre, puis la balance ; JPEG ou PNG ; chacune peut être retirée et reprise.
 - Réduites dans le navigateur avant l'envoi (au plus 1 Mo chacune) : la route Next sur Vercel refuse plus de 4,5 Mo par requête.
 - Revalidées par le backend (type réel, taille, nombre) et gardées sur son disque privé ; lisibles seulement depuis l'admin.
 - Envoyées avec la commande, en une seule requête : pas de commande sans preuves.

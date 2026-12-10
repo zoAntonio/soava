@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Check, Loader2, Plus } from "lucide-react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { Check, Loader2, Plus, X } from "lucide-react";
 import { routeHref, type Dict, type Lang } from "@/lib/i18n";
 import { reduireImage } from "@/lib/reduireImage";
 import Turnstile from "@/components/ui/Turnstile";
+import DessinPhoto from "@/components/site/DessinPhoto";
 
 const champ = "mt-1.5 w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-navy placeholder:text-body/60";
 const etiquette = "block text-sm font-semibold text-navy";
@@ -19,7 +20,11 @@ const ARTICLE_VIDE = { description: "", quantite: "1", valeur: "" };
 const MAX_ARTICLES = 10;
 const ETAPES = 4;
 const PROVINCES = ["AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT"];
-const SANS_PHOTOS = { metre: [] as Blob[], balance: [] as Blob[], autres: [] as Blob[] };
+// « Longueur (cm) » devient « Longueur » sous les photos.
+const sansUnite = (libelle: string) => libelle.replace(" (cm)", "");
+type ClePhoto = "longueur" | "hauteur" | "largeur" | "balance";
+type Photo = { blob: Blob; url: string };
+const SANS_PHOTOS: Record<ClePhoto, Photo | null> = { longueur: null, hauteur: null, largeur: null, balance: null };
 // « valide » : courte pause sur l'icône de validation avant le message de remerciement.
 type Etat = "saisie" | "envoi" | "valide" | "envoye" | "erreur";
 
@@ -54,7 +59,7 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
   const [recap, setRecap] = useState<Record<string, string> | null>(null);
 
   const [photos, setPhotos] = useState(SANS_PHOTOS);
-  const [preparation, setPreparation] = useState(0); // photos en cours de réduction
+  const [enCours, setEnCours] = useState<ClePhoto[]>([]); // photos en cours de réduction
   const [erreurPhoto, setErreurPhoto] = useState(false);
   const [commande, setCommande] = useState<{ reference?: string; url?: string | null }>({});
 
@@ -107,21 +112,26 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
     setResultat(await r.json());
   };
 
-  const choisirPhoto = async (e: React.ChangeEvent<HTMLInputElement>, cle: keyof typeof SANS_PHOTOS) => {
+  const choisirPhoto = async (e: React.ChangeEvent<HTMLInputElement>, cle: ClePhoto) => {
     const entree = e.currentTarget;
-    const fichiers = Array.from(entree.files ?? []).slice(0, cle === "autres" ? 2 : 1);
+    const fichier = entree.files?.[0];
+    if (!fichier) return;
     setErreurPhoto(false);
-    setPreparation((n) => n + 1);
+    setEnCours((c) => [...c, cle]);
     try {
-      const reduites = await Promise.all(fichiers.map(reduireImage));
-      setPhotos((p) => ({ ...p, [cle]: reduites }));
+      const blob = await reduireImage(fichier);
+      setPhotos((p) => ({ ...p, [cle]: { blob, url: URL.createObjectURL(blob) } }));
     } catch {
       entree.value = ""; // le champ redevient vide, donc « requis » bloque la suite
-      setPhotos((p) => ({ ...p, [cle]: [] }));
       setErreurPhoto(true);
     } finally {
-      setPreparation((n) => n - 1);
+      setEnCours((c) => c.filter((k) => k !== cle));
     }
+  };
+
+  const retirerPhoto = (cle: ClePhoto) => {
+    URL.revokeObjectURL(photos[cle]?.url ?? "");
+    setPhotos((p) => ({ ...p, [cle]: null }));
   };
 
   // « Continuer » ne passe à l'étape suivante que si les champs de l'étape courante sont valides.
@@ -149,7 +159,7 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
     corps.set("donnees", JSON.stringify({ ...mesures, ...recap, articles, langue: lang, cle: cleEnvoi.current }));
     corps.set("jeton", jeton);
     corps.set("site", recap.site ?? "");
-    [...photos.metre, ...photos.balance, ...photos.autres].forEach((p, i) => corps.append("photos[]", p, `photo-${i + 1}.jpg`));
+    Object.values(photos).forEach((p, i) => p && corps.append("photos[]", p.blob, `photo-${i + 1}.jpg`));
     const r = await fetch("/api/devis", { method: "POST", body: corps }).catch(() => null);
     if (!r?.ok) {
       setEssai((n) => n + 1); // nouveau jeton pour réessayer
@@ -198,11 +208,41 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
   const ouvert = demande && !!resultat;
   const titres = [t.coordonnees, t.destinataire, t.articles, t.preuves];
 
-  const champPhoto = (cle: keyof typeof SANS_PHOTOS, libelle: string) => (
-    <label className={etiquette}>
-      {libelle}
-      <input type="file" accept="image/*" required={cle !== "autres"} multiple={cle === "autres"} onChange={(e) => choisirPhoto(e, cle)} className={champ} />
-    </label>
+  // Case « + » tant qu'elle est vide, puis aperçu avec un bouton pour retirer la photo (floue, mauvaise).
+  const casePhoto = (cle: ClePhoto, nom: string) => {
+    const photo = photos[cle];
+    return (
+      <div className="flex flex-col gap-1.5 text-center text-sm font-semibold text-navy">
+        {photo ? (
+          <div className="relative aspect-square overflow-hidden rounded-xl border border-line bg-white">
+            {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob:), rien à optimiser */}
+            <img src={photo.url} alt={nom} className="h-full w-full object-contain" />
+            <button type="button" onClick={() => retirerPhoto(cle)} aria-label={`${t.retirerPhoto} : ${nom}`} className="pulse absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-full bg-navy text-white">
+              <X aria-hidden className="h-5 w-5" />
+            </button>
+          </div>
+        ) : (
+          <label className="relative flex aspect-square cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-line bg-white text-body focus-within:border-navy">
+            {enCours.includes(cle) ? <Loader2 aria-hidden className="h-8 w-8 animate-spin" /> : <Plus aria-hidden className="h-8 w-8" />}
+            <input type="file" accept="image/*" required aria-label={nom} onChange={(e) => choisirPhoto(e, cle)} className="absolute inset-0 cursor-pointer opacity-0" />
+          </label>
+        )}
+        {nom}
+      </div>
+    );
+  };
+
+  const groupePhotos = (sorte: "metre" | "balance", titre: string, aide: string, cases: [ClePhoto, string][]) => (
+    <div role="group" aria-label={titre} className="space-y-3">
+      <p className={etiquette}>{titre}</p>
+      <div className="flex items-center gap-3">
+        <DessinPhoto sorte={sorte} />
+        <p className="text-sm text-body">{aide}</p>
+      </div>
+      <div className="grid max-w-md grid-cols-3 gap-3">
+        {cases.map(([cle, nom]) => <Fragment key={cle}>{casePhoto(cle, nom)}</Fragment>)}
+      </div>
+    </div>
   );
 
   return (
@@ -402,14 +442,17 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
                   <legend className="text-xl font-medium text-navy">{titres[3]}</legend>
                   <p role="note" className="rounded-xl border-2 border-brand-red p-4 text-sm font-semibold text-navy">{t.avertissement}</p>
                   <p className="text-sm text-body">{t.preuvesAide}</p>
-                  {champPhoto("metre", t.photoMetre)}
-                  {champPhoto("balance", t.photoBalance)}
-                  {champPhoto("autres", t.photoAutres)}
+                  {groupePhotos("metre", t.photoMetre, t.aideMetre, [
+                    ["longueur", sansUnite(t.longueur)],
+                    ["hauteur", sansUnite(t.hauteur)],
+                    ["largeur", sansUnite(t.largeur)],
+                  ])}
+                  {groupePhotos("balance", t.photoBalance, t.aideBalance, [["balance", t.poidsPhoto]])}
                   {erreurPhoto && <p role="alert" className="text-sm font-semibold text-brand-red">{t.photoErreur}</p>}
                   <div className="flex flex-col gap-3 sm:flex-row">
                     <button type="button" onClick={() => setEtape(2)} className={boutonSecondaire}>{t.retourEtape}</button>
-                    <button type="submit" disabled={preparation > 0} className={`${bouton} sm:w-auto sm:min-w-56`}>
-                      {preparation > 0 && <Loader2 aria-hidden className="mr-2 h-4 w-4 animate-spin" />}
+                    <button type="submit" disabled={enCours.length > 0} className={`${bouton} sm:w-auto sm:min-w-56`}>
+                      {enCours.length > 0 && <Loader2 aria-hidden className="mr-2 h-4 w-4 animate-spin" />}
                       {t.verifier}
                     </button>
                   </div>

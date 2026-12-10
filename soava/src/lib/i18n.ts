@@ -44,7 +44,7 @@ export type Dict = {
     qrAlt: string;
     qrDownload: string;
   };
-  devis: Record<"title" | "text" | "poids" | "longueur" | "largeur" | "hauteur" | "calculer" | "resultat" | "poidsReel" | "poidsVolumetrique" | "poidsFacture" | "total" | "note" | "demander" | "coordonnees" | "nom" | "courriel" | "telephone" | "envoyer" | "envoi" | "merci" | "erreur" | "erreurLimite" | "erreurRobot" | "destinataire" | "destNom" | "destTelephone" | "destRue" | "destVille" | "destCode" | "articles" | "articleDesc" | "articleQte" | "articleValeur" | "articleAjouter" | "articleRetirer" | "articleAide" | "motif" | "motifChoisir" | "motifCadeau" | "motifPersonnel" | "motifVente" | "remarque" | "delai" | "etape" | "sur" | "continuer" | "retourEtape" | "verifier" | "recapTitre" | "recapTexte" | "modifier" | "confirmer" | "valeurTotale" | "confidentialiteLien" | "confidentialiteTexte" | "expRue" | "expVille" | "expProvince" | "expCodePostal" | "adresseAide" | "preuves" | "preuvesAide" | "photoMetre" | "photoBalance" | "photoAutres" | "photoErreur" | "avertissement" | "payer", string>;
+  devis: Record<"title" | "text" | "poids" | "longueur" | "largeur" | "hauteur" | "calculer" | "resultat" | "poidsReel" | "poidsVolumetrique" | "poidsFacture" | "total" | "note" | "demander" | "coordonnees" | "nom" | "courriel" | "telephone" | "envoyer" | "envoi" | "merci" | "erreur" | "erreurLimite" | "erreurRobot" | "destinataire" | "destNom" | "destTelephone" | "destRue" | "destVille" | "destCode" | "articles" | "articleDesc" | "articleQte" | "articleValeur" | "articleAjouter" | "articleRetirer" | "articleAide" | "motif" | "motifChoisir" | "motifCadeau" | "motifPersonnel" | "motifVente" | "remarque" | "delai" | "etape" | "sur" | "continuer" | "retourEtape" | "verifier" | "recapTitre" | "recapTexte" | "modifier" | "confirmer" | "valeurTotale" | "confidentialiteLien" | "confidentialiteTexte" | "expRue" | "expVille" | "expProvince" | "expCodePostal" | "adresseAide" | "preuves" | "preuvesAide" | "photoMetre" | "photoBalance" | "aideMetre" | "aideBalance" | "retirerPhoto" | "poidsPhoto" | "photoErreur" | "avertissement" | "payer", string>;
   suivi: { title: string; text: string; champ: string; courriel: string; bouton: string; introuvable: string; erreur: string; etapes: string; statuts: Record<string, string>; details: Record<string, string> };
   paiement: { merciTitre: string; merciTexte: string; suivre: string; annuleTitre: string; annuleTexte: string; accueil: string };
   footer: { tagline: string; offices: string; navigate: string; rights: string; privacy: string };
@@ -234,9 +234,12 @@ export const dict: Record<Lang, Dict> = {
       adresseAide: "L’adresse doit être exacte pour le ramassage du colis.",
       preuves: "Preuves du colis",
       preuvesAide: "Prenez des photos nettes : on doit pouvoir lire le mètre et la balance.",
-      photoMetre: "Photo du colis avec le mètre",
+      photoMetre: "Photos du colis avec le mètre (3)",
       photoBalance: "Photo du colis sur la balance",
-      photoAutres: "Autres photos (facultatif, 2 au maximum)",
+      aideMetre: "Une photo par côté, le mètre posé contre le colis. Les chiffres doivent être lisibles.",
+      aideBalance: "Posez le colis sur la balance. Le poids affiché doit être lisible.",
+      retirerPhoto: "Retirer la photo",
+      poidsPhoto: "Poids",
       photoErreur: "Cette photo ne peut pas être lue. Choisissez une photo JPEG ou PNG.",
       avertissement: "Attention : si le poids ou les dimensions dépassent ce que vous avez déclaré, la différence est à votre charge.",
       payer: "Payer maintenant",
@@ -434,9 +437,12 @@ export const dict: Record<Lang, Dict> = {
       adresseAide: "The address must be exact for the parcel pickup.",
       preuves: "Parcel proof",
       preuvesAide: "Take clear photos: the tape measure and the scale must be readable.",
-      photoMetre: "Photo of the parcel with a tape measure",
+      photoMetre: "Photos of the parcel with a tape measure (3)",
       photoBalance: "Photo of the parcel on the scale",
-      photoAutres: "Other photos (optional, 2 at most)",
+      aideMetre: "One photo per side, with the tape measure against the parcel. The numbers must be readable.",
+      aideBalance: "Put the parcel on the scale. The weight shown must be readable.",
+      retirerPhoto: "Remove the photo",
+      poidsPhoto: "Weight",
       photoErreur: "This photo cannot be read. Choose a JPEG or PNG photo.",
       avertissement: "Warning: if the weight or size exceeds what you declared, you pay the difference.",
       payer: "Pay now",

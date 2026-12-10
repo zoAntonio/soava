@@ -35,7 +35,7 @@ class DevisTest extends TestCase
         return [
             'jeton' => 'jeton-de-test',
             'cle' => '3f1c1c36-6a43-4a43-9f7b-0a1a5f0d9c11',
-            'photos' => [$this->photo(), $this->photo()],
+            'photos' => [$this->photo(), $this->photo(), $this->photo(), $this->photo()],
             'expRue' => '10 rue Rideau', 'expVille' => 'Ottawa', 'expProvince' => 'ON', 'expCodePostal' => 'K1N 5W8',
             'poids' => 10, 'longueur' => 10, 'largeur' => 10, 'hauteur' => 10,
             'nom' => 'Jean Client', 'courriel' => 'jean@example.com', 'telephone' => '514 555 0000',
@@ -129,7 +129,7 @@ class DevisTest extends TestCase
         $this->assertSame('MG', $devis->destinataire->pays);
         $this->assertSame('en_attente_paiement', $devis->statut);
         $this->assertSame('K1N 5W8', $devis->ramassage->code_postal);
-        $this->assertCount(2, $devis->photos);
+        $this->assertCount(4, $devis->photos);
         Storage::disk('local')->assertExists($devis->photos->pluck('chemin')->all());
         $this->assertSame(1, $devis->evenements()->count());
         Mail::assertSent(FinaliserPaiement::class, fn ($m) => $m->hasTo('jean@example.com') && str_contains($m->render(), '/paiement/'.$devis->reference));
@@ -161,9 +161,9 @@ class DevisTest extends TestCase
 
         foreach ([
             ['photos' => []],
-            ['photos' => [$this->photo()]],
-            ['photos' => [$this->photo(), $this->fauxPng()]],
-            ['photos' => [$this->photo(), UploadedFile::fake()->create('lourd.jpg', 1025, 'image/jpeg')]],
+            ['photos' => [$this->photo(), $this->photo(), $this->photo()]],
+            ['photos' => [$this->photo(), $this->photo(), $this->photo(), $this->fauxPng()]],
+            ['photos' => [$this->photo(), $this->photo(), $this->photo(), UploadedFile::fake()->create('lourd.jpg', 1025, 'image/jpeg')]],
             ['expRue' => ''],
             ['expCodePostal' => '75001'],
         ] as $i => $cas) {

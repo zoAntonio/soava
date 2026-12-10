@@ -43,8 +43,8 @@ class DevisController extends Controller
             ...self::reglesDetails(),
             'cle' => 'required|uuid',
             'langue' => ['nullable', Rule::in(['fr', 'en'])],
-            // Preuves : colis avec le mètre et sur la balance.
-            'photos' => 'required|array|min:2|max:4',
+            // Preuves : longueur, hauteur et largeur au mètre, puis le colis sur la balance.
+            'photos' => 'required|array|size:4',
             'photos.*' => 'required|file|mimes:jpg,jpeg,png|max:1024',
         ]);
 
