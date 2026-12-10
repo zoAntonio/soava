@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Client;
 use App\Models\Devis;
 use App\Models\Statut;
 
@@ -10,9 +9,8 @@ trait CreeUneCommande
 {
     private function commande(array $sur = []): Devis
     {
-        $client = Client::firstOrCreate(['courriel' => 'jean@example.com'], ['nom' => 'Jean Client', 'telephone' => '514 555 0000']);
-
-        $devis = $client->devis()->create([
+        $devis = Devis::create([
+            'client_nom' => 'Jean Client', 'client_courriel' => 'jean@example.com', 'client_telephone' => '514 555 0000',
             'reference' => 'SV-'.strtoupper(fake()->unique()->lexify('????????')), 'cle_idempotence' => fake()->uuid(),
             'statut_id' => Statut::idDe('en_attente_paiement'), 'langue' => 'fr',
             'motif' => 'cadeau', 'valeur_declaree' => 25, ...$sur,

@@ -4,7 +4,7 @@
   $lignes = [
     ($fr ? 'Numéro de colis' : 'Parcel number') => $d->reference,
     ($fr ? 'Date du paiement' : 'Payment date') => $d->paiement?->paye_le->format('Y-m-d'),
-    ($fr ? 'Expéditeur' : 'Sender') => "{$d->client->nom}, {$d->ramassage->rue}, {$d->ramassage->ville} ({$d->ramassage->province}) {$d->ramassage->code_postal}",
+    ($fr ? 'Expéditeur' : 'Sender') => "{$d->client_nom}, {$d->ramassage->rue}, {$d->ramassage->ville} ({$d->ramassage->province}) {$d->ramassage->code_postal}",
     ($fr ? 'Destinataire' : 'Recipient') => "{$d->destinataire->nom}, {$d->destinataire->rue}, {$d->destinataire->ville}, {$d->destinataire->code}, Madagascar",
     ($fr ? 'Contenu' : 'Contents') => collect($d->articles)->map(fn ($a) => "{$a['quantite']} × {$a['description']}")->join(', '),
     ($fr ? 'Poids déclaré' : 'Declared weight') => $nombre($d->colis->poids).' kg',

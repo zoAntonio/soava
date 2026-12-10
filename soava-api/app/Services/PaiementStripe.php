@@ -28,7 +28,7 @@ class PaiementStripe
             'client_reference_id' => $devis->reference,
             'metadata' => ['devis' => $devis->reference],
             'payment_intent_data' => ['metadata' => ['devis' => $devis->reference]],
-            'customer_email' => $devis->client->courriel,
+            'customer_email' => $devis->client_courriel,
             'locale' => $devis->langue === 'en' ? 'en' : 'fr-CA',
             'success_url' => "$site/paiement/merci?numero={$devis->reference}",
             'cancel_url' => "$site/paiement/annule",

@@ -18,8 +18,8 @@ class DemandeDevisRecue extends Mailable
         $d = $this->devis;
 
         return new Envelope(
-            replyTo: [new Address($d->client->courriel, $d->client->nom)],
-            subject: "Commande payée {$d->reference} : {$d->client->nom}",
+            replyTo: [new Address($d->client_courriel, $d->client_nom)],
+            subject: "Commande payée {$d->reference} : {$d->client_nom}",
         );
     }
 

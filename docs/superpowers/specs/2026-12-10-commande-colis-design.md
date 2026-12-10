@@ -107,4 +107,4 @@ Découpage des écrans et des composants, simulation de Stripe dans les tests, m
 - Tables : `devis` (commande), `statuts` (référencée par `statut_id`), `ramassages`, `destinataires`, `colis`, `articles`, `photos`, `evenements`, `modifications`, `paiements`.
 - Admin : liste filtrée par état avec compteurs, recherche et avancement ; correction des détails tracée (qui, quand, avant, après).
 - Prix : recalculé si le poids ou les dimensions changent sur une commande non payée ; inchangé si payée, l'écart est affiché.
-- Le nom et le contact du client ne sont pas modifiables : la fiche client est partagée entre ses commandes.
+- Pas de table `clients` : nom, courriel et téléphone sont sur la commande (aucun compte client), et modifiables dans l'admin.

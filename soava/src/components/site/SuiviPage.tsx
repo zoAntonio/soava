@@ -24,14 +24,14 @@ export default function Suivi({ lang }: { lang: Lang }) {
   const chercher = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (recherche) return;
-    const reference = new FormData(e.currentTarget).get("reference");
+    const saisie = Object.fromEntries(new FormData(e.currentTarget));
     setRecherche(true);
     setMessage("");
     setColis(null);
     const r = await fetch("/api/suivi", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ reference }),
+      body: JSON.stringify(saisie),
     }).catch(() => null);
     setRecherche(false);
     if (!r?.ok) return setMessage(r?.status === 404 ? t.introuvable : t.erreur);
@@ -49,7 +49,7 @@ export default function Suivi({ lang }: { lang: Lang }) {
 
   return (
     <div className="max-w-xl">
-      <form onSubmit={chercher} className="flex flex-col gap-3 sm:flex-row">
+      <form onSubmit={chercher} className="flex flex-col gap-3">
         <label className="sr-only" htmlFor="reference">{t.champ}</label>
         <input
           id="reference"
@@ -58,6 +58,17 @@ export default function Suivi({ lang }: { lang: Lang }) {
           maxLength={40}
           placeholder={t.champ}
           className="w-full rounded-full border border-line bg-white px-5 py-3 font-mono uppercase text-navy placeholder:font-sans placeholder:normal-case placeholder:text-body/60"
+        />
+        <label className="sr-only" htmlFor="courriel">{t.courriel}</label>
+        <input
+          id="courriel"
+          name="courriel"
+          type="email"
+          required
+          maxLength={200}
+          autoComplete="email"
+          placeholder={t.courriel}
+          className="w-full rounded-full border border-line bg-white px-5 py-3 text-navy placeholder:text-body/60"
         />
         <button type="submit" disabled={recherche} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-cta px-6 py-3 text-sm font-semibold text-white hover:bg-cta/90">
           {recherche && <Loader2 aria-hidden className="h-4 w-4 animate-spin" />}

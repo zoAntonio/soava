@@ -11,8 +11,12 @@ class SuiviController extends Controller
     /** Public : uniquement l'état et les dates, aucune donnée personnelle ni numéro DHL. */
     public function __invoke(Request $request): JsonResponse
     {
-        $saisi = $request->validate(['reference' => 'required|string|max:40'])['reference'];
-        $devis = Devis::where('reference', strtoupper(preg_replace('/\s+/', '', $saisi)))->firstOrFail();
+        // Le numéro seul ne suffit pas : il faut aussi le courriel de la commande.
+        $d = $request->validate(['reference' => 'required|string|max:40', 'courriel' => 'required|string|max:200']);
+        // Même réponse 404 pour un numéro inconnu ou un mauvais courriel : rien à deviner.
+        $devis = Devis::where('reference', strtoupper(preg_replace('/\s+/', '', $d['reference'])))
+            ->whereRaw('lower(client_courriel) = ?', [mb_strtolower(trim($d['courriel']))])
+            ->firstOrFail();
 
         return response()->json([
             'reference' => $devis->reference,

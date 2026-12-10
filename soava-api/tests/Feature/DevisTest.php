@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Mail\DemandeDevisRecue;
 use App\Mail\FinaliserPaiement;
-use App\Models\Client;
 use App\Models\Devis;
 use App\Services\PaiementStripe;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -171,7 +170,7 @@ class DevisTest extends TestCase
             $this->appeler('/api/devis', $this->demande($cas), entetes: ['X-Client-Ip' => "9.9.9.$i"])->assertUnprocessable();
         }
 
-        $this->assertSame(0, Devis::count() + Client::count());
+        $this->assertSame(0, Devis::count());
         $this->assertSame([], Storage::disk('local')->allFiles());
     }
 
@@ -187,16 +186,15 @@ class DevisTest extends TestCase
         Mail::assertSent(FinaliserPaiement::class, 1);
     }
 
-    public function test_un_meme_client_garde_une_seule_fiche(): void
+    public function test_chaque_commande_garde_ses_propres_coordonnees(): void
     {
         Mail::fake();
 
         $this->appeler('/api/devis', $this->demande());
         $this->appeler('/api/devis', $this->demande(['cle' => '9b2e5d6a-1c1f-4d6e-8a52-5d9c0a7f3b22', 'nom' => 'Jean C.']));
 
-        $this->assertSame(1, Client::count());
-        $this->assertSame(2, Devis::count());
-        $this->assertSame('Jean C.', Client::sole()->nom);
+        // Même courriel, autre nom : la première commande n'est pas modifiée.
+        $this->assertSame(['Jean Client', 'Jean C.'], Devis::orderBy('id')->pluck('client_nom')->all());
     }
 
     public function test_une_demande_invalide_ne_stocke_rien(): void
@@ -206,7 +204,7 @@ class DevisTest extends TestCase
         $this->appeler('/api/devis', $this->demande(['motif' => 'autre']))->assertUnprocessable();
         $this->appeler('/api/devis', $this->demande(['articles' => []]))->assertUnprocessable();
 
-        $this->assertSame(0, Devis::count() + Client::count());
+        $this->assertSame(0, Devis::count());
         Mail::assertNothingSent();
     }
 

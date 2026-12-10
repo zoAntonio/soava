@@ -21,6 +21,7 @@ Route::prefix('admin')->group(function () {
         Route::post('/commandes/{devis:reference}', [AdminController::class, 'modifier']);
         Route::get('/commandes/{devis:reference}/details', [AdminController::class, 'details']);
         Route::post('/commandes/{devis:reference}/details', [AdminController::class, 'enregistrerDetails']);
+        Route::post('/dhl', [AdminController::class, 'numeroDhl']);
         Route::post('/deconnexion', [AdminController::class, 'deconnecter']);
     });
 });

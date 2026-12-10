@@ -22,14 +22,14 @@
     <a class="bouton secondaire" href="/admin/commandes/{{ $d->reference }}/details">Modifier les détails</a>
     <dl>
       <dt>Paiement</dt><dd>{{ $d->paiement ? number_format($d->paiement->montant / 100, 2, ',', ' ').' CAD, '.$d->paiement->paye_le->format('Y-m-d H:i') : 'Non payé' }}</dd>
-      <dt>Prix de la commande</dt><dd>{{ $d->colis->total }} CAD</dd>
+      <dt>Prix de la commande</dt><dd>{{ $d->colis->total }} {{ $d->colis->prix_kg ? 'CAD' : 'Ar' }}</dd>
       @if ($d->paiement)
         @php
           $ecart = (int) ceil(max(config('tarifs.minimum'), $d->colis->poids_facture * $d->colis->prix_kg)) - $d->paiement->montant / 100;
         @endphp
         @if ($d->colis->prix_kg && $ecart > 0)<dt>Écart à réclamer (hors du site)</dt><dd class="erreur">{{ number_format($ecart, 2, ',', ' ') }} CAD</dd>@endif
       @endif
-      <dt>Client</dt><dd>{{ $d->client->nom }} · <a href="tel:{{ $d->client->telephone }}">{{ $d->client->telephone }}</a> · {{ $d->client->courriel }}</dd>
+      <dt>Client</dt><dd>{{ $d->client_nom }} · <a href="tel:{{ $d->client_telephone }}">{{ $d->client_telephone }}</a> · {{ $d->client_courriel }}</dd>
       <dt>Ramassage</dt><dd>{{ $d->ramassage->rue }}, {{ $d->ramassage->ville }} ({{ $d->ramassage->province }}) {{ $d->ramassage->code_postal }}</dd>
       <dt>Destinataire</dt><dd>{{ $d->destinataire->nom }} · {{ $d->destinataire->telephone }}<br>{{ $d->destinataire->rue }}, {{ $d->destinataire->ville }}, {{ $d->destinataire->code }}</dd>
       <dt>Colis déclaré</dt><dd>{{ $d->colis->poids }} kg · {{ $d->colis->longueur }} × {{ $d->colis->largeur }} × {{ $d->colis->hauteur }} cm</dd>

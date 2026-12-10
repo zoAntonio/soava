@@ -41,7 +41,7 @@ class AdminSuiviTest extends TestCase
         $this->actingAs(User::factory()->create());
 
         $this->get('/admin')->assertOk()->assertSee($commandes->last()->reference)->assertDontSee($commandes->first()->reference);
-        $this->get('/admin?page=2')->assertSee($commandes->first()->reference);
+        $this->get('/admin?page=2')->assertSee($commandes->first()->reference)->assertSee('Page 2 sur 2');
     }
 
     public function test_la_fiche_montre_les_photos_et_met_a_jour_l_etat(): void
@@ -67,6 +67,7 @@ class AdminSuiviTest extends TestCase
     private function correction(array $sur = []): array
     {
         return [
+            'nom' => 'Jean Client', 'courriel' => 'jean@example.com', 'telephone' => '514 555 0000',
             'expRue' => '10 rue Rideau', 'expVille' => 'Ottawa', 'expProvince' => 'ON', 'expCodePostal' => 'K1N 5W8',
             'destNom' => 'Rivo', 'destTelephone' => '034 00 000 00', 'destRue' => '1 rue X', 'destVille' => 'Tana', 'destCode' => '101',
             'poids' => 10, 'longueur' => 10, 'largeur' => 10, 'hauteur' => 10, 'motif' => 'cadeau',
@@ -113,9 +114,28 @@ class AdminSuiviTest extends TestCase
         $b->changerStatut('paye');
         $this->actingAs(User::factory()->create());
 
-        $this->get('/admin?etat=paye')->assertSee('SV-BBBBBBBB')->assertDontSee('SV-AAAAAAAA')->assertSee('Toutes (2)');
+        $this->get('/admin?etat=paye')->assertSee('SV-BBBBBBBB')->assertDontSee('SV-AAAAAAAA');
+        $b->paiement()->create(['stripe_session_id' => 'cs_y', 'montant' => 62000, 'devise' => 'cad', 'paye_le' => now()]);
+        $r = $this->get('/admin?etat=payees')->assertSee('SV-BBBBBBBB')->assertDontSee('SV-AAAAAAAA');
+        $this->assertSame([2, 1, 1, 1, 0, 0], array_values(array_map(fn ($t) => $t[1], $r->viewData('tuiles'))));
+        $this->assertEquals(620, $r->viewData('encaisse'));
+        $this->get('/admin?etat=en_cours')->assertSee('SV-BBBBBBBB')->assertDontSee('SV-AAAAAAAA');
         $this->get('/admin?q=aaaa')->assertSee('SV-AAAAAAAA')->assertDontSee('SV-BBBBBBBB');
         $this->get('/admin?q=%25')->assertDontSee($a->reference);
+    }
+
+    public function test_le_numero_dhl_se_saisit_avec_le_numero_soava(): void
+    {
+        $d = $this->commande(['reference' => 'SV-ABCD2345']);
+        $this->post('/admin/dhl', ['reference' => 'SV-ABCD2345', 'numero_dhl' => '1'])->assertRedirect('/admin/connexion');
+        $this->actingAs(User::factory()->create());
+
+        $this->post('/admin/dhl', ['reference' => ' sv-abcd2345 ', 'numero_dhl' => '1234567890'])->assertSessionHas('message');
+        $this->post('/admin/dhl', ['reference' => 'SV-INCONNUE', 'numero_dhl' => '1'])->assertSessionHasErrors('reference');
+
+        $this->assertSame('1234567890', $d->fresh()->numero_dhl);
+        $this->assertSame(['Numéro DHL'], $d->modifications()->pluck('champ')->all());
+        $this->get('/admin?q=1234567890')->assertSee('SV-ABCD2345')->assertSee('DHL 1234567890');
     }
 
     public function test_le_suivi_ne_montre_que_l_etat_et_les_dates(): void
@@ -124,12 +144,14 @@ class AdminSuiviTest extends TestCase
         $d->changerStatut('paye');
         $avec = $this->withHeader('X-Api-Key', 'cle-de-test');
 
-        $r = $avec->postJson('/api/suivi', ['reference' => ' sv-abcd2345 '])->assertOk()
+        $r = $avec->postJson('/api/suivi', ['reference' => ' sv-abcd2345 ', 'courriel' => 'JEAN@example.com '])->assertOk()
             ->assertJsonPath('reference', 'SV-ABCD2345')->assertJsonPath('statut', 'paye')->assertJsonCount(2, 'historique');
         $this->assertSame(['reference', 'statut', 'historique'], array_keys($r->json()));
         $this->assertStringNotContainsString('1234567890', $r->getContent());
 
-        $avec->postJson('/api/suivi', ['reference' => 'SV-INCONNUE'])->assertNotFound();
+        $avec->postJson('/api/suivi', ['reference' => 'SV-INCONNUE', 'courriel' => 'jean@example.com'])->assertNotFound();
+        $avec->postJson('/api/suivi', ['reference' => 'SV-ABCD2345', 'courriel' => 'autre@example.com'])->assertNotFound();
+        $avec->postJson('/api/suivi', ['reference' => 'SV-ABCD2345'])->assertUnprocessable();
         $this->withHeader('X-Api-Key', 'faux')->postJson('/api/suivi', ['reference' => 'SV-ABCD2345'])->assertUnauthorized();
     }
 }

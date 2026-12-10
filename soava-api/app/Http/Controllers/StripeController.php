@@ -93,7 +93,7 @@ class StripeController extends Controller
 
         $devis->refresh();
         if ($suite === 'paye') {
-            $this->envoyer($devis->client->courriel, new Bordereau($devis));
+            $this->envoyer($devis->client_courriel, new Bordereau($devis));
             if ($this->envoyer(config('mail.devis_destinataire'), new DemandeDevisRecue($devis))) {
                 $devis->update(['alerte_envoyee_le' => now()]);
             }

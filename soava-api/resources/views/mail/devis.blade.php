@@ -1,5 +1,5 @@
 @php
-  $d = $devis; $c = $d->client;
+  $d = $devis;
   $kg = fn ($n) => number_format($n, 2, ',', ' ').' kg';
   $cad = fn ($n) => number_format($n, 2, ',', ' ').' CAD';
   $motifs = ['cadeau' => 'Cadeau', 'personnel' => 'Effets personnels', 'vente' => 'Marchandise vendue'];
@@ -7,9 +7,9 @@
 Commande payée {{ $d->reference }} : ramassage à organiser
 
 CLIENT
-Nom : {{ $c->nom }}
-Courriel : {{ $c->courriel }}
-Téléphone : {{ $c->telephone }}
+Nom : {{ $d->client_nom }}
+Courriel : {{ $d->client_courriel }}
+Téléphone : {{ $d->client_telephone }}
 Adresse de ramassage : {{ $d->ramassage->rue }}, {{ $d->ramassage->ville }} ({{ $d->ramassage->province }}) {{ $d->ramassage->code_postal }}
 
 DESTINATAIRE

@@ -27,15 +27,15 @@ Artisan::command('db:nettoyer {--force : ne pas demander de confirmation}', func
         return 1;
     }
     $base = DB::connection()->getDatabaseName();
-    if (! $this->option('force') && ! $this->confirm("Effacer clients, commandes, paiements et photos de « $base » ?")) {
+    if (! $this->option('force') && ! $this->confirm("Effacer commandes, paiements et photos de « $base » ?")) {
         return 1;
     }
-    // Ordre imposé par les clés étrangères ; supprimer un devis supprime ses événements.
+    // Ordre imposé par les clés étrangères ; supprimer un devis supprime ses détails et ses événements.
     DB::transaction(function () {
-        foreach (['paiements', 'devis', 'clients'] as $table) {
+        foreach (['paiements', 'devis'] as $table) {
             DB::table($table)->delete();
         }
     });
     Storage::disk('local')->deleteDirectory('colis');
     $this->info('Base nettoyée.');
-})->purpose('Vide les commandes, clients, paiements et photos (hors production)');
+})->purpose('Vide les commandes, paiements et photos (hors production)');

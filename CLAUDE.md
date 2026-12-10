@@ -8,7 +8,7 @@ Site web permettant à un client d'estimer le prix d'un envoi **du Canada vers M
 2. **Commande** : coordonnées et adresse de ramassage au Canada, destinataire à Madagascar, contenu, puis photos du colis (mètre et balance). Tout dépassement du poids ou des dimensions déclarés est à la charge du client (réclamé hors du site).
 3. **Paiement** : Stripe. Le client reçoit le bordereau (récapitulatif de paiement) par courriel ; le frère est alerté. Il n'y a pas de validation avant paiement : un colis refusé est remboursé à la main dans Stripe.
 4. **Expédition** : le frère fait ramasser le colis par DHL, saisit le numéro DHL dans l'admin (jamais montré au client) et change l'état.
-5. **Suivi** : le client entre son numéro sur `/mon-colis`. Aucun lien vers DHL.
+5. **Suivi** : le client entre son numéro **et le courriel de la commande** sur `/mon-colis`. Aucun lien vers DHL.
 
 ## Rôles
 - **Client** : estime, commande, paie, suit son colis sur notre site.

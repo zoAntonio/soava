@@ -22,7 +22,6 @@ class NettoyerTest extends TestCase
 
         $this->assertDatabaseEmpty('devis');
         $this->assertDatabaseEmpty('evenements');
-        $this->assertDatabaseEmpty('clients');
         $this->assertDatabaseCount('users', 1);
         Storage::disk('local')->assertMissing('colis/x/a.png');
     }

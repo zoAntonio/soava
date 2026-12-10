@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -43,6 +42,7 @@ class Devis extends Model
         $c = $this->colis;
 
         return [
+            'Client' => "{$this->client_nom} · {$this->client_courriel} · {$this->client_telephone}",
             'Adresse de ramassage' => "{$r->rue}, {$r->ville} ({$r->province}) {$r->code_postal}",
             'Destinataire' => "{$d->nom} · {$d->telephone}",
             'Adresse du destinataire' => "{$d->rue}, {$d->ville}, {$d->code}",
@@ -52,11 +52,6 @@ class Devis extends Model
             'Motif' => (string) $this->motif,
             'Remarque' => (string) $this->remarque,
         ];
-    }
-
-    public function client(): BelongsTo
-    {
-        return $this->belongsTo(Client::class);
     }
 
     // withDefault : les anciennes demandes n'ont pas d'adresse de ramassage.

@@ -19,9 +19,17 @@
     .erreur{color:#b91c1c}.discret{color:#475569;font-size:14px}
     textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
     .secondaire{background:#fff;color:#0a192f;border:1px solid #cbd5e1}
-    .filtres{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-    .filtres a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #cbd5e1;border-radius:999px;background:#fff;text-decoration:none;font-size:14px}
-    .filtres a[aria-current]{background:#0a192f;border-color:#0a192f;color:#fff}
+    main.large{max-width:1100px}
+    .tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:12px;margin-bottom:16px}
+    .tuiles>*{display:block;margin:0;text-decoration:none}
+    .tuiles b{display:block;white-space:nowrap;font-size:24px;line-height:1.2}
+    .tuiles a[aria-current]{border-color:#0c7b5a;box-shadow:0 0 0 2px #0c7b5a}
+    .recherche{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:16px}
+    .recherche div{flex:1 1 220px}.recherche label{margin-top:0}.recherche button{margin:0}
+    table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
+    th{font-size:13px;color:#475569}td a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+    td .barre{margin:6px 0 0;max-width:140px}
+    @media (max-width:760px){thead{display:none}tr{display:block;padding:8px 0;border-bottom:1px solid #cbd5e1}td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}td::before{content:attr(data-titre);color:#475569;font-size:13px}}
     .badge{display:inline-block;padding:2px 10px;border-radius:999px;background:#e2e8f0;font-size:13px;font-weight:700}
     .badge.en_attente_paiement{background:#fef3c7}.badge.paye{background:#dbeafe}.badge.arrive{background:#d1fae5}.badge.annule{background:#fee2e2}
     .barre{display:flex;gap:4px;margin:10px 0}.barre i{flex:1;height:6px;border-radius:3px;background:#e2e8f0}.barre i.fait{background:#0c7b5a}
@@ -29,7 +37,7 @@
   </style>
 </head>
 <body>
-<main>
+<main class="@yield('largeur')">
   @if (session('message'))<p class="carte" role="status">{{ session('message') }}</p>@endif
   @foreach ($errors->all() as $e)<p class="erreur" role="alert">{{ $e }}</p>@endforeach
   @yield('contenu')

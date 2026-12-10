@@ -1,6 +1,6 @@
 @php
   // Couleurs du site (globals.css) : bleu nuit, gris ardoise, gris perle, vert du logo.
-  $d = $devis; $c = $d->client;
+  $d = $devis;
   $kg = fn ($n) => number_format($n, 2, ',', ' ').' kg';
   $cad = fn ($n) => number_format($n, 2, ',', ' ').' CAD';
   $tel = fn ($n) => 'tel:'.preg_replace('/[^\d+]/', '', $n);
@@ -26,7 +26,7 @@
   <tr><td style="background:#0a192f;padding:22px 20px;border-bottom:4px solid #1eb88a">
     <div style="font:13px {{ $police }};color:#cbd5e1">Commande payée : ramassage à organiser</div>
     <div style="font:700 24px {{ $police }};color:#ffffff;margin:4px 0 12px;word-break:break-all">{{ $d->reference }}</div>
-    <div style="font:16px/1.4 {{ $police }};color:#ffffff">{{ $c->nom }} &rarr; Madagascar</div>
+    <div style="font:16px/1.4 {{ $police }};color:#ffffff">{{ $d->client_nom }} &rarr; Madagascar</div>
     <div style="font:700 28px {{ $police }};color:#1eb88a;margin-top:10px">{{ $cad($d->colis->total) }}</div>
   </td></tr>
 
@@ -43,11 +43,11 @@
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
       <tr><td style="{{ $titre }}">Client</td></tr>
       <tr><td style="{{ $etiquette }}">Nom</td></tr>
-      <tr><td style="{{ $valeur }}">{{ $c->nom }}</td></tr>
+      <tr><td style="{{ $valeur }}">{{ $d->client_nom }}</td></tr>
       <tr><td style="{{ $etiquette }}">Courriel</td></tr>
-      <tr><td style="{{ $valeur }}"><a href="mailto:{{ $c->courriel }}" style="{{ $lien }}">{{ $c->courriel }}</a></td></tr>
+      <tr><td style="{{ $valeur }}"><a href="mailto:{{ $d->client_courriel }}" style="{{ $lien }}">{{ $d->client_courriel }}</a></td></tr>
       <tr><td style="{{ $etiquette }}">Téléphone</td></tr>
-      <tr><td style="{{ $valeur }}"><a href="{{ $tel($c->telephone) }}" style="{{ $lien }}">{{ $c->telephone }}</a></td></tr>
+      <tr><td style="{{ $valeur }}"><a href="{{ $tel($d->client_telephone) }}" style="{{ $lien }}">{{ $d->client_telephone }}</a></td></tr>
 
       <tr><td style="{{ $etiquette }}">Adresse de ramassage</td></tr>
       <tr><td style="{{ $valeur }}">{{ $d->ramassage->rue }}<br>{{ $d->ramassage->ville }} ({{ $d->ramassage->province }}) {{ $d->ramassage->code_postal }}</td></tr>

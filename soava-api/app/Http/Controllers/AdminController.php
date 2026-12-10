@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Devis;
+use App\Models\Paiement;
 use App\Models\Statut;
 use App\Services\Estimateur;
 use Illuminate\Http\RedirectResponse;
@@ -41,27 +42,53 @@ class AdminController extends Controller
         return redirect('/admin/connexion');
     }
 
-    /** Toutes les commandes par pages, avec le nombre par état, un filtre et une recherche. */
+    /** Tuiles du tableau de bord : clé de filtre => libellé et états regroupés (« payees » = paiement reçu). */
+    private const GROUPES = [
+        'en_attente_paiement' => ['En attente de paiement', ['en_attente_paiement']],
+        'payees' => ['Payées', []],
+        'en_cours' => ['À acheminer', ['paye', 'ramasse', 'en_transit']],
+        'arrive' => ['Arrivées', ['arrive']],
+        'annule' => ['Annulées', ['annule']],
+    ];
+
+    /** Tableau de bord : chiffres clés, puis les commandes par pages avec filtre et recherche. */
     public function liste(Request $request): View
     {
-        $etat = Statut::liste()->firstWhere('code', $request->query('etat'));
+        $filtre = (string) $request->query('etat');
+        $codes = self::GROUPES[$filtre][1] ?? [$filtre];
+        $ids = Statut::liste()->whereIn('code', $codes)->pluck('id');
+        if ($filtre !== 'payees' && $ids->isEmpty()) {
+            $filtre = '';
+        }
         $q = trim((string) $request->query('q'));
         $comme = '%'.addcslashes($q, '%_\\').'%';
 
-        $commandes = Devis::with(['client', 'colis', 'ramassage', 'destinataire'])
-            ->when($etat, fn ($r) => $r->where('statut_id', $etat->id))
+        $commandes = Devis::with(['colis', 'ramassage', 'destinataire', 'paiement'])
+            ->when($filtre === 'payees', fn ($r) => $r->has('paiement'))
+            ->when($filtre !== '' && $filtre !== 'payees', fn ($r) => $r->whereIn('statut_id', $ids))
             ->when($q !== '', fn ($r) => $r->where(fn ($r) => $r
                 ->where('reference', 'like', $comme)
                 ->orWhere('numero_dhl', 'like', $comme)
-                ->orWhereHas('client', fn ($r) => $r->where('nom', 'like', $comme)->orWhere('courriel', 'like', $comme)->orWhere('telephone', 'like', $comme))
+                ->orWhere('client_nom', 'like', $comme)
+                ->orWhere('client_courriel', 'like', $comme)
+                ->orWhere('client_telephone', 'like', $comme)
                 ->orWhereHas('destinataire', fn ($r) => $r->where('nom', 'like', $comme))))
             ->latest('id')->paginate(20)->withQueryString();
 
+        $parStatut = Devis::selectRaw('statut_id, count(*) as n')->groupBy('statut_id')->pluck('n', 'statut_id');
+        $tuiles = ['' => ['Commandes', $parStatut->sum()]];
+        foreach (self::GROUPES as $cle => [$nom, $groupe]) {
+            $tuiles[$cle] = [$nom, $cle === 'payees'
+                ? Paiement::count()
+                : Statut::liste()->whereIn('code', $groupe)->sum(fn ($s) => $parStatut[$s->id] ?? 0)];
+        }
+
         return view('admin.liste', [
             'commandes' => $commandes,
-            'etat' => $etat,
+            'filtre' => $filtre,
             'q' => $q,
-            'compteurs' => Devis::selectRaw('statut_id, count(*) as n')->groupBy('statut_id')->pluck('n', 'statut_id'),
+            'tuiles' => $tuiles,
+            'encaisse' => Paiement::sum('montant') / 100,
         ]);
     }
 
@@ -90,13 +117,31 @@ class AdminController extends Controller
             'numero_dhl' => 'nullable|string|max:40',
         ]);
         DB::transaction(function () use ($devis, $d) {
-            $numero = $d['numero_dhl'] ?? null;
-            $this->tracer($devis, ['Numéro DHL' => (string) $devis->numero_dhl], ['Numéro DHL' => (string) $numero]);
-            $devis->update(['numero_dhl' => $numero]);
+            $this->noterDhl($devis, $d['numero_dhl'] ?? null);
             $devis->changerStatut(Statut::codeDe((int) $d['statut_id']));
         });
 
         return back()->with('message', 'Commande mise à jour.');
+    }
+
+    /** Saisie rapide depuis le tableau de bord : on retrouve la commande par son numéro Soava. */
+    public function numeroDhl(Request $request): RedirectResponse
+    {
+        $d = $request->validate(['reference' => 'required|string|max:40', 'numero_dhl' => 'required|string|max:40']);
+        $devis = Devis::firstWhere('reference', strtoupper(preg_replace('/\s+/', '', $d['reference'])));
+        if (! $devis) {
+            return back()->withErrors(['reference' => 'Aucune commande avec ce numéro Soava.'])->withInput();
+        }
+        $this->noterDhl($devis, trim($d['numero_dhl']));
+        $attention = $devis->paiement ? '' : ' Attention : aucun paiement reçu pour cette commande.';
+
+        return back()->with('message', "Numéro DHL enregistré pour {$devis->reference}.$attention");
+    }
+
+    private function noterDhl(Devis $devis, ?string $numero): void
+    {
+        $this->tracer($devis, ['Numéro DHL' => (string) $devis->numero_dhl], ['Numéro DHL' => (string) $numero]);
+        $devis->update(['numero_dhl' => $numero]);
     }
 
     public function details(Devis $devis): View
@@ -134,7 +179,7 @@ class AdminController extends Controller
             $commande->destinataire()->updateOrCreate([], DevisController::destinataire($d) + ['pays' => $commande->destinataire->pays ?? 'MG']);
             $commande->articles()->delete();
             $commande->articles()->createMany($d['articles']);
-            $commande->update([
+            $commande->update(DevisController::client($d) + [
                 'motif' => $d['motif'],
                 'remarque' => $d['remarque'] ?? null,
                 'valeur_declaree' => DevisController::valeurDeclaree($d['articles']),

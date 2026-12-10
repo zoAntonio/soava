@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Mail\FinaliserPaiement;
-use App\Models\Client;
 use App\Models\Devis;
 use App\Models\Statut;
 use App\Services\Estimateur;
@@ -44,9 +43,6 @@ class DevisController extends Controller
             ...self::reglesDetails(),
             'cle' => 'required|uuid',
             'langue' => ['nullable', Rule::in(['fr', 'en'])],
-            'nom' => 'required|string|max:120',
-            'courriel' => 'required|email|max:200',
-            'telephone' => 'required|string|max:40',
             // Preuves : colis avec le mètre et sur la balance.
             'photos' => 'required|array|min:2|max:4',
             'photos.*' => 'required|file|mimes:jpg,jpeg,png|max:1024',
@@ -63,12 +59,8 @@ class DevisController extends Controller
 
         try {
             $devis = DB::transaction(function () use ($request, $d, $e, $reference, $dossier) {
-                $client = Client::updateOrCreate(
-                    ['courriel' => $d['courriel']],
-                    ['nom' => $d['nom'], 'telephone' => $d['telephone']],
-                );
-
-                $devis = $client->devis()->create([
+                $devis = Devis::create([
+                    ...self::client($d),
                     'reference' => $reference,
                     'cle_idempotence' => $d['cle'],
                     'statut_id' => Statut::idDe('en_attente_paiement'),
@@ -107,7 +99,7 @@ class DevisController extends Controller
 
         // La commande est gardée : même sans redirection, ce courriel permet de payer.
         try {
-            Mail::to($devis->client->courriel)->send(new FinaliserPaiement($devis));
+            Mail::to($devis->client_courriel)->send(new FinaliserPaiement($devis));
         } catch (Throwable $ex) {
             report($ex);
         }
@@ -144,6 +136,9 @@ class DevisController extends Controller
     {
         return [
             ...self::reglesMesures(),
+            'nom' => 'required|string|max:120',
+            'courriel' => 'required|email|max:200',
+            'telephone' => 'required|string|max:40',
             'expRue' => 'required|string|max:200',
             'expVille' => 'required|string|max:100',
             'expProvince' => ['required', Rule::in(self::PROVINCES)],
@@ -160,6 +155,11 @@ class DevisController extends Controller
             'articles.*.quantite' => 'required|integer|min:1|max:1000',
             'articles.*.valeur' => 'required|numeric|gt:0|max:100000',
         ];
+    }
+
+    public static function client(array $d): array
+    {
+        return ['client_nom' => $d['nom'], 'client_courriel' => $d['courriel'], 'client_telephone' => $d['telephone']];
     }
 
     public static function ramassage(array $d): array

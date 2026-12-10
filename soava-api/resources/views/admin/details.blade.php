@@ -6,6 +6,7 @@
     $articles = old('articles', $d->articles->toArray());
     $lignes = min(10, count($articles) + 2);
     $champs = [
+      'Client' => [['nom', 'Nom', $d->client_nom, 'text'], ['courriel', 'Courriel', $d->client_courriel, 'email'], ['telephone', 'Téléphone', $d->client_telephone, 'tel']],
       'Adresse de ramassage au Canada' => [
         ['expRue', 'Rue', $r->rue, 'text'], ['expVille', 'Ville', $r->ville, 'text'],
         ['expProvince', 'Province (ex. QC)', $r->province, 'text'], ['expCodePostal', 'Code postal', $r->code_postal, 'text'],
