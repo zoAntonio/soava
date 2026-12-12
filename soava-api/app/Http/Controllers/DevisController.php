@@ -12,7 +12,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Throwable;
@@ -51,10 +50,9 @@ class DevisController extends Controller
 
         $e = Estimateur::estimer($d['poids'], $d['longueur'], $d['largeur'], $d['hauteur']);
         $reference = 'SV-'.Str::upper(Str::random(8));
-        $dossier = "colis/$reference";
 
         try {
-            $devis = DB::transaction(function () use ($request, $d, $e, $reference, $dossier) {
+            $devis = DB::transaction(function () use ($d, $e, $reference) {
                 $devis = Devis::create([
                     ...self::client($d),
                     'reference' => $reference,
@@ -79,13 +77,8 @@ class DevisController extends Controller
                 return $devis;
             });
         } catch (UniqueConstraintViolationException $ex) {
-            Storage::disk('local')->deleteDirectory($dossier);
-
             // Deux requêtes identiques arrivées en même temps : l'autre a gagné.
             return $this->reponse(Devis::where('cle_idempotence', $d['cle'])->firstOr(fn () => throw $ex));
-        } catch (Throwable $ex) {
-            Storage::disk('local')->deleteDirectory($dossier);
-            throw $ex;
         }
 
         // La commande est gardée : même sans redirection, ce courriel permet de payer.

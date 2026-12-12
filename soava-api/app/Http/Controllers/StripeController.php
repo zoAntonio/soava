@@ -9,6 +9,7 @@ use App\Models\Devis;
 use App\Models\Paiement;
 use App\Services\PaiementStripe;
 use Illuminate\Contracts\Mail\Mailable;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -33,6 +34,15 @@ class StripeController extends Controller
         }
 
         return redirect()->away($stripe->creerSession($devis), 303);
+    }
+
+    /** La page « merci » demande si le webhook est bien arrivé : seul un oui/non, rien d'autre. */
+    public function etat(Request $request): JsonResponse
+    {
+        $d = $request->validate(['reference' => 'required|string|max:40']);
+        $devis = Devis::where('reference', strtoupper($d['reference']))->firstOrFail();
+
+        return response()->json(['paye' => $devis->paiement()->exists()]);
     }
 
     /** Seule voie qui marque une commande payée. */

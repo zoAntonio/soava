@@ -11,9 +11,9 @@ const bouton =
   "inline-flex w-full items-center justify-center rounded-full bg-cta px-6 py-3 text-sm font-semibold text-white hover:bg-cta/90 disabled:cursor-not-allowed disabled:opacity-40";
 // « Longueur (cm) » devient « Longueur » sous les photos.
 const sansUnite = (libelle: string) => libelle.replace(" (cm)", "");
-type ClePhoto = "longueur" | "hauteur" | "largeur" | "balance";
+type ClePhoto = "longueur" | "hauteur" | "largeur";
 type Photo = { blob: Blob; url: string };
-const SANS_PHOTOS: Record<ClePhoto, Photo | null> = { longueur: null, hauteur: null, largeur: null, balance: null };
+const SANS_PHOTOS: Record<ClePhoto, Photo | null> = { longueur: null, hauteur: null, largeur: null };
 
 /** Photos du colis avec le bordereau : déposées après le paiement, depuis la page de suivi. */
 export default function PhotosColis({ t, reference, courriel, onEnvoyees }: { t: Dict["devis"]; reference: string; courriel: string; onEnvoyees: () => void }) {
@@ -84,7 +84,7 @@ export default function PhotosColis({ t, reference, courriel, onEnvoyees }: { t:
     );
   };
 
-  const groupe = (sorte: "metre" | "balance", titre: string, aide: string, cases: [ClePhoto, string][]) => (
+  const groupe = (sorte: "metre", titre: string, aide: string, cases: [ClePhoto, string][]) => (
     <div role="group" aria-label={titre} className="space-y-3">
       <p className={etiquette}>{titre}</p>
       <div className="flex items-center gap-3">
@@ -107,7 +107,6 @@ export default function PhotosColis({ t, reference, courriel, onEnvoyees }: { t:
         ["hauteur", sansUnite(t.hauteur)],
         ["largeur", sansUnite(t.largeur)],
       ])}
-      {groupe("balance", t.photoBalance, t.aideBalance, [["balance", t.poidsPhoto]])}
       <div aria-live="polite">
         {erreurPhoto && <p role="alert" className="text-sm font-semibold text-brand-red">{t.photoErreur}</p>}
         {echec && <p role="alert" className="text-sm font-semibold text-brand-red">{t.photosEchec}</p>}

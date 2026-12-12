@@ -17,7 +17,7 @@ export const confidentialite: Record<Lang, { titre: string; maj: string; intro: 
         titre: "Les renseignements que nous recueillons",
         texte: [
           "Cette politique s'applique aux expéditeurs (les personnes qui nous confient un colis), aux destinataires (les personnes qui le reçoivent) et aux visiteurs qui nous écrivent.",
-          "Lors d'une commande : votre nom, courriel, téléphone et adresse de ramassage au Canada ; les photos de votre colis (avec le mètre et sur la balance) ; le nom, le téléphone et l'adresse de livraison du destinataire ; la description détaillée du contenu (articles, quantités, valeurs) et le motif de l'envoi, exigés par la douane ; les dimensions et le poids du colis.",
+          "Lors d'une commande : votre nom, courriel, téléphone et adresse de ramassage au Canada ; les photos de votre colis (avec le mètre) ; le nom, le téléphone et l'adresse de livraison du destinataire ; la description détaillée du contenu (articles, quantités, valeurs) et le motif de l'envoi, exigés par la douane ; les dimensions et le poids du colis.",
           "Lors du suivi de vos colis : les informations liées à votre envoi (numéro de suivi, statut, transporteur, historique des étapes, preuve de livraison).",
           "Le paiement se fait sur la page sécurisée de Stripe : nous ne voyons ni ne conservons votre numéro de carte, seulement le montant, la date et la référence du paiement.",
         ],
@@ -100,7 +100,7 @@ export const confidentialite: Record<Lang, { titre: string; maj: string; intro: 
         titre: "What we collect",
         texte: [
           "This policy applies to shippers (people who hand us a parcel), recipients (people who receive it) and visitors who write to us.",
-          "When you place an order: your name, email, phone and pickup address in Canada; photos of your parcel (with a tape measure and on a scale); the recipient's name, phone and delivery address; a detailed description of the contents (items, quantities, values) and the reason for shipping, which customs requires; and the parcel's size and weight.",
+          "When you place an order: your name, email, phone and pickup address in Canada; photos of your parcel (with a tape measure); the recipient's name, phone and delivery address; a detailed description of the contents (items, quantities, values) and the reason for shipping, which customs requires; and the parcel's size and weight.",
           "When you track your parcels: the information tied to your shipment (tracking number, status, carrier, step history, proof of delivery).",
           "Payment happens on Stripe's secure page: we never see or keep your card number, only the amount, date and payment reference.",
         ],

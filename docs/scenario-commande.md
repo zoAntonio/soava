@@ -64,7 +64,7 @@ Le client est prévenu que tout dépassement du poids ou des dimensions déclar�
 - Le système enregistre le paiement (montant, commission Stripe, net) et envoie au client le **bordereau** par courriel.
 - Si le prix a changé pendant le paiement, ou si un second paiement arrive, l'équipe reçoit une alerte « à rembourser ».
 
-**Le bordereau** = le récapitulatif de la commande **avec le paiement** : numéro, expéditeur (adresse, appartement, notes d'accès), destinataire, contenu, valeur déclarée, poids et dimensions, montant payé. Il contient un gros bouton vert **« Envoyer les 4 photos de mon colis »** qui ouvre la page de suivi avec le numéro déjà rempli.
+**Le bordereau** = le récapitulatif de la commande **avec le paiement** : numéro, expéditeur (adresse, appartement, notes d'accès), destinataire, contenu, valeur déclarée, poids et dimensions, montant payé. Il contient un gros bouton vert **« Envoyer les 3 photos de mon colis »** qui ouvre la page de suivi avec le numéro déjà rempli.
 
 **L'équipe** : la commande passe à « Payé, photos à recevoir ». Un colis refusé est remboursé à la main dans Stripe.
 
@@ -73,8 +73,8 @@ Le client est prévenu que tout dépassement du poids ou des dimensions déclar�
 ## 4. Photos avec le bordereau
 
 **Le client**
-- Imprime ou garde le bordereau à côté du colis, puis prend **4 photos** : longueur, hauteur et largeur mesurées au mètre (3 photos), et le colis sur la balance (1 photo).
-- Ouvre le lien du bordereau (ou va sur `/colis`), entre son **numéro et le courriel de la commande**, et dépose les 4 photos.
+- Imprime ou garde le bordereau à côté du colis, puis prend **3 photos** du colis avec le mètre : longueur, hauteur et largeur.
+- Ouvre le lien du bordereau (ou va sur `/colis`), entre son **numéro et le courriel de la commande**, et dépose les 3 photos.
 - Les photos sont réduites dans le navigateur avant l'envoi (téléphone ou ordinateur).
 
 **Le système**
@@ -92,7 +92,7 @@ Le client est prévenu que tout dépassement du poids ou des dimensions déclar�
 ## 5. Planification du ramassage
 
 **L'équipe** (dans l'admin, fiche de la commande, carte « Prochaine action »)
-1. Regarde les 4 photos, le packing slip, l'adresse et les notes d'accès.
+1. Regarde les 3 photos, le packing slip, l'adresse et les notes d'accès.
 2. Crée l'envoi chez DHL avec son compte.
 3. Revient dans l'admin et saisit **le numéro DHL** et **la date de ramassage**, puis valide : **une seule action**.
 

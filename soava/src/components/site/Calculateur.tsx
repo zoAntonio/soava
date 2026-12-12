@@ -73,7 +73,8 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
     setArticles(articles.map((a, j) => (j === i ? { ...a, [cle]: valeur } : a)));
 
   const changer = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setMesures({ ...mesures, [e.target.name]: e.target.value });
+    // Clavier mobile : la virgule décimale (« 2,5 ») est acceptée, et type="number" la renvoyait vide sur certains téléphones.
+    setMesures({ ...mesures, [e.target.name]: e.target.value.replace(",", ".") });
     // Une estimation ne vaut que pour les mesures qui l'ont produite.
     setResultat(null);
     setDemande(false);
@@ -150,13 +151,13 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
     <label className={etiquette}>
       {label}
       <input
-        type="number"
+        type="text"
         name={name}
         required
-        min={name === "poids" ? 0.1 : 1}
-        max={max}
-        step={name === "poids" ? 0.1 : 1}
+        maxLength={String(max).length + 2}
+        pattern="[0-9]*[.,]?[0-9]*"
         inputMode="decimal"
+        autoComplete="off"
         value={mesures[name]}
         onChange={changer}
         className={champ}
@@ -215,6 +216,17 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
           {t.demander}
         </button>
       </div>
+
+      {/* Mobile : le prix est sous le formulaire, donc hors de vue pendant la saisie ; on le garde affiché en bas. */}
+      {(resultat || calcul) && !demande && (
+        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-line bg-white px-5 py-3 shadow-lg lg:hidden" aria-hidden>
+          <span className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-body">
+            {t.total}
+            {calcul && <Loader2 className="h-4 w-4 animate-spin" />}
+          </span>
+          <span className="text-2xl font-medium text-navy">{resultat ? `${nombre.format(resultat.total)} CAD` : "—"}</span>
+        </div>
+      )}
 
       {/* La carte s'agrandit sur place au lieu de changer d'écran. */}
       <div

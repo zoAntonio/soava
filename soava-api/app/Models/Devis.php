@@ -80,7 +80,7 @@ class Devis extends Model
 
     public function photos(): HasMany
     {
-        return $this->hasMany(Photo::class)->orderBy('id');
+        return $this->hasMany(Photo::class)->select('id', 'devis_id', 'mime')->orderBy('id'); // sans le contenu : lourd
     }
 
     public function evenements(): HasMany

@@ -2,6 +2,7 @@ import Link from "next/link";
 import Shell from "@/components/ui/Shell";
 import Suivi from "@/components/site/SuiviPage";
 import { Eyebrow, Heading } from "@/components/ui/Sections";
+import { PaiementEtat } from "@/components/site/PaiementEtat";
 import { dict, routeHref, type Lang } from "@/lib/i18n";
 
 const section = "mx-auto max-w-6xl px-5 pb-14 pt-10 sm:px-6 sm:pb-24 sm:pt-16";
@@ -29,10 +30,14 @@ export function PaiementPage({ lang, paye, numero }: { lang: Lang; paye: boolean
     <Shell lang={lang} route={paye ? "merci" : "annule"}>
       <section className={section}>
         <Eyebrow>Soava Express</Eyebrow>
-        <Heading as="h1" className="!text-[2.6rem] sm:!text-6xl">{paye ? t.merciTitre : t.annuleTitre}</Heading>
-        <p className="mt-5 max-w-xl text-lg text-navy">
-          {paye ? t.merciTexte.replace("{numero}", valide).replace("  ", " ") : t.annuleTexte}
-        </p>
+        {paye ? (
+          <PaiementEtat t={t} numero={valide} />
+        ) : (
+          <>
+            <Heading as="h1" className="!text-[2.6rem] sm:!text-6xl">{t.annuleTitre}</Heading>
+            <p className="mt-5 max-w-xl text-lg text-navy">{t.annuleTexte}</p>
+          </>
+        )}
         <Link href={routeHref(lang, paye ? "suivi" : "home")} className={bouton}>{paye ? t.suivre : t.accueil}</Link>
       </section>
     </Shell>
