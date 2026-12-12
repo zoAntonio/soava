@@ -44,7 +44,7 @@ export type Dict = {
     qrAlt: string;
     qrDownload: string;
   };
-  devis: Record<"title" | "text" | "poids" | "longueur" | "largeur" | "hauteur" | "calculer" | "resultat" | "poidsReel" | "poidsVolumetrique" | "poidsFacture" | "total" | "note" | "demander" | "coordonnees" | "nom" | "courriel" | "telephone" | "envoyer" | "envoi" | "merci" | "erreur" | "erreurLimite" | "erreurRobot" | "destinataire" | "destNom" | "destTelephone" | "destRue" | "destVille" | "destCode" | "articles" | "articleDesc" | "articleQte" | "articleValeur" | "articleAjouter" | "articleRetirer" | "articleAide" | "motif" | "motifChoisir" | "motifCadeau" | "motifPersonnel" | "motifVente" | "remarque" | "delai" | "etape" | "sur" | "continuer" | "retourEtape" | "verifier" | "recapTitre" | "recapTexte" | "modifier" | "confirmer" | "valeurTotale" | "confidentialiteLien" | "confidentialiteTexte" | "expRue" | "expVille" | "expProvince" | "expCodePostal" | "adresseAide" | "preuves" | "preuvesAide" | "photoMetre" | "photoBalance" | "aideMetre" | "aideBalance" | "retirerPhoto" | "poidsPhoto" | "photoErreur" | "avertissement" | "payer" | "expAppartement" | "expAcces" | "expAccesAide" | "packingSlip" | "packingSlipAide" | "packingSlipErreur" | "photosEnvoyer" | "photosEnvoi" | "photosMerci" | "photosEchec", string>;
+  devis: Record<"title" | "text" | "poids" | "longueur" | "largeur" | "hauteur" | "calculer" | "resultat" | "poidsReel" | "poidsVolumetrique" | "poidsFacture" | "total" | "note" | "demander" | "coordonnees" | "nom" | "courriel" | "telephone" | "envoyer" | "envoi" | "merci" | "erreur" | "erreurLimite" | "erreurRobot" | "destinataire" | "destNom" | "destTelephone" | "destRue" | "destVille" | "destCode" | "articles" | "articleDesc" | "articleQte" | "articleValeur" | "articleAjouter" | "articleRetirer" | "articleAide" | "motif" | "motifChoisir" | "motifCadeau" | "motifPersonnel" | "motifVente" | "remarque" | "delai" | "etape" | "sur" | "continuer" | "retourEtape" | "verifier" | "recapTitre" | "recapTexte" | "modifier" | "confirmer" | "valeurTotale" | "confidentialiteLien" | "confidentialiteTexte" | "expRue" | "expVille" | "expProvince" | "expCodePostal" | "adresseAide" | "preuves" | "preuvesAide" | "photoMetre" | "photoBalance" | "aideMetre" | "aideBalance" | "retirerPhoto" | "poidsPhoto" | "photoErreur" | "avertissement" | "payer" | "expAppartement" | "expAcces" | "expAccesAide" | "photosEnvoyer" | "photosEnvoi" | "photosMerci" | "photosEchec", string>;
   suivi: { title: string; text: string; champ: string; courriel: string; bouton: string; introuvable: string; erreur: string; etapes: string; statuts: Record<string, string>; details: Record<string, string> };
   paiement: { merciTitre: string; merciTexte: string; suivre: string; annuleTitre: string; annuleTexte: string; accueil: string };
   footer: { tagline: string; offices: string; navigate: string; rights: string; privacy: string };
@@ -206,7 +206,7 @@ export const dict: Record<Lang, Dict> = {
       articles: "Contenu du colis",
       articleDesc: "Description précise",
       articleQte: "Quantité",
-      articleValeur: "Valeur unitaire (CAD)",
+      articleValeur: "Valeur totale du colis (CAD)",
       articleAjouter: "Ajouter un article",
       articleRetirer: "Retirer",
       articleAide: "Soyez précis : « vêtements en coton », pas « divers ». La douane l'exige.",
@@ -216,7 +216,7 @@ export const dict: Record<Lang, Dict> = {
       motifPersonnel: "Effets personnels",
       motifVente: "Marchandise vendue",
       remarque: "Remarque (facultatif)",
-      delai: "Délai de livraison : 8 à 9 jours ouvrables.",
+      delai: "Délai de livraison : 5 jours ouvrables.",
       etape: "Étape",
       sur: "sur",
       continuer: "Continuer",
@@ -233,9 +233,6 @@ export const dict: Record<Lang, Dict> = {
       expAppartement: "Appartement (facultatif)",
       expAcces: "Code d'accès, sonnette ou notes pour le ramassage (facultatif)",
       expAccesAide: "Tout ce qui aide le chauffeur à vous joindre : code de la porte, nom sur la sonnette, étage.",
-      packingSlip: "Packing slip (liste du contenu)",
-      packingSlipAide: "Ajoutez le fichier (PDF, JPEG ou PNG, 1 Mo au plus).",
-      packingSlipErreur: "Ce fichier est refusé. Choisissez un PDF, JPEG ou PNG de 1 Mo au plus.",
       photosEnvoyer: "Envoyer mes photos",
       photosEnvoi: "Envoi des photos…",
       photosMerci: "Photos reçues. Vous recevrez un courriel avec la date de ramassage.",
@@ -421,7 +418,7 @@ export const dict: Record<Lang, Dict> = {
       articles: "Parcel contents",
       articleDesc: "Precise description",
       articleQte: "Quantity",
-      articleValeur: "Unit value (CAD)",
+      articleValeur: "Total value of the parcel (CAD)",
       articleAjouter: "Add an item",
       articleRetirer: "Remove",
       articleAide: "Be specific: “cotton clothing”, not “misc”. Customs requires it.",
@@ -431,7 +428,7 @@ export const dict: Record<Lang, Dict> = {
       motifPersonnel: "Personal effects",
       motifVente: "Goods sold",
       remarque: "Note (optional)",
-      delai: "Delivery time: 8 to 9 business days.",
+      delai: "Delivery time: 5 business days.",
       etape: "Step",
       sur: "of",
       continuer: "Continue",
@@ -448,9 +445,6 @@ export const dict: Record<Lang, Dict> = {
       expAppartement: "Apartment (optional)",
       expAcces: "Door code, buzzer or pickup notes (optional)",
       expAccesAide: "Anything that helps the driver reach you: door code, name on the buzzer, floor.",
-      packingSlip: "Packing slip (list of contents)",
-      packingSlipAide: "Add the file (PDF, JPEG or PNG, 1 MB at most).",
-      packingSlipErreur: "This file is refused. Choose a PDF, JPEG or PNG of 1 MB at most.",
       photosEnvoyer: "Send my photos",
       photosEnvoi: "Sending photos…",
       photosMerci: "Photos received. You will get an email with the pickup date.",

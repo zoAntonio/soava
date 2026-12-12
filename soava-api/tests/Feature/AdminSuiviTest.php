@@ -71,7 +71,8 @@ class AdminSuiviTest extends TestCase
             'expRue' => '10 rue Rideau', 'expVille' => 'Ottawa', 'expProvince' => 'ON', 'expCodePostal' => 'K1N 5W8',
             'destNom' => 'Rivo', 'destTelephone' => '034 00 000 00', 'destRue' => '1 rue X', 'destVille' => 'Tana', 'destCode' => '101',
             'poids' => 10, 'longueur' => 10, 'largeur' => 10, 'hauteur' => 10, 'motif' => 'cadeau',
-            'articles' => [['description' => 'Livres', 'quantite' => 2, 'valeur' => 12.5], ['description' => '', 'quantite' => '', 'valeur' => '']],
+            'articles' => [['description' => 'Livres', 'quantite' => 2], ['description' => '', 'quantite' => '']],
+            'valeurTotale' => 25,
             ...$sur,
         ];
     }

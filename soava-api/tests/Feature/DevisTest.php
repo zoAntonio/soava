@@ -35,14 +35,14 @@ class DevisTest extends TestCase
         return [
             'jeton' => 'jeton-de-test',
             'cle' => '3f1c1c36-6a43-4a43-9f7b-0a1a5f0d9c11',
-            'packing_slip' => $this->photo(),
             'expAppartement' => '4B', 'expAcces' => 'Code 1234',
             'expRue' => '10 rue Rideau', 'expVille' => 'Ottawa', 'expProvince' => 'ON', 'expCodePostal' => 'K1N 5W8',
             'poids' => 10, 'longueur' => 10, 'largeur' => 10, 'hauteur' => 10,
             'nom' => 'Jean Client', 'courriel' => 'jean@example.com', 'telephone' => '514 555 0000',
             'destNom' => 'Rivo', 'destTelephone' => '034 00 000 00', 'destRue' => '1 rue X', 'destVille' => 'Tana', 'destCode' => '101',
             'motif' => 'cadeau',
-            'articles' => [['description' => 'Livres', 'quantite' => 2, 'valeur' => 12.5]],
+            'articles' => [['description' => 'Livres', 'quantite' => 2]],
+            'valeurTotale' => 25,
             ...$sur,
         ];
     }
@@ -131,7 +131,6 @@ class DevisTest extends TestCase
         $this->assertSame('en_attente_paiement', $devis->statut);
         $this->assertSame('K1N 5W8', $devis->ramassage->code_postal);
         $this->assertCount(0, $devis->photos); // les photos viennent après le paiement
-        Storage::disk('local')->assertExists($devis->packing_slip);
         $this->assertSame('4B', $devis->ramassage->appartement);
         $this->assertSame('Code 1234', $devis->ramassage->acces);
         $this->assertSame(1, $devis->evenements()->count());
@@ -144,7 +143,7 @@ class DevisTest extends TestCase
         Mail::fake();
         $d = $this->demande();
 
-        $this->appeler('/api/devis', ['jeton' => $d['jeton'], 'packing_slip' => $d['packing_slip'], 'donnees' => json_encode(array_diff_key($d, ['packing_slip' => 1, 'jeton' => 1]))])
+        $this->appeler('/api/devis', ['jeton' => $d['jeton'], 'donnees' => json_encode(array_diff_key($d, ['jeton' => 1]))])
             ->assertCreated();
     }
 
@@ -158,14 +157,11 @@ class DevisTest extends TestCase
         $this->assertSame(1, Devis::count());
     }
 
-    public function test_le_packing_slip_et_l_adresse_sont_exigees(): void
+    public function test_l_adresse_est_exigee(): void
     {
         Mail::fake();
 
         foreach ([
-            ['packing_slip' => null],
-            ['packing_slip' => $this->fauxPng()],
-            ['packing_slip' => UploadedFile::fake()->create('lourd.pdf', 1025, 'application/pdf')],
             ['expRue' => ''],
             ['expCodePostal' => '75001'],
         ] as $i => $cas) {

@@ -5,7 +5,7 @@ Site web permettant à un client d'estimer le prix d'un envoi **du Canada vers M
 
 ## Feuille de route métier
 1. **Estimation** : poids et dimensions → prix calculé par le serveur, automatiquement (sans bouton, requête annulée si on retape).
-2. **Commande** : coordonnées, adresse de ramassage au Canada (appartement, code d'accès/sonnette/notes), packing slip (fichier), valeur du colis (somme des articles), destinataire à Madagascar, contenu. Pas de photos à ce stade. Tout dépassement du poids ou des dimensions déclarés est à la charge du client (réclamé hors du site).
+2. **Commande** : coordonnées, adresse de ramassage au Canada (appartement, code d'accès/sonnette/notes), valeur totale du colis (somme des articles), destinataire à Madagascar, contenu. Pas de photos à ce stade. Tout dépassement du poids ou des dimensions déclarés est à la charge du client (réclamé hors du site).
 3. **Paiement** : Stripe. Le client reçoit le **bordereau** (récapitulatif de la commande avec le paiement) par courriel ; le frère est alerté. Pas de validation avant paiement : un colis refusé est remboursé à la main dans Stripe.
 4. **Photos** : le client retrouve sa commande sur `/colis` (numéro + courriel) et dépose 4 photos prises avec le bordereau (longueur, hauteur, largeur au mètre, balance). État `photos_recues`.
 5. **Planification** : le frère crée l'envoi dans DHL, puis saisit dans l'admin le numéro DHL (jamais montré au client) et la date de ramassage en une action. Le client reçoit un courriel avec la date seulement (DHL n'est jamais nommé).
@@ -33,7 +33,7 @@ Site web permettant à un client d'estimer le prix d'un envoi **du Canada vers M
 Spec : `docs/superpowers/specs/2026-12-10-commande-colis-design.md`. Les routes gardent le nom `devis` ; une ligne `devis` est une commande, ses détails sont dans `ramassages`, `destinataires`, `colis`, `articles`, `photos` ; les états dans `statuts` (`statut_id`).
 - **Backend Laravel** (`soava-api/`, MariaDB) : prix, commandes, photos (disque privé `storage/app/private/colis/`), paiement, courriels, admin. Le site ne fait que transmettre (`src/app/api/{estimation,devis,suivi}`, `src/lib/backend.ts`, variables `BACKEND_URL`, `BACKEND_KEY`).
 - **Calcul** (CAD) : `Estimateur.php` + `config/tarifs.php` : poids facturé = max(réel, L×l×h/5000) arrondi au 0,5 kg supérieur ; prix = max(80 $, 62 $ × poids facturé), au dollar supérieur.
-- **Commande** : `POST /api/devis` en multipart (`donnees` JSON, `jeton`, `packing_slip` PDF/JPEG/PNG de 1 Mo au plus). **Photos** : `POST /api/photos` (`reference`, `courriel`, 4 `photos[]` JPEG/PNG de 1 Mo au plus, réduites dans le navigateur par `lib/reduireImage.ts`), seulement à l'état `paye`.
+- **Commande** : `POST /api/devis` en multipart (`donnees` JSON, `jeton`). **Photos** : `POST /api/photos` (`reference`, `courriel`, 4 `photos[]` JPEG/PNG de 1 Mo au plus, réduites dans le navigateur par `lib/reduireImage.ts`), seulement à l'état `paye`.
 - **États** : `en_attente_paiement`, `paye`, `photos_recues`, `ramassage_planifie`, `ramasse`, `en_transit`, `arrive` (dernière étape), `annule` (`Devis::changerStatut`, une ligne `evenements` par changement, avec son auteur).
 - **Paiement** : `PaiementStripe` (Checkout). Seul le webhook signé `POST /api/stripe/webhook` (événement `checkout.session.completed`) marque `paye` et crée la ligne `paiements`. Lien de reprise signé 3 jours (session Stripe valable 30 min, lien inactif une fois payé) : `/paiement/{reference}`.
 - **Admin** : `/admin` sur le backend (tuiles « Photos à recevoir », « À relancer » (payé sans photos depuis 48 h), « À saisir dans DHL » ; fiche avec action Planifier (numéro DHL + date → courriel `RamassagePlanifie`), renvoi du bordereau, packing slip ; liste par état, recherche, correction des détails tracée dans `modifications`) ; compte créé avec `php artisan admin:creer courriel`.
@@ -45,7 +45,7 @@ Spec : `docs/superpowers/specs/2026-12-10-commande-colis-design.md`. Les routes 
 - **Mise en production** : backend en HTTPS avec disque persistant ; `php artisan migrate` ; `SESSION_SECURE_COOKIE=true` ; derrière un proxy, déclarer les proxys de confiance (sinon les liens signés sont refusés) ; variables `MAIL_*`, `DEVIS_DESTINATAIRE` ; clés Turnstile (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`).
 - **Revue visuelle** : le formulaire en 4 étapes, les photos sur téléphone et les nouvelles pages n'ont pas été vus dans un navigateur.
 - **Confidentialité** : la page ne donne pas de durée chiffrée pour les commandes non payées et les photos (suppression à la main, rien d'automatique) ; relecture par un juriste.
-- **Avec le frère** : 62 $/kg (minimum 80 $) couvre-t-il DHL **avec ramassage à domicile** ? Ramassage possible partout au Canada ? Liste des articles interdits ? Point de départ des 8 à 9 jours ouvrables ?
+- **Avec le frère** : 62 $/kg (minimum 80 $) couvre-t-il DHL **avec ramassage à domicile** ? Ramassage possible partout au Canada ? Liste des articles interdits ? Point de départ des 5 jours ouvrables ?
 - **SPF, DKIM, DMARC** de `soavagroup.com` à vérifier chez Hostinger.
 - **Plus tard** : Madagascar → Canada (dépôt à une adresse locale), supplément payable en ligne, courriel à chaque changement d'état.
 

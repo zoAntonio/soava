@@ -50,7 +50,8 @@ class Devis extends Model
             'Adresse du destinataire' => "{$d->rue}, {$d->ville}, {$d->code}",
             'Poids et dimensions' => ($c->poids + 0)." kg · {$c->longueur} × {$c->largeur} × {$c->hauteur} cm",
             'Prix' => "{$c->total} CAD",
-            'Contenu' => $this->articles->map(fn ($a) => "{$a->quantite} × {$a->description} (".($a->valeur + 0).' CAD)')->join(', '),
+            'Contenu' => $this->articles->map(fn ($a) => "{$a->quantite} × {$a->description}")->join(', '),
+            'Valeur totale' => ($this->valeur_declaree + 0).' CAD',
             'Motif' => (string) $this->motif,
             'Remarque' => (string) $this->remarque,
         ];

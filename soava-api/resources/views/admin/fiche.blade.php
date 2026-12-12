@@ -59,7 +59,7 @@
       <dt>Destinataire</dt><dd>{{ $d->destinataire->nom }} · {{ $d->destinataire->telephone }}<br>{{ $d->destinataire->rue }}, {{ $d->destinataire->ville }}, {{ $d->destinataire->code }}</dd>
       <dt>Colis déclaré</dt><dd>{{ $d->colis->poids }} kg · {{ $d->colis->longueur }} × {{ $d->colis->largeur }} × {{ $d->colis->hauteur }} cm</dd>
       <dt>Contenu</dt>
-      @foreach ($d->articles as $a)<dd>{{ $a['quantite'] }} × {{ $a['description'] }} ({{ $a['valeur'] }} CAD)</dd>@endforeach
+      @foreach ($d->articles as $a)<dd>{{ $a['quantite'] }} × {{ $a['description'] }}</dd>@endforeach
       @if ($d->remarque)<dt>Remarque</dt><dd>{{ $d->remarque }}</dd>@endif
     </dl>
   </div>

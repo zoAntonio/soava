@@ -40,13 +40,14 @@
 
     <div class="carte">
       <h2>Contenu</h2>
-      <p class="discret">Videz les trois cases d'une ligne pour retirer l'article.</p>
+      <p class="discret">Videz les deux cases d'une ligne pour retirer l'article.</p>
       @for ($i = 0; $i < $lignes; $i++)
         <label for="a{{ $i }}">Article {{ $i + 1 }}</label>
         <input id="a{{ $i }}" name="articles[{{ $i }}][description]" maxlength="200" placeholder="Description" value="{{ $articles[$i]['description'] ?? '' }}">
         <input name="articles[{{ $i }}][quantite]" type="number" min="1" placeholder="Quantité" aria-label="Quantité de l'article {{ $i + 1 }}" value="{{ $articles[$i]['quantite'] ?? '' }}">
-        <input name="articles[{{ $i }}][valeur]" type="number" step="0.01" min="0" placeholder="Valeur unitaire (CAD)" aria-label="Valeur de l'article {{ $i + 1 }}" value="{{ $articles[$i]['valeur'] ?? '' }}">
       @endfor
+      <label for="valeurTotale">Valeur totale du colis (CAD)</label>
+      <input id="valeurTotale" name="valeurTotale" type="number" step="0.01" min="0.01" required value="{{ old('valeurTotale', $d->valeur_declaree + 0) }}">
       <label for="motif">Motif de l'envoi</label>
       <select id="motif" name="motif" required>
         @foreach (['cadeau' => 'Cadeau', 'personnel' => 'Effets personnels', 'vente' => 'Marchandise vendue'] as $code => $nom)

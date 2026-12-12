@@ -3,7 +3,7 @@
   $nombre = fn ($n) => number_format($n, 2, ',', ' ');
   $lignes = [
     ($fr ? 'Numéro de colis' : 'Parcel number') => $d->reference,
-    ($fr ? 'Date du paiement' : 'Payment date') => $d->paiement?->paye_le->format('Y-m-d'),
+    ($fr ? 'Date du paiement' : 'Payment date') => $d->paiement?->paye_le->format('Y-m-d H:i'),
     ($fr ? 'Expéditeur' : 'Sender') => "{$d->client_nom}, {$d->client_telephone}, {$d->ramassage->rue}".($d->ramassage->appartement ? ", app. {$d->ramassage->appartement}" : "").", {$d->ramassage->ville} ({$d->ramassage->province}) {$d->ramassage->code_postal}",
     ($fr ? "Code, sonnette ou notes" : "Door code, buzzer or notes") => $d->ramassage->acces,
     ($fr ? 'Destinataire' : 'Recipient') => "{$d->destinataire->nom}, {$d->destinataire->telephone}, {$d->destinataire->rue}, {$d->destinataire->ville}, {$d->destinataire->code}, Madagascar",

@@ -15,7 +15,6 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use RuntimeException;
 use Throwable;
 
 class DevisController extends Controller
@@ -43,7 +42,6 @@ class DevisController extends Controller
             ...self::reglesDetails(),
             'cle' => 'required|uuid',
             'langue' => ['nullable', Rule::in(['fr', 'en'])],
-            'packing_slip' => 'required|file|mimes:jpg,jpeg,png,pdf|max:1024',
         ]);
 
         // Double envoi (double clic, nouvel essai) : on renvoie la commande déjà enregistrée, sans second courriel.
@@ -65,9 +63,7 @@ class DevisController extends Controller
                     'langue' => $d['langue'] ?? 'fr',
                     'motif' => $d['motif'],
                     'remarque' => $d['remarque'] ?? null,
-                    'valeur_declaree' => self::valeurDeclaree($d['articles']),
-                    // Disque privé : lisible seulement depuis l'admin.
-                    'packing_slip' => $request->file('packing_slip')->store($dossier, 'local') ?: throw new RuntimeException('packing slip non enregistré'),
+                    'valeur_declaree' => $d['valeurTotale'],
                 ]);
                 $devis->ramassage()->create(self::ramassage($d));
                 $devis->destinataire()->create(self::destinataire($d) + ['pays' => 'MG']);
@@ -150,7 +146,7 @@ class DevisController extends Controller
             'articles' => 'required|array|min:1|max:10',
             'articles.*.description' => 'required|string|max:200',
             'articles.*.quantite' => 'required|integer|min:1|max:1000',
-            'articles.*.valeur' => 'required|numeric|gt:0|max:100000',
+            'valeurTotale' => 'required|numeric|gt:0|max:100000',
         ];
     }
 
@@ -173,10 +169,5 @@ class DevisController extends Controller
     public static function mesures(array $d): array
     {
         return array_intersect_key($d, self::reglesMesures());
-    }
-
-    public static function valeurDeclaree(array $articles): float
-    {
-        return collect($articles)->sum(fn ($a) => $a['quantite'] * $a['valeur']);
     }
 }

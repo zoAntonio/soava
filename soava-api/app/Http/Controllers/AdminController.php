@@ -199,7 +199,7 @@ class AdminController extends Controller
         // Les lignes d'article laissées vides sont ignorées.
         $request->merge(['articles' => array_values(array_filter(
             (array) $request->input('articles'),
-            fn ($a) => filled($a['description'] ?? null) || filled($a['quantite'] ?? null) || filled($a['valeur'] ?? null),
+            fn ($a) => filled($a['description'] ?? null) || filled($a['quantite'] ?? null),
         ))]);
         $d = $request->validate(DevisController::reglesDetails());
 
@@ -226,7 +226,7 @@ class AdminController extends Controller
             $commande->update(DevisController::client($d) + [
                 'motif' => $d['motif'],
                 'remarque' => $d['remarque'] ?? null,
-                'valeur_declaree' => DevisController::valeurDeclaree($d['articles']),
+                'valeur_declaree' => $d['valeurTotale'],
             ]);
 
             $this->tracer($commande, $avant, $commande->unsetRelations()->details());

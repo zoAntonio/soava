@@ -10,7 +10,7 @@
     'Adresse de ramassage' => "{$d->ramassage->rue}, {$d->ramassage->ville} ({$d->ramassage->province}) {$d->ramassage->code_postal}",
     'Destinataire' => "{$d->destinataire->nom}, {$d->destinataire->telephone}",
     'Adresse à Madagascar' => "{$d->destinataire->rue}, {$d->destinataire->ville}, {$d->destinataire->code}",
-    'Contenu' => collect($d->articles)->map(fn ($a) => "{$a['quantite']} × {$a['description']} ({$nombre($a['valeur'])} CAD)")->join(', '),
+    'Contenu' => collect($d->articles)->map(fn ($a) => "{$a['quantite']} × {$a['description']}")->join(', '),
     'Valeur déclarée' => $nombre($d->valeur_declaree).' CAD',
     'Motif de l\'envoi' => $motifs[$d->motif],
     'Remarque du client' => $d->remarque,

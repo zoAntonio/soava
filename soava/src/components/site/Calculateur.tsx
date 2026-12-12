@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, FileText, Loader2, Plus, X } from "lucide-react";
+import { Check, Loader2, Plus } from "lucide-react";
 import { routeHref, type Dict, type Lang } from "@/lib/i18n";
 import Turnstile from "@/components/ui/Turnstile";
 
@@ -14,10 +14,9 @@ const boutonSecondaire =
 const carte = "rounded-2xl border border-line bg-white p-5 sm:p-8";
 
 const VIDE = { poids: "", longueur: "", largeur: "", hauteur: "" };
-const ARTICLE_VIDE = { description: "", quantite: "1", valeur: "" };
+const ARTICLE_VIDE = { description: "", quantite: "1" };
 const MAX_ARTICLES = 10;
 const ETAPES = 3;
-const TAILLE_MAX_FICHIER = 1024 * 1024; // même limite que le serveur
 const PROVINCES = ["AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT"];
 // « valide » : courte pause sur l'icône de validation avant le message de remerciement.
 type Etat = "saisie" | "envoi" | "valide" | "envoye" | "erreur";
@@ -48,9 +47,6 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
   // Réponses figées au moment de « Vérifier » : ce que la personne confirme est exactement ce qui part.
   const [recap, setRecap] = useState<Record<string, string> | null>(null);
 
-  const [packing, setPacking] = useState<File | null>(null);
-  const [erreurPacking, setErreurPacking] = useState(false);
-  const [packingUrl, setPackingUrl] = useState<string | null>(null); // aperçu local (images seulement)
   const [commande, setCommande] = useState<{ reference?: string; url?: string | null }>({});
 
   // La fenêtre de confirmation suit `recap` ; elle se ferme d'elle-même une fois la demande envoyée.
@@ -109,21 +105,6 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
     };
   }, [mesures]);
 
-  const choisirPacking = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const fichier = e.currentTarget.files?.[0] ?? null;
-    const valide = !!fichier && fichier.size <= TAILLE_MAX_FICHIER && /^(application\/pdf|image\/(jpeg|png))$/.test(fichier.type);
-    if (fichier && !valide) e.currentTarget.value = ""; // le champ redevient vide, donc « requis » bloque la suite
-    setErreurPacking(!!fichier && !valide);
-    setPacking(valide ? fichier : null);
-    setPackingUrl(valide && fichier.type.startsWith("image/") ? URL.createObjectURL(fichier) : null);
-  };
-
-  const retirerPacking = () => {
-    URL.revokeObjectURL(packingUrl ?? "");
-    setPacking(null);
-    setPackingUrl(null);
-  };
-
   // « Continuer » ne passe à l'étape suivante que si les champs de l'étape courante sont valides.
   const continuer = (e: React.MouseEvent<HTMLButtonElement>) => {
     const champs = e.currentTarget.closest("fieldset")?.querySelectorAll<HTMLInputElement>("input, select, textarea") ?? [];
@@ -140,7 +121,7 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
   };
 
   const envoyer = async () => {
-    if (!recap || !packing || etat === "envoi" || etat === "valide") return;
+    if (!recap || etat === "envoi" || etat === "valide") return;
     if (!jeton) return;
     cleEnvoi.current ??= crypto.randomUUID();
     setEtat("envoi"); // Seuil de Doherty : le retour visuel est immédiat, bien avant la réponse du serveur.
@@ -149,7 +130,6 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
     corps.set("donnees", JSON.stringify({ ...mesures, ...recap, articles, langue: lang, cle: cleEnvoi.current }));
     corps.set("jeton", jeton);
     corps.set("site", recap.site ?? "");
-    corps.set("packing_slip", packing, packing.name);
     const r = await fetch("/api/devis", { method: "POST", body: corps }).catch(() => null);
     if (!r?.ok) {
       setEssai((n) => n + 1); // nouveau jeton pour réessayer
@@ -186,7 +166,6 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
 
 
   const libelleMotif: Record<string, string> = { cadeau: t.motifCadeau, personnel: t.motifPersonnel, vente: t.motifVente };
-  const valeurDeclaree = articles.reduce((somme, a) => somme + (+a.quantite || 0) * (+a.valeur || 0), 0);
   const ligne = (dt: string, dd?: string) =>
     dd ? (
       <div className="flex flex-col gap-0.5 py-2 sm:flex-row sm:justify-between sm:gap-6">
@@ -356,7 +335,7 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
                   <legend className="text-xl font-medium text-navy">{titres[2]}</legend>
                   <p className="text-sm text-body">{t.articleAide}</p>
                   {articles.map((a, i) => (
-                    <div key={i} className="elastique grid gap-3 rounded-xl border border-line p-4 sm:grid-cols-[1fr_6rem_9rem_auto] sm:items-end">
+                    <div key={i} className="elastique grid gap-3 rounded-xl border border-line p-4 sm:grid-cols-[1fr_6rem_auto] sm:items-end">
                       <label className={etiquette}>
                         {t.articleDesc}
                         <input required maxLength={200} value={a.description} onChange={(e) => changerArticle(i, "description", e.target.value)} className={champ} />
@@ -364,10 +343,6 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
                       <label className={etiquette}>
                         {t.articleQte}
                         <input type="number" required min={1} max={1000} step={1} value={a.quantite} onChange={(e) => changerArticle(i, "quantite", e.target.value)} className={champ} />
-                      </label>
-                      <label className={etiquette}>
-                        {t.articleValeur}
-                        <input type="number" required min={0.01} max={100000} step={0.01} value={a.valeur} onChange={(e) => changerArticle(i, "valeur", e.target.value)} className={champ} />
                       </label>
                       {articles.length > 1 && (
                         <button type="button" onClick={() => setArticles(articles.filter((_, j) => j !== i))} className="px-3 text-sm font-semibold text-brand-red hover:underline">
@@ -382,6 +357,10 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
                     </button>
                   )}
                   <label className={etiquette}>
+                    {t.articleValeur}
+                    <input name="valeurTotale" type="number" required min={0.01} max={100000} step={0.01} inputMode="decimal" className={champ} />
+                  </label>
+                  <label className={etiquette}>
                     {t.motif}
                     <select name="motif" required defaultValue="" className={champ}>
                       <option value="">{t.motifChoisir}</option>
@@ -394,35 +373,6 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
                     {t.remarque}
                     <textarea name="remarque" maxLength={500} rows={2} className={champ} />
                   </label>
-                  {/* Même case carrée que pour les photos : « + » tant qu'elle est vide, puis aperçu avec un bouton pour retirer. */}
-                  <div role="group" aria-label={t.packingSlip} className="space-y-3">
-                    <p className={etiquette}>{t.packingSlip}</p>
-                    <p className="text-sm text-body">{t.packingSlipAide}</p>
-                    <div className="flex w-36 flex-col gap-1.5 text-center text-sm font-semibold text-navy">
-                      {packing ? (
-                        <div className="relative aspect-square overflow-hidden rounded-xl border border-line bg-white">
-                          {packingUrl ? (
-                            // eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob:), rien à optimiser
-                            <img src={packingUrl} alt={packing.name} className="h-full w-full object-contain" />
-                          ) : (
-                            <div className="flex h-full flex-col items-center justify-center gap-2 p-2 text-body">
-                              <FileText aria-hidden className="h-8 w-8" />
-                              <span className="line-clamp-2 break-all text-xs">{packing.name}</span>
-                            </div>
-                          )}
-                          <button type="button" onClick={retirerPacking} aria-label={`${t.retirerPhoto} : ${t.packingSlip}`} className="pulse absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-full bg-navy text-white">
-                            <X aria-hidden className="h-5 w-5" />
-                          </button>
-                        </div>
-                      ) : (
-                        <label className="relative flex aspect-square cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-line bg-white text-body focus-within:border-navy">
-                          <Plus aria-hidden className="h-8 w-8" />
-                          <input type="file" required accept="application/pdf,image/jpeg,image/png" aria-label={t.packingSlip} onChange={choisirPacking} className="absolute inset-0 cursor-pointer opacity-0" />
-                        </label>
-                      )}
-                    </div>
-                  </div>
-                  {erreurPacking && <p role="alert" className="text-sm font-semibold text-brand-red">{t.packingSlipErreur}</p>}
                   <p role="note" className="rounded-xl border-2 border-brand-red p-4 text-sm font-semibold text-navy">{t.avertissement}</p>
                   <div className="flex flex-col gap-3 sm:flex-row">
                     <button type="button" onClick={() => setEtape(1)} className={boutonSecondaire}>{t.retourEtape}</button>
@@ -481,17 +431,13 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
             <h3 className="mt-5 text-sm font-semibold uppercase tracking-wider text-body">{t.articles}</h3>
             <ul className="divide-y divide-line text-sm">
               {articles.map((a, i) => (
-                <li key={i} className="flex justify-between gap-4 py-2">
-                  <span>{a.quantite} × {a.description}</span>
-                  <span className="shrink-0 font-semibold">{nombre.format(+a.quantite * +a.valeur)} CAD</span>
-                </li>
+                <li key={i} className="py-2">{a.quantite} × {a.description}</li>
               ))}
             </ul>
             <dl className="divide-y divide-line text-sm">
-              {ligne(t.valeurTotale, `${nombre.format(valeurDeclaree)} CAD`)}
+              {ligne(t.valeurTotale, `${nombre.format(+recap.valeurTotale)} CAD`)}
               {ligne(t.motif, libelleMotif[recap.motif])}
               {ligne(t.remarque, recap.remarque)}
-              {ligne(t.packingSlip, packing?.name)}
             </dl>
 
             <p className="mt-5 text-sm font-semibold text-brand-red">{t.avertissement}</p>
