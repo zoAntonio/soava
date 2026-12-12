@@ -1,4 +1,4 @@
-const MAX_OCTETS = 1024 * 1024; // limite du serveur ; 4 photos tiennent sous les 4,5 Mo de Vercel
+const MAX_OCTETS = 1024 * 1024; // limite du serveur ; 3 photos tiennent sous les 4,5 Mo de Vercel
 
 /** Réduit une photo en JPEG de moins de 1 Mo. Échoue si le navigateur ne sait pas la lire (ex. HEIC hors Safari). */
 export async function reduireImage(fichier: File): Promise<Blob> {

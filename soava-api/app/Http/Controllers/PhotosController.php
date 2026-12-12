@@ -15,8 +15,8 @@ class PhotosController extends Controller
         $d = $request->validate([
             'reference' => 'required|string|max:40',
             'courriel' => 'required|string|max:200',
-            // Longueur, hauteur et largeur au mètre, puis le colis sur la balance.
-            'photos' => 'required|array|size:4',
+            // Longueur, hauteur et largeur, chacune prise au mètre.
+            'photos' => 'required|array|size:3',
             'photos.*' => 'required|file|mimes:jpg,jpeg,png|max:1024',
         ]);
         $devis = Devis::where('reference', strtoupper(preg_replace('/\s+/', '', $d['reference'])))

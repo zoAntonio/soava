@@ -155,7 +155,7 @@ class AdminSuiviTest extends TestCase
     {
         $png = fn () => \Illuminate\Http\UploadedFile::fake()->createWithContent('p.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='));
 
-        return ['reference' => 'SV-PHOTOS01', 'courriel' => 'jean@example.com', 'photos' => [$png(), $png(), $png(), $png()]];
+        return ['reference' => 'SV-PHOTOS01', 'courriel' => 'jean@example.com', 'photos' => [$png(), $png(), $png()]];
     }
 
     public function test_les_photos_apres_paiement_font_passer_a_photos_recues(): void
@@ -173,7 +173,7 @@ class AdminSuiviTest extends TestCase
         $d->changerStatut('paye');
         $this->withHeaders($entetes)->post('/api/photos', $this->photosCommande())->assertOk();
         $this->assertSame('photos_recues', $d->fresh()->statut);
-        $this->assertCount(4, $d->photos);
+        $this->assertCount(3, $d->photos);
         // Pas de second dépôt.
         $this->withHeaders($entetes)->post('/api/photos', $this->photosCommande())->assertStatus(409);
     }
@@ -196,7 +196,8 @@ class AdminSuiviTest extends TestCase
         $this->assertSame(['ramassage_planifie', '123', $date], [$d->statut, $d->numero_dhl, $d->date_ramassage->toDateString()]);
         \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\RamassagePlanifie::class, fn ($m) => $m->hasTo('jean@example.com'));
         \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\RamassagePlanifie::class, function ($m) use ($d) {
-            $texte = strtolower($m->render());
+            // Sans les images : le logo intégré (base64) peut contenir « dhl » par hasard.
+            $texte = strtolower(preg_replace('/src="[^"]*"/', '', $m->render()));
 
             return ! str_contains($texte, 'dhl') && str_contains($texte, strtolower($d->reference));
         });

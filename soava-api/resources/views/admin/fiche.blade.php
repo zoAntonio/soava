@@ -32,7 +32,7 @@
             <p>Le client n'a pas encore payé. Rien à faire.</p>
             @break
           @case('paye')
-            <p>En attente des 4 photos du client. @if ($d->paiement) Payé le {{ $d->paiement->paye_le->format('Y-m-d H:i') }}. @endif</p>
+            <p>En attente des 3 photos du client. @if ($d->paiement) Payé le {{ $d->paiement->paye_le->format('Y-m-d H:i') }}. @endif</p>
             @break
           @case('photos_recues')
           @case('ramassage_planifie')
