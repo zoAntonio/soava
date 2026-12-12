@@ -66,7 +66,7 @@ class PaiementTest extends TestCase
         $this->assertSame([62000, 1828, 60172, 'cad'], [$p->montant, $p->commission, $p->net, $p->devise]);
         $this->assertSame(2, $d->evenements()->count());
         Mail::assertSent(Bordereau::class, 1);
-        Mail::assertSent(Bordereau::class, fn ($m) => $m->hasTo('jean@example.com') && str_contains($m->render(), $d->reference) && str_contains($m->render(), '620,00 CAD'));
+        Mail::assertSent(Bordereau::class, fn ($m) => $m->hasTo('jean@example.com') && str_contains($m->render(), $d->reference) && str_contains($m->render(), '620,00 CAD') && str_contains($m->render(), '/colis?numero='.$d->reference));
         Mail::assertSent(DemandeDevisRecue::class, fn ($m) => $m->hasTo('equipe@example.com') && str_contains($m->render(), '10 rue Rideau')
             && str_contains($m->render(), 'Livres') && ! str_contains($m->render(), 'Marge')
             && str_contains(view('mail.devis', ['devis' => $d])->render(), '10 rue Rideau'));
@@ -108,7 +108,7 @@ class PaiementTest extends TestCase
     public function test_le_lien_de_reprise_doit_etre_signe_et_ne_fait_pas_payer_deux_fois(): void
     {
         $d = $this->commande();
-        $lien = URL::temporarySignedRoute('paiement', now()->addDays(14), ['devis' => $d->reference]);
+        $lien = URL::temporarySignedRoute('paiement', now()->addDays(3), ['devis' => $d->reference]);
 
         $this->get("/paiement/{$d->reference}")->assertForbidden();
         $this->get($lien)->assertRedirect('https://checkout.test/s');

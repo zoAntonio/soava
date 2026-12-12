@@ -21,6 +21,8 @@ class SuiviController extends Controller
         return response()->json([
             'reference' => $devis->reference,
             'statut' => $devis->statut,
+            // La date du ramassage seulement, jamais le transporteur.
+            'date_ramassage' => $devis->date_ramassage?->toDateString(),
             'historique' => $devis->evenements()->orderBy('id')->limit(30)->get()
                 ->map(fn ($e) => ['statut' => $e->statut, 'date' => $e->created_at->toIso8601String()]),
         ]);

@@ -1,15 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import { CreditCard, Loader2, MapPin, PackageCheck, Plane, Wallet } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { CalendarCheck, Camera, CreditCard, Loader2, MapPin, PackageCheck, Plane, Wallet } from "lucide-react";
 import { dict, type Lang } from "@/lib/i18n";
+import PhotosColis from "@/components/site/PhotosColis";
 
-type Colis = { reference: string; statut: string; historique: { statut: string; date: string }[] };
+type Colis = { reference: string; statut: string; date_ramassage: string | null; historique: { statut: string; date: string }[] };
 
 // Même ordre que Devis::STATUTS côté serveur ; « annule » est hors parcours.
 const ETAPES = [
   ["en_attente_paiement", Wallet],
   ["paye", CreditCard],
+  ["photos_recues", Camera],
+  ["ramassage_planifie", CalendarCheck],
   ["ramasse", PackageCheck],
   ["en_transit", Plane],
   ["arrive", MapPin],
@@ -20,11 +23,28 @@ export default function Suivi({ lang }: { lang: Lang }) {
   const [colis, setColis] = useState<Colis | null>(null);
   const [message, setMessage] = useState("");
   const [recherche, setRecherche] = useState(false);
+  const champNumero = useRef<HTMLInputElement>(null);
+  const champCourriel = useRef<HTMLInputElement>(null);
+
+  // Le lien du bordereau (courriel) apporte le numéro : lu ici, dans le navigateur, pour que la page reste statique.
+  useEffect(() => {
+    const numero = new URLSearchParams(window.location.search).get("numero");
+    if (numero && champNumero.current && /^SV-[A-Z0-9]{8}$/.test(numero)) {
+      champNumero.current.value = numero;
+      champCourriel.current?.focus();
+    }
+  }, []);
+  // Gardés pour déposer les photos et rafraîchir l'état sans tout retaper.
+  const [saisie, setSaisie] = useState<{ reference: string; courriel: string } | null>(null);
 
   const chercher = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (recherche) return;
-    const saisie = Object.fromEntries(new FormData(e.currentTarget));
+    lancer(Object.fromEntries(new FormData(e.currentTarget)) as { reference: string; courriel: string });
+  };
+
+  const lancer = async (saisie: { reference: string; courriel: string }) => {
+    setSaisie(saisie);
     setRecherche(true);
     setMessage("");
     setColis(null);
@@ -39,6 +59,8 @@ export default function Suivi({ lang }: { lang: Lang }) {
   };
 
   const date = new Intl.DateTimeFormat(lang === "fr" ? "fr-CA" : "en-CA", { dateStyle: "long", timeStyle: "short" });
+  // « 2026-12-20 » sans heure : lue en UTC pour ne pas reculer d'un jour selon le fuseau.
+  const jour = (iso: string) => new Intl.DateTimeFormat(lang === "fr" ? "fr-CA" : "en-CA", { dateStyle: "full", timeZone: "UTC" }).format(new Date(iso));
   const nom = (statut: string) => t.statuts[statut] ?? t.statuts.recu;
 
   const actuelle = ETAPES.findIndex(([statut]) => statut === colis?.statut);
@@ -54,6 +76,7 @@ export default function Suivi({ lang }: { lang: Lang }) {
         <input
           id="reference"
           name="reference"
+          ref={champNumero}
           required
           maxLength={40}
           placeholder={t.champ}
@@ -63,6 +86,7 @@ export default function Suivi({ lang }: { lang: Lang }) {
         <input
           id="courriel"
           name="courriel"
+          ref={champCourriel}
           type="email"
           required
           maxLength={200}
@@ -82,7 +106,10 @@ export default function Suivi({ lang }: { lang: Lang }) {
           <div className="fondu-entrant mt-8 rounded-2xl border border-line bg-white p-5 sm:p-8">
             <p className="font-mono text-sm text-body">{colis.reference}</p>
             <p className="mt-1 text-2xl font-medium text-navy">{nom(colis.statut)}</p>
-            {t.details[colis.statut] && <p className="mt-2 text-body">{t.details[colis.statut]}</p>}
+            {t.details[colis.statut] && <p className="mt-2 text-body">{t.details[colis.statut].replace("{date}", colis.date_ramassage ? jour(colis.date_ramassage) : "")}</p>}
+            {colis.statut === "paye" && saisie && (
+              <PhotosColis t={dict[lang].devis} reference={colis.reference} courriel={saisie.courriel} onEnvoyees={() => lancer(saisie)} />
+            )}
             {actuelle >= 0 && (
               <>
                 <h2 className="mt-6 text-sm font-semibold uppercase tracking-wider text-body">{t.etapes}</h2>

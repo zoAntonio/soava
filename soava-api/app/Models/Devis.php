@@ -14,7 +14,7 @@ class Devis extends Model
 
     protected function casts(): array
     {
-        return ['alerte_envoyee_le' => 'datetime'];
+        return ['alerte_envoyee_le' => 'datetime', 'date_ramassage' => 'date'];
     }
 
     /** Code de l'état (`paye`, `ramasse`…) à partir de `statut_id`. */
@@ -44,11 +44,14 @@ class Devis extends Model
         return [
             'Client' => "{$this->client_nom} · {$this->client_courriel} · {$this->client_telephone}",
             'Adresse de ramassage' => "{$r->rue}, {$r->ville} ({$r->province}) {$r->code_postal}",
+            'Appartement' => (string) $r->appartement,
+            'Code, sonnette ou notes' => (string) $r->acces,
             'Destinataire' => "{$d->nom} · {$d->telephone}",
             'Adresse du destinataire' => "{$d->rue}, {$d->ville}, {$d->code}",
             'Poids et dimensions' => ($c->poids + 0)." kg · {$c->longueur} × {$c->largeur} × {$c->hauteur} cm",
             'Prix' => "{$c->total} CAD",
-            'Contenu' => $this->articles->map(fn ($a) => "{$a->quantite} × {$a->description} (".($a->valeur + 0).' CAD)')->join(', '),
+            'Contenu' => $this->articles->map(fn ($a) => "{$a->quantite} × {$a->description}")->join(', '),
+            'Valeur totale' => ($this->valeur_declaree + 0).' CAD',
             'Motif' => (string) $this->motif,
             'Remarque' => (string) $this->remarque,
         ];

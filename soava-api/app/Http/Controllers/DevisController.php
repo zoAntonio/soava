@@ -15,7 +15,6 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use RuntimeException;
 use Throwable;
 
 class DevisController extends Controller
@@ -43,9 +42,6 @@ class DevisController extends Controller
             ...self::reglesDetails(),
             'cle' => 'required|uuid',
             'langue' => ['nullable', Rule::in(['fr', 'en'])],
-            // Preuves : longueur, hauteur et largeur au mètre, puis le colis sur la balance.
-            'photos' => 'required|array|size:4',
-            'photos.*' => 'required|file|mimes:jpg,jpeg,png|max:1024',
         ]);
 
         // Double envoi (double clic, nouvel essai) : on renvoie la commande déjà enregistrée, sans second courriel.
@@ -67,7 +63,7 @@ class DevisController extends Controller
                     'langue' => $d['langue'] ?? 'fr',
                     'motif' => $d['motif'],
                     'remarque' => $d['remarque'] ?? null,
-                    'valeur_declaree' => self::valeurDeclaree($d['articles']),
+                    'valeur_declaree' => $d['valeurTotale'],
                 ]);
                 $devis->ramassage()->create(self::ramassage($d));
                 $devis->destinataire()->create(self::destinataire($d) + ['pays' => 'MG']);
@@ -78,11 +74,6 @@ class DevisController extends Controller
                     'total' => $e['total'],
                 ]);
                 $devis->articles()->createMany($d['articles']);
-                // Disque privé : les photos ne sont lisibles que depuis l'admin.
-                $devis->photos()->createMany(array_map(
-                    fn ($f) => ['chemin' => $f->store($dossier, 'local') ?: throw new RuntimeException('photo non enregistrée')],
-                    array_values($request->file('photos')),
-                ));
                 $devis->evenements()->create(['statut_id' => $devis->statut_id]);
 
                 return $devis;
@@ -143,6 +134,8 @@ class DevisController extends Controller
             'expVille' => 'required|string|max:100',
             'expProvince' => ['required', Rule::in(self::PROVINCES)],
             'expCodePostal' => ['required', 'regex:/^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/'],
+            'expAppartement' => 'nullable|string|max:40',
+            'expAcces' => 'nullable|string|max:300',
             'destNom' => 'required|string|max:120',
             'destTelephone' => 'required|string|max:40',
             'destRue' => 'required|string|max:200',
@@ -153,7 +146,7 @@ class DevisController extends Controller
             'articles' => 'required|array|min:1|max:10',
             'articles.*.description' => 'required|string|max:200',
             'articles.*.quantite' => 'required|integer|min:1|max:1000',
-            'articles.*.valeur' => 'required|numeric|gt:0|max:100000',
+            'valeurTotale' => 'required|numeric|gt:0|max:100000',
         ];
     }
 
@@ -164,7 +157,8 @@ class DevisController extends Controller
 
     public static function ramassage(array $d): array
     {
-        return ['rue' => $d['expRue'], 'ville' => $d['expVille'], 'province' => $d['expProvince'], 'code_postal' => Str::upper($d['expCodePostal'])];
+        return ['rue' => $d['expRue'], 'ville' => $d['expVille'], 'province' => $d['expProvince'], 'code_postal' => Str::upper($d['expCodePostal']),
+            'appartement' => $d['expAppartement'] ?? null, 'acces' => $d['expAcces'] ?? null];
     }
 
     public static function destinataire(array $d): array
@@ -175,10 +169,5 @@ class DevisController extends Controller
     public static function mesures(array $d): array
     {
         return array_intersect_key($d, self::reglesMesures());
-    }
-
-    public static function valeurDeclaree(array $articles): float
-    {
-        return collect($articles)->sum(fn ($a) => $a['quantite'] * $a['valeur']);
     }
 }

@@ -35,13 +35,14 @@ class DevisTest extends TestCase
         return [
             'jeton' => 'jeton-de-test',
             'cle' => '3f1c1c36-6a43-4a43-9f7b-0a1a5f0d9c11',
-            'photos' => [$this->photo(), $this->photo(), $this->photo(), $this->photo()],
+            'expAppartement' => '4B', 'expAcces' => 'Code 1234',
             'expRue' => '10 rue Rideau', 'expVille' => 'Ottawa', 'expProvince' => 'ON', 'expCodePostal' => 'K1N 5W8',
             'poids' => 10, 'longueur' => 10, 'largeur' => 10, 'hauteur' => 10,
             'nom' => 'Jean Client', 'courriel' => 'jean@example.com', 'telephone' => '514 555 0000',
             'destNom' => 'Rivo', 'destTelephone' => '034 00 000 00', 'destRue' => '1 rue X', 'destVille' => 'Tana', 'destCode' => '101',
             'motif' => 'cadeau',
-            'articles' => [['description' => 'Livres', 'quantite' => 2, 'valeur' => 12.5]],
+            'articles' => [['description' => 'Livres', 'quantite' => 2]],
+            'valeurTotale' => 25,
             ...$sur,
         ];
     }
@@ -129,8 +130,9 @@ class DevisTest extends TestCase
         $this->assertSame('MG', $devis->destinataire->pays);
         $this->assertSame('en_attente_paiement', $devis->statut);
         $this->assertSame('K1N 5W8', $devis->ramassage->code_postal);
-        $this->assertCount(4, $devis->photos);
-        Storage::disk('local')->assertExists($devis->photos->pluck('chemin')->all());
+        $this->assertCount(0, $devis->photos); // les photos viennent après le paiement
+        $this->assertSame('4B', $devis->ramassage->appartement);
+        $this->assertSame('Code 1234', $devis->ramassage->acces);
         $this->assertSame(1, $devis->evenements()->count());
         Mail::assertSent(FinaliserPaiement::class, fn ($m) => $m->hasTo('jean@example.com') && str_contains($m->render(), '/paiement/'.$devis->reference));
         Mail::assertNotSent(DemandeDevisRecue::class); // l'équipe n'est prévenue qu'au paiement
@@ -141,7 +143,7 @@ class DevisTest extends TestCase
         Mail::fake();
         $d = $this->demande();
 
-        $this->appeler('/api/devis', ['jeton' => $d['jeton'], 'photos' => $d['photos'], 'donnees' => json_encode(array_diff_key($d, ['photos' => 1, 'jeton' => 1]))])
+        $this->appeler('/api/devis', ['jeton' => $d['jeton'], 'donnees' => json_encode(array_diff_key($d, ['jeton' => 1]))])
             ->assertCreated();
     }
 
@@ -155,15 +157,11 @@ class DevisTest extends TestCase
         $this->assertSame(1, Devis::count());
     }
 
-    public function test_les_preuves_et_l_adresse_sont_exigees(): void
+    public function test_l_adresse_est_exigee(): void
     {
         Mail::fake();
 
         foreach ([
-            ['photos' => []],
-            ['photos' => [$this->photo(), $this->photo(), $this->photo()]],
-            ['photos' => [$this->photo(), $this->photo(), $this->photo(), $this->fauxPng()]],
-            ['photos' => [$this->photo(), $this->photo(), $this->photo(), UploadedFile::fake()->create('lourd.jpg', 1025, 'image/jpeg')]],
             ['expRue' => ''],
             ['expCodePostal' => '75001'],
         ] as $i => $cas) {

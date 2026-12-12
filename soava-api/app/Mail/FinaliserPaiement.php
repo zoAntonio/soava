@@ -22,7 +22,7 @@ class FinaliserPaiement extends Mailable
     public function content(): Content
     {
         return new Content(view: 'mail.finaliser', with: [
-            'lien' => URL::temporarySignedRoute('paiement', now()->addDays(14), ['devis' => $this->devis->reference]),
+            'lien' => URL::temporarySignedRoute('paiement', now()->addDays(3), ['devis' => $this->devis->reference]),
         ]);
     }
 }

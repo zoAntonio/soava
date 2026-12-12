@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\AdminSeul;
+use App\Http\Middleware\EnTetesAdmin;
 use App\Http\Middleware\VerifierCleApi;
 use App\Http\Middleware\VerifierTurnstile;
 use Illuminate\Foundation\Application;
@@ -15,7 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->alias(['cle.api' => VerifierCleApi::class, 'turnstile' => VerifierTurnstile::class]);
+        $middleware->alias(['admin.seul' => AdminSeul::class, 'admin.entetes' => EnTetesAdmin::class, 'cle.api' => VerifierCleApi::class, 'turnstile' => VerifierTurnstile::class]);
         // La clé API d'abord : sans elle, X-Client-Ip n'est pas fiable et n'a pas à compter dans la limitation.
         $middleware->prependToPriorityList(before: ThrottleRequests::class, prepend: VerifierCleApi::class);
     })

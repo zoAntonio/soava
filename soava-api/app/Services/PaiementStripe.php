@@ -29,6 +29,7 @@ class PaiementStripe
             'metadata' => ['devis' => $devis->reference],
             'payment_intent_data' => ['metadata' => ['devis' => $devis->reference]],
             'customer_email' => $devis->client_courriel,
+            'expires_at' => now()->addMinutes(30)->timestamp, // minimum Stripe : une page oubliée ouverte ne peut plus payer
             'locale' => $devis->langue === 'en' ? 'en' : 'fr-CA',
             'success_url' => "$site/paiement/merci?numero={$devis->reference}",
             'cancel_url' => "$site/paiement/annule",

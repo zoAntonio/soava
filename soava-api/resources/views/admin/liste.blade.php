@@ -4,14 +4,14 @@
 @section('contenu')
   @php
     $statuts = App\Models\Statut::liste();
-    $etapes = $statuts->whereBetween('ordre', [1, 5]);
+    $etapes = $statuts->whereBetween('ordre', [1, 7]);
     $argent = fn ($n) => number_format($n, 2, ',', ' ').' CAD';
   @endphp
   <h1>Tableau de bord</h1>
 
   <nav class="tuiles" aria-label="Chiffres clés et filtres">
     @foreach ($tuiles as $cle => [$nom, $nombre])
-      <a class="carte" href="/admin{{ $cle ? '?etat='.$cle : '' }}" @if ($filtre === (string) $cle) aria-current="true" @endif>
+      <a @class(['carte', 'agir' => in_array($cle, ['photos_recues', 'relance']) && $nombre > 0]) href="/admin{{ $cle ? '?etat='.$cle : '' }}" @if ($filtre === (string) $cle) aria-current="true" @endif>
         <span class="discret">{{ $nom }}</span><b>{{ $nombre }}</b>
       </a>
     @endforeach
@@ -29,7 +29,8 @@
         <select id="etat" name="etat">
           <option value="">Tous les états</option>
           @if ($filtre === 'payees')<option value="payees" selected>Payées</option>@endif
-          @if ($filtre === 'en_cours')<option value="en_cours" selected>À acheminer</option>@endif
+          @if ($filtre === 'en_cours')<option value="en_cours" selected>En cours</option>@endif
+          @if ($filtre === 'relance')<option value="relance" selected>À relancer</option>@endif
           @foreach ($statuts->where('ordre', '>', 0) as $st)
             <option value="{{ $st->code }}" @selected($filtre === $st->code)>{{ $st->nom }}</option>
           @endforeach
@@ -48,7 +49,7 @@
             @php $st = $statuts->find($c->statut_id); @endphp
             <tr>
               <td data-titre="Commande"><a href="/admin/commandes/{{ $c->reference }}">{{ $c->reference }}</a>@if ($c->numero_dhl) <span class="discret">DHL {{ $c->numero_dhl }}</span>@endif</td>
-              <td data-titre="Date">{{ $c->created_at->format('Y-m-d') }}</td>
+              <td data-titre="Date">{{ $c->created_at->format('Y-m-d H:i') }}</td>
               <td data-titre="Client">{{ $c->client_nom }}</td>
               <td data-titre="Trajet">{{ $c->ramassage->ville ?? '?' }} → {{ $c->destinataire->ville }}</td>
               {{-- Sans prix au kilo : demande d'avant le passage au CAD. --}}
@@ -57,7 +58,7 @@
               <td data-titre="État">
                 <div>
                   <span class="badge {{ $st?->code }}">{{ $st?->nom }}</span>
-                  @if ($st && $st->ordre >= 1 && $st->ordre <= 5)
+                  @if ($st && $st->ordre >= 1 && $st->ordre <= 7)
                     <span class="barre" role="img" aria-label="Étape {{ $st->ordre }} sur {{ $etapes->count() }}">
                       @foreach ($etapes as $e)<i @class(['fait' => $e->ordre <= $st->ordre])></i>@endforeach
                     </span>
@@ -74,5 +75,4 @@
     @if ($commandes->nextPageUrl())<a class="bouton secondaire" href="{{ $commandes->nextPageUrl() }}">Plus anciennes</a>@endif
   </div>
 
-  <form method="post" action="/admin/deconnexion">@csrf<button class="secondaire">Se déconnecter</button></form>
 @endsection

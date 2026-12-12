@@ -22,7 +22,7 @@ Pays : Madagascar
 
 CONTENU
 @foreach ($d->articles as $i => $a)
-{{ $i + 1 }}. {{ $a['description'] }} : {{ $a['quantite'] }} × {{ $cad($a['valeur']) }}
+{{ $i + 1 }}. {{ $a['description'] }} : {{ $a['quantite'] }}
 @endforeach
 Valeur totale déclarée : {{ $cad($d->valeur_declaree) }}
 Motif de l'envoi : {{ $motifs[$d->motif] }}
