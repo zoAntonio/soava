@@ -9,9 +9,10 @@
   @endphp
   <header class="entete">
     <h1>Tableau de bord</h1>
+    <p class="discret" id="direct-info" role="status" aria-live="polite">Mise à jour automatique toutes les 10 secondes</p>
   </header>
 
-  <nav class="tuiles" aria-label="Filtres rapides">
+  <nav class="tuiles" aria-label="Filtres rapides" id="direct-tuiles">
     @foreach (['', 'paye', 'relance', 'photos_recues', 'en_cours', 'arrive'] as $cle)
       @php [$nom, $nombre] = $tuiles[$cle]; @endphp
       <a @class(['carte', 'agir' => in_array($cle, ['photos_recues', 'relance']) && $nombre > 0]) href="/admin{{ $cle ? '?etat='.$cle : '' }}" @if ($filtre === (string) $cle) aria-current="true" @endif>
@@ -41,6 +42,7 @@
       <button>Chercher</button>
     </form>
 
+    <div id="direct-liste">
     @if ($commandes->isEmpty())
       <p>Aucune commande ne correspond.</p>
     @else
@@ -49,7 +51,7 @@
         <tbody>
           @foreach ($commandes as $c)
             @php $st = $statuts->find($c->statut_id); @endphp
-            <tr>
+            <tr data-ref="{{ $c->reference }}">
               <td data-titre="Commande" class="ref">
                 <a href="/admin/commandes/{{ $c->reference }}">{{ $c->reference }}</a>
                 <span class="discret">{{ $c->created_at->format('d/m H:i') }}@if ($c->numero_dhl) · DHL {{ $c->numero_dhl }}@endif</span>
@@ -80,5 +82,7 @@
         @if ($commandes->nextPageUrl())<a class="bouton secondaire" href="{{ $commandes->nextPageUrl() }}">Plus anciennes</a>@endif
       </div>
     </div>
+    </div>
   </div>
+  <script src="/admin-direct.js" defer></script>
 @endsection

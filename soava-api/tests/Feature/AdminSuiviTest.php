@@ -35,6 +35,15 @@ class AdminSuiviTest extends TestCase
         $this->assertAuthenticated();
     }
 
+    public function test_la_liste_se_met_a_jour_toute_seule(): void
+    {
+        $d = $this->commande();
+        $this->actingAs(User::factory()->create());
+
+        $this->get('/admin')->assertOk()->assertSee('id="direct-liste"', false)->assertSee('data-ref="'.$d->reference.'"', false)->assertSee('/admin-direct.js');
+        $this->assertFileExists(public_path('admin-direct.js'));
+    }
+
     public function test_la_liste_est_paginee(): void
     {
         $commandes = collect(range(1, 21))->map(fn () => $this->commande());
