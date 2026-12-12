@@ -4,7 +4,7 @@
 @section('contenu')
   @php
     $statuts = App\Models\Statut::liste();
-    $etapes = $statuts->whereBetween('ordre', [1, 5]);
+    $etapes = $statuts->whereBetween('ordre', [1, 7]);
     $argent = fn ($n) => number_format($n, 2, ',', ' ').' CAD';
   @endphp
   <h1>Tableau de bord</h1>
@@ -29,7 +29,8 @@
         <select id="etat" name="etat">
           <option value="">Tous les états</option>
           @if ($filtre === 'payees')<option value="payees" selected>Payées</option>@endif
-          @if ($filtre === 'en_cours')<option value="en_cours" selected>À acheminer</option>@endif
+          @if ($filtre === 'en_cours')<option value="en_cours" selected>En cours</option>@endif
+          @if ($filtre === 'relance')<option value="relance" selected>À relancer</option>@endif
           @foreach ($statuts->where('ordre', '>', 0) as $st)
             <option value="{{ $st->code }}" @selected($filtre === $st->code)>{{ $st->nom }}</option>
           @endforeach
@@ -57,7 +58,7 @@
               <td data-titre="État">
                 <div>
                   <span class="badge {{ $st?->code }}">{{ $st?->nom }}</span>
-                  @if ($st && $st->ordre >= 1 && $st->ordre <= 5)
+                  @if ($st && $st->ordre >= 1 && $st->ordre <= 7)
                     <span class="barre" role="img" aria-label="Étape {{ $st->ordre }} sur {{ $etapes->count() }}">
                       @foreach ($etapes as $e)<i @class(['fait' => $e->ordre <= $st->ordre])></i>@endforeach
                     </span>

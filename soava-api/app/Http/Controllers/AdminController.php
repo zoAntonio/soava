@@ -2,18 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\Bordereau;
+use App\Mail\RamassagePlanifie;
 use App\Models\Devis;
 use App\Models\Paiement;
 use App\Models\Statut;
 use App\Services\Estimateur;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class AdminController extends Controller
 {
@@ -25,7 +30,14 @@ class AdminController extends Controller
     public function connecter(Request $request): RedirectResponse
     {
         $d = $request->validate(['email' => 'required|email', 'password' => 'required|string']);
-        if (! Auth::attempt($d, $request->boolean('souvenir'))) {
+        try {
+            $ok = Auth::attempt($d, $request->boolean('souvenir'));
+        } catch (QueryException $e) {
+            report($e);
+
+            return back()->withErrors(['email' => 'Connexion impossible pour le moment : la base de données ne répond pas. Réessayez dans un instant ou contactez l\'administrateur.'])->onlyInput('email');
+        }
+        if (! $ok) {
             return back()->withErrors(['email' => 'Courriel ou mot de passe incorrect.'])->onlyInput('email');
         }
         $request->session()->regenerate();
@@ -46,7 +58,10 @@ class AdminController extends Controller
     private const GROUPES = [
         'en_attente_paiement' => ['En attente de paiement', ['en_attente_paiement']],
         'payees' => ['Payées', []],
-        'en_cours' => ['À acheminer', ['paye', 'ramasse', 'en_transit']],
+        'paye' => ['Photos à recevoir', ['paye']],
+        'relance' => ['À relancer (sans photos depuis 48 h)', ['paye']],
+        'photos_recues' => ['À saisir dans DHL', ['photos_recues']],
+        'en_cours' => ['En cours', ['ramassage_planifie', 'ramasse', 'en_transit']],
         'arrive' => ['Arrivées', ['arrive']],
         'annule' => ['Annulées', ['annule']],
     ];
@@ -65,6 +80,7 @@ class AdminController extends Controller
 
         $commandes = Devis::with(['colis', 'ramassage', 'destinataire', 'paiement'])
             ->when($filtre === 'payees', fn ($r) => $r->has('paiement'))
+            ->when($filtre === 'relance', fn ($r) => $r->whereHas('paiement', fn ($p) => $p->where('paye_le', '<', now()->subHours(48))))
             ->when($filtre !== '' && $filtre !== 'payees', fn ($r) => $r->whereIn('statut_id', $ids))
             ->when($q !== '', fn ($r) => $r->where(fn ($r) => $r
                 ->where('reference', 'like', $comme)
@@ -78,9 +94,12 @@ class AdminController extends Controller
         $parStatut = Devis::selectRaw('statut_id, count(*) as n')->groupBy('statut_id')->pluck('n', 'statut_id');
         $tuiles = ['' => ['Commandes', $parStatut->sum()]];
         foreach (self::GROUPES as $cle => [$nom, $groupe]) {
-            $tuiles[$cle] = [$nom, $cle === 'payees'
-                ? Paiement::count()
-                : Statut::liste()->whereIn('code', $groupe)->sum(fn ($s) => $parStatut[$s->id] ?? 0)];
+            $tuiles[$cle] = [$nom, match ($cle) {
+                'payees' => Paiement::count(),
+                'relance' => Devis::where('statut_id', Statut::idDe('paye'))
+                    ->whereHas('paiement', fn ($p) => $p->where('paye_le', '<', now()->subHours(48)))->count(),
+                default => Statut::liste()->whereIn('code', $groupe)->sum(fn ($s) => $parStatut[$s->id] ?? 0),
+            }];
         }
 
         return view('admin.liste', [
@@ -107,6 +126,45 @@ class AdminController extends Controller
         abort_unless($chemin && Storage::disk('local')->exists($chemin), 404);
 
         return Storage::disk('local')->response($chemin);
+    }
+
+    public function packingSlip(Devis $devis): StreamedResponse
+    {
+        abort_unless($devis->packing_slip && Storage::disk('local')->exists($devis->packing_slip), 404);
+
+        return Storage::disk('local')->response($devis->packing_slip);
+    }
+
+    /** Une seule action après les photos : numéro DHL et date de ramassage, puis courriel au client (date seulement). */
+    public function planifier(Request $request, Devis $devis): RedirectResponse
+    {
+        abort_unless(in_array($devis->statut, ['photos_recues', 'ramassage_planifie']), 409);
+        $d = $request->validate(['numero_dhl' => 'required|string|max:40', 'date_ramassage' => 'required|date|after_or_equal:today']);
+
+        DB::transaction(function () use ($devis, $d) {
+            $this->noterDhl($devis, $d['numero_dhl']);
+            $this->tracer($devis, ['Date de ramassage' => (string) $devis->date_ramassage?->toDateString()], ['Date de ramassage' => $d['date_ramassage']]);
+            $devis->update(['date_ramassage' => $d['date_ramassage']]);
+            $devis->changerStatut('ramassage_planifie');
+        });
+
+        try {
+            Mail::to($devis->client_courriel)->send(new RamassagePlanifie($devis->refresh()));
+        } catch (\Throwable $ex) {
+            report($ex);
+
+            return back()->with('message', 'Ramassage planifié, mais le courriel au client n\'est pas parti : renvoyez-le en enregistrant de nouveau.');
+        }
+
+        return back()->with('message', 'Ramassage planifié : le client est prévenu par courriel.');
+    }
+
+    public function renvoyerBordereau(Devis $devis): RedirectResponse
+    {
+        abort_unless($devis->paiement, 409);
+        Mail::to($devis->client_courriel)->send(new Bordereau($devis));
+
+        return back()->with('message', 'Bordereau renvoyé au client.');
     }
 
     /** État et numéro DHL. */

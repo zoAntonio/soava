@@ -10,6 +10,7 @@
       'Adresse de ramassage au Canada' => [
         ['expRue', 'Rue', $r->rue, 'text'], ['expVille', 'Ville', $r->ville, 'text'],
         ['expProvince', 'Province (ex. QC)', $r->province, 'text'], ['expCodePostal', 'Code postal', $r->code_postal, 'text'],
+        ['expAppartement', 'Appartement', $r->appartement, 'text'], ['expAcces', 'Code, sonnette ou notes', $r->acces, 'text'],
       ],
       'Destinataire à Madagascar' => [
         ['destNom', 'Nom', $de->nom, 'text'], ['destTelephone', 'Téléphone', $de->telephone, 'tel'],
@@ -32,7 +33,7 @@
         <h2>{{ $titre }}</h2>
         @foreach ($groupe as [$nom, $etiquette, $valeur, $type])
           <label for="{{ $nom }}">{{ $etiquette }}</label>
-          <input id="{{ $nom }}" name="{{ $nom }}" type="{{ $type }}" @if ($type === 'number') step="{{ $nom === 'poids' ? '0.01' : '1' }}" @endif value="{{ old($nom, $valeur) }}" required>
+          <input id="{{ $nom }}" name="{{ $nom }}" type="{{ $type }}" @if ($type === 'number') step="{{ $nom === 'poids' ? '0.01' : '1' }}" @endif value="{{ old($nom, $valeur) }}" @required(! in_array($nom, ['expAppartement', 'expAcces']))>
         @endforeach
       </div>
     @endforeach

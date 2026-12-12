@@ -4,11 +4,12 @@
 Site web permettant à un client d'estimer le prix d'un envoi **du Canada vers Madagascar**, de passer commande, de payer en ligne, puis de suivre son colis sur le site avec son numéro Soava (`SV-XXXXXXXX`). Le transport passe par le compte DHL du frère. Le sens Madagascar → Canada n'est pas encore proposé.
 
 ## Feuille de route métier
-1. **Estimation** : poids et dimensions → prix (calculé par le serveur).
-2. **Commande** : coordonnées et adresse de ramassage au Canada, destinataire à Madagascar, contenu, puis photos du colis (mètre et balance). Tout dépassement du poids ou des dimensions déclarés est à la charge du client (réclamé hors du site).
-3. **Paiement** : Stripe. Le client reçoit le bordereau (récapitulatif de paiement) par courriel ; le frère est alerté. Il n'y a pas de validation avant paiement : un colis refusé est remboursé à la main dans Stripe.
-4. **Expédition** : le frère fait ramasser le colis par DHL, saisit le numéro DHL dans l'admin (jamais montré au client) et change l'état.
-5. **Suivi** : le client entre son numéro **et le courriel de la commande** sur `/colis`. Aucun lien vers DHL.
+1. **Estimation** : poids et dimensions → prix calculé par le serveur, automatiquement (sans bouton, requête annulée si on retape).
+2. **Commande** : coordonnées, adresse de ramassage au Canada (appartement, code d'accès/sonnette/notes), packing slip (fichier), valeur du colis (somme des articles), destinataire à Madagascar, contenu. Pas de photos à ce stade. Tout dépassement du poids ou des dimensions déclarés est à la charge du client (réclamé hors du site).
+3. **Paiement** : Stripe. Le client reçoit le **bordereau** (récapitulatif de la commande avec le paiement) par courriel ; le frère est alerté. Pas de validation avant paiement : un colis refusé est remboursé à la main dans Stripe.
+4. **Photos** : le client retrouve sa commande sur `/colis` (numéro + courriel) et dépose 4 photos prises avec le bordereau (longueur, hauteur, largeur au mètre, balance). État `photos_recues`.
+5. **Planification** : le frère crée l'envoi dans DHL, puis saisit dans l'admin le numéro DHL (jamais montré au client) et la date de ramassage en une action. Le client reçoit un courriel avec la date seulement (DHL n'est jamais nommé).
+6. **Suivi** : le client entre son numéro **et le courriel de la commande** sur `/colis`. Aucun lien vers DHL.
 
 ## Rôles
 - **Client** : estime, commande, paie, suit son colis sur notre site.
@@ -28,14 +29,14 @@ Site web permettant à un client d'estimer le prix d'un envoi **du Canada vers M
 - **Skill UX/UI** : `.claude/skills/ux-ui/SKILL.md` détaille les règles et les classes à utiliser ; le consulter avant tout écran, formulaire, liste, image ou fenêtre.
 - **Calcul des prix = secret commercial** : tarifs, surcharge et marge ne doivent pas arriver dans le navigateur (voir « À faire »).
 
-## Fonctionnement de la commande (état au 10 décembre 2026)
+## Fonctionnement de la commande (état au 12 décembre 2026)
 Spec : `docs/superpowers/specs/2026-12-10-commande-colis-design.md`. Les routes gardent le nom `devis` ; une ligne `devis` est une commande, ses détails sont dans `ramassages`, `destinataires`, `colis`, `articles`, `photos` ; les états dans `statuts` (`statut_id`).
 - **Backend Laravel** (`soava-api/`, MariaDB) : prix, commandes, photos (disque privé `storage/app/private/colis/`), paiement, courriels, admin. Le site ne fait que transmettre (`src/app/api/{estimation,devis,suivi}`, `src/lib/backend.ts`, variables `BACKEND_URL`, `BACKEND_KEY`).
 - **Calcul** (CAD) : `Estimateur.php` + `config/tarifs.php` : poids facturé = max(réel, L×l×h/5000) arrondi au 0,5 kg supérieur ; prix = max(80 $, 62 $ × poids facturé), au dollar supérieur.
-- **Commande** : `POST /api/devis` en multipart (`donnees` JSON, `jeton`, 4 `photos[]` (longueur, hauteur, largeur au mètre, puis balance) JPEG/PNG de 1 Mo au plus, réduites dans le navigateur par `lib/reduireImage.ts`).
-- **États** : `en_attente_paiement`, `paye`, `ramasse`, `en_transit`, `arrive` (dernière étape), `annule` (`Devis::changerStatut`, une ligne `evenements` par changement, avec son auteur).
-- **Paiement** : `PaiementStripe` (Checkout). Seul le webhook signé `POST /api/stripe/webhook` (événement `checkout.session.completed`) marque `paye` et crée la ligne `paiements`. Lien de reprise signé 14 jours : `/paiement/{reference}`.
-- **Admin** : `/admin` sur le backend (liste par état, recherche, correction des détails tracée dans `modifications`) ; compte créé avec `php artisan admin:creer courriel`.
+- **Commande** : `POST /api/devis` en multipart (`donnees` JSON, `jeton`, `packing_slip` PDF/JPEG/PNG de 1 Mo au plus). **Photos** : `POST /api/photos` (`reference`, `courriel`, 4 `photos[]` JPEG/PNG de 1 Mo au plus, réduites dans le navigateur par `lib/reduireImage.ts`), seulement à l'état `paye`.
+- **États** : `en_attente_paiement`, `paye`, `photos_recues`, `ramassage_planifie`, `ramasse`, `en_transit`, `arrive` (dernière étape), `annule` (`Devis::changerStatut`, une ligne `evenements` par changement, avec son auteur).
+- **Paiement** : `PaiementStripe` (Checkout). Seul le webhook signé `POST /api/stripe/webhook` (événement `checkout.session.completed`) marque `paye` et crée la ligne `paiements`. Lien de reprise signé 3 jours (session Stripe valable 30 min, lien inactif une fois payé) : `/paiement/{reference}`.
+- **Admin** : `/admin` sur le backend (tuiles « Photos à recevoir », « À relancer » (payé sans photos depuis 48 h), « À saisir dans DHL » ; fiche avec action Planifier (numéro DHL + date → courriel `RamassagePlanifie`), renvoi du bordereau, packing slip ; liste par état, recherche, correction des détails tracée dans `modifications`) ; compte créé avec `php artisan admin:creer courriel`.
 - **Abus** : clé `X-Api-Key`, limites (commande 5/h par visiteur et 100/h au total, estimation 30/min, suivi 20/min), Turnstile, champ piège `site`.
 - **Tests** : `vendor/bin/phpunit` dans `soava-api/` (SQLite en mémoire, Stripe simulé).
 

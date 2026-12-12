@@ -117,9 +117,11 @@ class AdminSuiviTest extends TestCase
         $this->get('/admin?etat=paye')->assertSee('SV-BBBBBBBB')->assertDontSee('SV-AAAAAAAA');
         $b->paiement()->create(['stripe_session_id' => 'cs_y', 'montant' => 62000, 'devise' => 'cad', 'paye_le' => now()]);
         $r = $this->get('/admin?etat=payees')->assertSee('SV-BBBBBBBB')->assertDontSee('SV-AAAAAAAA');
-        $this->assertSame([2, 1, 1, 1, 0, 0], array_values(array_map(fn ($t) => $t[1], $r->viewData('tuiles'))));
+        $this->assertSame([2, 1, 1, 1, 0, 0, 0, 0, 0], array_values(array_map(fn ($t) => $t[1], $r->viewData('tuiles'))));
         $this->assertEquals(620, $r->viewData('encaisse'));
-        $this->get('/admin?etat=en_cours')->assertSee('SV-BBBBBBBB')->assertDontSee('SV-AAAAAAAA');
+        $b->changerStatut('photos_recues');
+        $this->get('/admin?etat=photos_recues')->assertSee('SV-BBBBBBBB')->assertDontSee('SV-AAAAAAAA');
+        $this->get('/admin?etat=en_cours')->assertDontSee('SV-BBBBBBBB');
         $this->get('/admin?q=aaaa')->assertSee('SV-AAAAAAAA')->assertDontSee('SV-BBBBBBBB');
         $this->get('/admin?q=%25')->assertDontSee($a->reference);
     }
@@ -132,12 +134,63 @@ class AdminSuiviTest extends TestCase
 
         $r = $avec->postJson('/api/suivi', ['reference' => ' sv-abcd2345 ', 'courriel' => 'JEAN@example.com '])->assertOk()
             ->assertJsonPath('reference', 'SV-ABCD2345')->assertJsonPath('statut', 'paye')->assertJsonCount(2, 'historique');
-        $this->assertSame(['reference', 'statut', 'historique'], array_keys($r->json()));
+        $this->assertSame(['reference', 'statut', 'date_ramassage', 'historique'], array_keys($r->json()));
         $this->assertStringNotContainsString('1234567890', $r->getContent());
 
         $avec->postJson('/api/suivi', ['reference' => 'SV-INCONNUE', 'courriel' => 'jean@example.com'])->assertNotFound();
         $avec->postJson('/api/suivi', ['reference' => 'SV-ABCD2345', 'courriel' => 'autre@example.com'])->assertNotFound();
         $avec->postJson('/api/suivi', ['reference' => 'SV-ABCD2345'])->assertUnprocessable();
         $this->withHeader('X-Api-Key', 'faux')->postJson('/api/suivi', ['reference' => 'SV-ABCD2345'])->assertUnauthorized();
+    }
+
+    private function photosCommande(): array
+    {
+        $png = fn () => \Illuminate\Http\UploadedFile::fake()->createWithContent('p.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='));
+
+        return ['reference' => 'SV-PHOTOS01', 'courriel' => 'jean@example.com', 'photos' => [$png(), $png(), $png(), $png()]];
+    }
+
+    public function test_les_photos_apres_paiement_font_passer_a_photos_recues(): void
+    {
+        Storage::fake('local');
+        $d = $this->commande(['reference' => 'SV-PHOTOS01']);
+        $d->photos()->delete();
+        $entetes = ['X-Api-Key' => 'cle-de-test', 'Accept' => 'application/json'];
+
+        // Avant le paiement : refusé.
+        $this->withHeaders($entetes)->post('/api/photos', $this->photosCommande())->assertStatus(409);
+        // Mauvais courriel : introuvable.
+        $this->withHeaders($entetes)->post('/api/photos', [...$this->photosCommande(), 'courriel' => 'autre@example.com'])->assertNotFound();
+
+        $d->changerStatut('paye');
+        $this->withHeaders($entetes)->post('/api/photos', $this->photosCommande())->assertOk();
+        $this->assertSame('photos_recues', $d->fresh()->statut);
+        $this->assertCount(4, $d->photos);
+        // Pas de second dépôt.
+        $this->withHeaders($entetes)->post('/api/photos', $this->photosCommande())->assertStatus(409);
+    }
+
+    public function test_planifier_enregistre_la_date_et_ecrit_au_client_sans_nommer_le_transporteur(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        $d = $this->commande();
+        $this->actingAs(User::factory()->create());
+        $date = now()->addDays(3)->toDateString();
+
+        // Trop tôt : les photos ne sont pas reçues.
+        $this->post("/admin/commandes/{$d->reference}/planifier", ['numero_dhl' => '123', 'date_ramassage' => $date])->assertStatus(409);
+
+        $d->changerStatut('photos_recues');
+        $this->post("/admin/commandes/{$d->reference}/planifier", ['numero_dhl' => '', 'date_ramassage' => $date])->assertSessionHasErrors('numero_dhl');
+        $this->post("/admin/commandes/{$d->reference}/planifier", ['numero_dhl' => '123', 'date_ramassage' => $date])->assertRedirect();
+
+        $d->refresh();
+        $this->assertSame(['ramassage_planifie', '123', $date], [$d->statut, $d->numero_dhl, $d->date_ramassage->toDateString()]);
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\RamassagePlanifie::class, fn ($m) => $m->hasTo('jean@example.com'));
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\RamassagePlanifie::class, function ($m) use ($d) {
+            $texte = strtolower($m->render());
+
+            return ! str_contains($texte, 'dhl') && str_contains($texte, strtolower($d->reference));
+        });
     }
 }

@@ -1,11 +1,9 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
-import { Check, Loader2, Plus, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, FileText, Loader2, Plus, X } from "lucide-react";
 import { routeHref, type Dict, type Lang } from "@/lib/i18n";
-import { reduireImage } from "@/lib/reduireImage";
 import Turnstile from "@/components/ui/Turnstile";
-import DessinPhoto from "@/components/site/DessinPhoto";
 
 const champ = "mt-1.5 w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-navy placeholder:text-body/60";
 const etiquette = "block text-sm font-semibold text-navy";
@@ -18,13 +16,9 @@ const carte = "rounded-2xl border border-line bg-white p-5 sm:p-8";
 const VIDE = { poids: "", longueur: "", largeur: "", hauteur: "" };
 const ARTICLE_VIDE = { description: "", quantite: "1", valeur: "" };
 const MAX_ARTICLES = 10;
-const ETAPES = 4;
+const ETAPES = 3;
+const TAILLE_MAX_FICHIER = 1024 * 1024; // même limite que le serveur
 const PROVINCES = ["AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT"];
-// « Longueur (cm) » devient « Longueur » sous les photos.
-const sansUnite = (libelle: string) => libelle.replace(" (cm)", "");
-type ClePhoto = "longueur" | "hauteur" | "largeur" | "balance";
-type Photo = { blob: Blob; url: string };
-const SANS_PHOTOS: Record<ClePhoto, Photo | null> = { longueur: null, hauteur: null, largeur: null, balance: null };
 // « valide » : courte pause sur l'icône de validation avant le message de remerciement.
 type Etat = "saisie" | "envoi" | "valide" | "envoye" | "erreur";
 
@@ -44,10 +38,6 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
   const [calcul, setCalcul] = useState(false);
   // Même clé pour tous les essais d'un même envoi : le serveur n'enregistre la demande qu'une fois.
   const cleEnvoi = useRef<string | null>(null);
-  const mesuresCourantes = useRef(mesures);
-  useEffect(() => {
-    mesuresCourantes.current = mesures;
-  }, [mesures]);
   const [cause, setCause] = useState<"erreur" | "erreurLimite" | "erreurRobot">("erreur");
   const [demande, setDemande] = useState(false);
   const [etat, setEtat] = useState<Etat>("saisie");
@@ -58,9 +48,9 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
   // Réponses figées au moment de « Vérifier » : ce que la personne confirme est exactement ce qui part.
   const [recap, setRecap] = useState<Record<string, string> | null>(null);
 
-  const [photos, setPhotos] = useState(SANS_PHOTOS);
-  const [enCours, setEnCours] = useState<ClePhoto[]>([]); // photos en cours de réduction
-  const [erreurPhoto, setErreurPhoto] = useState(false);
+  const [packing, setPacking] = useState<File | null>(null);
+  const [erreurPacking, setErreurPacking] = useState(false);
+  const [packingUrl, setPackingUrl] = useState<string | null>(null); // aperçu local (images seulement)
   const [commande, setCommande] = useState<{ reference?: string; url?: string | null }>({});
 
   // La fenêtre de confirmation suit `recap` ; elle se ferme d'elle-même une fois la demande envoyée.
@@ -96,42 +86,42 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
     setRecap(null);
   };
 
-  const calculer = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (calcul) return;
-    setCalcul(true); // Seuil de Doherty : le bouton réagit tout de suite.
-    const envoye = mesures;
-    const r = await fetch("/api/estimation", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(envoye),
-    }).catch(() => null);
-    setCalcul(false);
-    // Si les mesures ont changé pendant l'attente, cette réponse ne vaut plus rien.
-    if (!r?.ok || envoye !== mesuresCourantes.current) return;
-    setResultat(await r.json());
+  // Estimation automatique : elle suit la saisie (petite pause après la dernière frappe), sans bouton.
+  useEffect(() => {
+    if (!Object.values(mesures).every((v) => +v > 0)) return;
+    const arret = new AbortController();
+    const id = setTimeout(async () => {
+      setCalcul(true);
+      const r = await fetch("/api/estimation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(mesures),
+        signal: arret.signal,
+      }).catch(() => null);
+      if (arret.signal.aborted) return; // de nouvelles mesures ont été saisies : cette réponse ne vaut plus rien
+      setCalcul(false);
+      if (r?.ok) setResultat(await r.json());
+    }, 350);
+    return () => {
+      clearTimeout(id);
+      arret.abort();
+      setCalcul(false);
+    };
+  }, [mesures]);
+
+  const choisirPacking = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const fichier = e.currentTarget.files?.[0] ?? null;
+    const valide = !!fichier && fichier.size <= TAILLE_MAX_FICHIER && /^(application\/pdf|image\/(jpeg|png))$/.test(fichier.type);
+    if (fichier && !valide) e.currentTarget.value = ""; // le champ redevient vide, donc « requis » bloque la suite
+    setErreurPacking(!!fichier && !valide);
+    setPacking(valide ? fichier : null);
+    setPackingUrl(valide && fichier.type.startsWith("image/") ? URL.createObjectURL(fichier) : null);
   };
 
-  const choisirPhoto = async (e: React.ChangeEvent<HTMLInputElement>, cle: ClePhoto) => {
-    const entree = e.currentTarget;
-    const fichier = entree.files?.[0];
-    if (!fichier) return;
-    setErreurPhoto(false);
-    setEnCours((c) => [...c, cle]);
-    try {
-      const blob = await reduireImage(fichier);
-      setPhotos((p) => ({ ...p, [cle]: { blob, url: URL.createObjectURL(blob) } }));
-    } catch {
-      entree.value = ""; // le champ redevient vide, donc « requis » bloque la suite
-      setErreurPhoto(true);
-    } finally {
-      setEnCours((c) => c.filter((k) => k !== cle));
-    }
-  };
-
-  const retirerPhoto = (cle: ClePhoto) => {
-    URL.revokeObjectURL(photos[cle]?.url ?? "");
-    setPhotos((p) => ({ ...p, [cle]: null }));
+  const retirerPacking = () => {
+    URL.revokeObjectURL(packingUrl ?? "");
+    setPacking(null);
+    setPackingUrl(null);
   };
 
   // « Continuer » ne passe à l'étape suivante que si les champs de l'étape courante sont valides.
@@ -150,7 +140,7 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
   };
 
   const envoyer = async () => {
-    if (!recap || etat === "envoi" || etat === "valide") return;
+    if (!recap || !packing || etat === "envoi" || etat === "valide") return;
     if (!jeton) return;
     cleEnvoi.current ??= crypto.randomUUID();
     setEtat("envoi"); // Seuil de Doherty : le retour visuel est immédiat, bien avant la réponse du serveur.
@@ -159,7 +149,7 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
     corps.set("donnees", JSON.stringify({ ...mesures, ...recap, articles, langue: lang, cle: cleEnvoi.current }));
     corps.set("jeton", jeton);
     corps.set("site", recap.site ?? "");
-    Object.values(photos).forEach((p, i) => p && corps.append("photos[]", p.blob, `photo-${i + 1}.jpg`));
+    corps.set("packing_slip", packing, packing.name);
     const r = await fetch("/api/devis", { method: "POST", body: corps }).catch(() => null);
     if (!r?.ok) {
       setEssai((n) => n + 1); // nouveau jeton pour réessayer
@@ -206,59 +196,17 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
     ) : null;
 
   const ouvert = demande && !!resultat;
-  const titres = [t.coordonnees, t.destinataire, t.articles, t.preuves];
-
-  // Case « + » tant qu'elle est vide, puis aperçu avec un bouton pour retirer la photo (floue, mauvaise).
-  const casePhoto = (cle: ClePhoto, nom: string) => {
-    const photo = photos[cle];
-    return (
-      <div className="flex flex-col gap-1.5 text-center text-sm font-semibold text-navy">
-        {photo ? (
-          <div className="relative aspect-square overflow-hidden rounded-xl border border-line bg-white">
-            {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob:), rien à optimiser */}
-            <img src={photo.url} alt={nom} className="h-full w-full object-contain" />
-            <button type="button" onClick={() => retirerPhoto(cle)} aria-label={`${t.retirerPhoto} : ${nom}`} className="pulse absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-full bg-navy text-white">
-              <X aria-hidden className="h-5 w-5" />
-            </button>
-          </div>
-        ) : (
-          <label className="relative flex aspect-square cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-line bg-white text-body focus-within:border-navy">
-            {enCours.includes(cle) ? <Loader2 aria-hidden className="h-8 w-8 animate-spin" /> : <Plus aria-hidden className="h-8 w-8" />}
-            <input type="file" accept="image/*" required aria-label={nom} onChange={(e) => choisirPhoto(e, cle)} className="absolute inset-0 cursor-pointer opacity-0" />
-          </label>
-        )}
-        {nom}
-      </div>
-    );
-  };
-
-  const groupePhotos = (sorte: "metre" | "balance", titre: string, aide: string, cases: [ClePhoto, string][]) => (
-    <div role="group" aria-label={titre} className="space-y-3">
-      <p className={etiquette}>{titre}</p>
-      <div className="flex items-center gap-3">
-        <DessinPhoto sorte={sorte} />
-        <p className="text-sm text-body">{aide}</p>
-      </div>
-      <div className="grid max-w-md grid-cols-3 gap-3">
-        {cases.map(([cle, nom]) => <Fragment key={cle}>{casePhoto(cle, nom)}</Fragment>)}
-      </div>
-    </div>
-  );
+  const titres = [t.coordonnees, t.destinataire, t.articles];
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <form onSubmit={calculer} className={`${carte} space-y-5`}>
+      <form onSubmit={(e) => e.preventDefault()} className={`${carte} space-y-5`}>
         {mesure("poids", t.poids, 1000)}
         <div className="grid gap-4 sm:grid-cols-3">
           {mesure("longueur", t.longueur, 400)}
           {mesure("largeur", t.largeur, 400)}
           {mesure("hauteur", t.hauteur, 400)}
         </div>
-
-        <button type="submit" disabled={calcul} className={bouton}>
-          {calcul ? <Loader2 aria-hidden className="mr-2 h-4 w-4 animate-spin" /> : null}
-          {t.calculer}
-        </button>
       </form>
 
       <div className={`${carte} flex flex-col bg-tint`} aria-live="polite">
@@ -275,7 +223,10 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
             </div>
           ))}
         </dl>
-        <p className="mt-6 text-sm font-semibold uppercase tracking-wider text-body">{t.total}</p>
+        <p className="mt-6 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-body">
+          {t.total}
+          {calcul && <Loader2 aria-hidden className="h-4 w-4 animate-spin" />}
+        </p>
         <p key={resultat?.total ?? "vide"} className="fondu-entrant mt-1 text-4xl font-light text-navy">
           {resultat ? `${nombre.format(resultat.total)} CAD` : "—"}
         </p>
@@ -335,10 +286,16 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
                     </label>
                   </div>
                   <p className="text-sm text-body">{t.adresseAide}</p>
-                  <label className={etiquette}>
-                    {t.expRue}
-                    <input name="expRue" required maxLength={200} autoComplete="street-address" className={champ} />
-                  </label>
+                  <div className="grid gap-4 sm:grid-cols-[1fr_10rem]">
+                    <label className={etiquette}>
+                      {t.expRue}
+                      <input name="expRue" required maxLength={200} autoComplete="address-line1" className={champ} />
+                    </label>
+                    <label className={etiquette}>
+                      {t.expAppartement}
+                      <input name="expAppartement" maxLength={40} autoComplete="address-line2" className={champ} />
+                    </label>
+                  </div>
                   <div className="grid gap-4 sm:grid-cols-3">
                     <label className={etiquette}>
                       {t.expVille}
@@ -355,6 +312,11 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
                       <input name="expCodePostal" required maxLength={7} pattern="[A-Za-z][0-9][A-Za-z][ \-]?[0-9][A-Za-z][0-9]" placeholder="K1A 0B1" autoComplete="postal-code" className={champ} />
                     </label>
                   </div>
+                  <label className={etiquette}>
+                    {t.expAcces}
+                    <textarea name="expAcces" maxLength={300} rows={2} className={champ} />
+                    <span className="mt-1 block text-sm font-normal text-body">{t.expAccesAide}</span>
+                  </label>
                   <button type="button" onClick={continuer} className={`${bouton} sm:w-auto`}>{t.continuer}</button>
                 </fieldset>
 
@@ -432,31 +394,42 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
                     {t.remarque}
                     <textarea name="remarque" maxLength={500} rows={2} className={champ} />
                   </label>
+                  {/* Même case carrée que pour les photos : « + » tant qu'elle est vide, puis aperçu avec un bouton pour retirer. */}
+                  <div role="group" aria-label={t.packingSlip} className="space-y-3">
+                    <p className={etiquette}>{t.packingSlip}</p>
+                    <p className="text-sm text-body">{t.packingSlipAide}</p>
+                    <div className="flex w-36 flex-col gap-1.5 text-center text-sm font-semibold text-navy">
+                      {packing ? (
+                        <div className="relative aspect-square overflow-hidden rounded-xl border border-line bg-white">
+                          {packingUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob:), rien à optimiser
+                            <img src={packingUrl} alt={packing.name} className="h-full w-full object-contain" />
+                          ) : (
+                            <div className="flex h-full flex-col items-center justify-center gap-2 p-2 text-body">
+                              <FileText aria-hidden className="h-8 w-8" />
+                              <span className="line-clamp-2 break-all text-xs">{packing.name}</span>
+                            </div>
+                          )}
+                          <button type="button" onClick={retirerPacking} aria-label={`${t.retirerPhoto} : ${t.packingSlip}`} className="pulse absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-full bg-navy text-white">
+                            <X aria-hidden className="h-5 w-5" />
+                          </button>
+                        </div>
+                      ) : (
+                        <label className="relative flex aspect-square cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-line bg-white text-body focus-within:border-navy">
+                          <Plus aria-hidden className="h-8 w-8" />
+                          <input type="file" required accept="application/pdf,image/jpeg,image/png" aria-label={t.packingSlip} onChange={choisirPacking} className="absolute inset-0 cursor-pointer opacity-0" />
+                        </label>
+                      )}
+                    </div>
+                  </div>
+                  {erreurPacking && <p role="alert" className="text-sm font-semibold text-brand-red">{t.packingSlipErreur}</p>}
+                  <p role="note" className="rounded-xl border-2 border-brand-red p-4 text-sm font-semibold text-navy">{t.avertissement}</p>
                   <div className="flex flex-col gap-3 sm:flex-row">
                     <button type="button" onClick={() => setEtape(1)} className={boutonSecondaire}>{t.retourEtape}</button>
-                    <button type="button" onClick={continuer} className={`${bouton} sm:w-auto`}>{t.continuer}</button>
+                    <button type="submit" className={`${bouton} sm:w-auto sm:min-w-56`}>{t.verifier}</button>
                   </div>
                 </fieldset>
 
-                <fieldset hidden={etape !== 3} className="fondu-entrant space-y-4">
-                  <legend className="text-xl font-medium text-navy">{titres[3]}</legend>
-                  <p role="note" className="rounded-xl border-2 border-brand-red p-4 text-sm font-semibold text-navy">{t.avertissement}</p>
-                  <p className="text-sm text-body">{t.preuvesAide}</p>
-                  {groupePhotos("metre", t.photoMetre, t.aideMetre, [
-                    ["longueur", sansUnite(t.longueur)],
-                    ["hauteur", sansUnite(t.hauteur)],
-                    ["largeur", sansUnite(t.largeur)],
-                  ])}
-                  {groupePhotos("balance", t.photoBalance, t.aideBalance, [["balance", t.poidsPhoto]])}
-                  {erreurPhoto && <p role="alert" className="text-sm font-semibold text-brand-red">{t.photoErreur}</p>}
-                  <div className="flex flex-col gap-3 sm:flex-row">
-                    <button type="button" onClick={() => setEtape(2)} className={boutonSecondaire}>{t.retourEtape}</button>
-                    <button type="submit" disabled={enCours.length > 0} className={`${bouton} sm:w-auto sm:min-w-56`}>
-                      {enCours.length > 0 && <Loader2 aria-hidden className="mr-2 h-4 w-4 animate-spin" />}
-                      {t.verifier}
-                    </button>
-                  </div>
-                </fieldset>
               </form>
             )}
           </div>
@@ -490,6 +463,8 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
               {ligne(t.courriel, recap.courriel)}
               {ligne(t.telephone, recap.telephone)}
               {ligne(t.expRue, recap.expRue)}
+              {ligne(t.expAppartement, recap.expAppartement)}
+              {ligne(t.expAcces, recap.expAcces)}
               {ligne(t.expVille, `${recap.expVille} (${recap.expProvince})`)}
               {ligne(t.expCodePostal, recap.expCodePostal)}
             </dl>
@@ -516,6 +491,7 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
               {ligne(t.valeurTotale, `${nombre.format(valeurDeclaree)} CAD`)}
               {ligne(t.motif, libelleMotif[recap.motif])}
               {ligne(t.remarque, recap.remarque)}
+              {ligne(t.packingSlip, packing?.name)}
             </dl>
 
             <p className="mt-5 text-sm font-semibold text-brand-red">{t.avertissement}</p>

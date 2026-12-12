@@ -31,7 +31,7 @@
     td .barre{margin:6px 0 0;max-width:140px}
     @media (max-width:760px){thead{display:none}tr{display:block;padding:8px 0;border-bottom:1px solid #cbd5e1}td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}td::before{content:attr(data-titre);color:#475569;font-size:13px}}
     .badge{display:inline-block;padding:2px 10px;border-radius:999px;background:#e2e8f0;font-size:13px;font-weight:700}
-    .badge.en_attente_paiement{background:#fef3c7}.badge.paye{background:#dbeafe}.badge.arrive{background:#d1fae5}.badge.annule{background:#fee2e2}
+    .badge.en_attente_paiement{background:#fef3c7}.badge.paye{background:#dbeafe}.badge.photos_recues{background:#fde68a}.badge.ramassage_planifie{background:#e0e7ff}.badge.arrive{background:#d1fae5}.badge.annule{background:#fee2e2}
     .barre{display:flex;gap:4px;margin:10px 0}.barre i{flex:1;height:6px;border-radius:3px;background:#e2e8f0}.barre i.fait{background:#0c7b5a}
     dt{color:#475569;font-size:14px;margin-top:8px}dd{margin:0;font-weight:700;overflow-wrap:anywhere}
   </style>
