@@ -1,12 +1,91 @@
 @import 'tailwindcss';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source "../**/*.blade.php";
-@source "../**/*.js";
-@source "../**/*.vue";
+@source '../**/*.blade.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --color-nuit: #0a192f;
+    --color-vert: #0c7b5a;
+    --color-fond: #f1f5f9;
+    --color-trait: #e2e8f0;
+    --color-doux: #475569;
+}
+
+/* Éléments HTML nus : une page Blade n'a besoin d'aucune classe pour un formulaire propre. */
+@layer base {
+    body { @apply bg-fond text-nuit antialiased; }
+    h1 { @apply text-2xl font-extrabold tracking-tight my-2 mb-4 sm:text-3xl; }
+    h2 { @apply text-lg font-bold mb-2; }
+    label { @apply block font-bold mt-3 mb-1; }
+    input, select, textarea { @apply w-full min-h-11 px-3 py-2 bg-white border border-slate-300 rounded-xl; }
+    input:focus, select:focus, textarea:focus { @apply outline-3 outline-vert/40 border-vert; }
+    input[type=checkbox] { @apply w-5 min-h-5 mr-2 align-middle; }
+    img { @apply max-w-full h-auto rounded-xl mb-2; }
+    dt { @apply text-sm text-doux mt-2; }
+    dd { @apply m-0 font-bold break-words; }
+    th { @apply text-left text-xs uppercase tracking-wide text-doux px-2 py-3 border-b border-trait; }
+    td { @apply text-left px-2 py-3 border-b border-trait align-middle; }
+    tbody tr:hover { @apply bg-slate-50; }
+    td a { @apply inline-flex items-center min-h-11 font-bold; }
+}
+
+@layer components {
+    /* Barre latérale (PC) / bandeau défilant (mobile) */
+    .coque { @apply min-h-screen lg:flex; }
+    .menu { @apply bg-nuit text-white flex items-center gap-1 px-3 overflow-x-auto lg:w-60 lg:shrink-0 lg:flex-col lg:items-stretch lg:overflow-visible lg:px-4 lg:py-6 lg:sticky lg:top-0 lg:h-screen; }
+    .menu b { @apply mr-auto py-3 text-lg tracking-wide whitespace-nowrap lg:mr-0 lg:mb-4 lg:text-xl; }
+    .menu a, .menu button { @apply inline-flex items-center min-h-11 px-4 m-0 rounded-lg bg-transparent text-slate-300 font-semibold whitespace-nowrap no-underline cursor-pointer hover:bg-white/10 hover:text-white lg:w-full; }
+    .menu a[aria-current] { @apply bg-white/15 text-white; }
+    .menu form { @apply m-0 lg:mt-auto; }
+
+    .page { @apply w-full max-w-3xl mx-auto px-4 pt-5 pb-12 lg:px-8; }
+    .page.large { @apply max-w-6xl; }
+
+    .carte { @apply block bg-white border border-trait rounded-2xl p-4 mb-4 shadow-sm sm:p-5; }
+    a.carte { @apply no-underline text-nuit; }
+    .message { @apply bg-emerald-100 border-emerald-300; }
+    .erreur { @apply text-red-700 bg-red-100 rounded-xl px-4 py-2 mb-3; }
+    .discret { @apply text-doux text-sm; }
+
+    .bouton, button { @apply inline-flex items-center justify-center min-h-11 mt-3 px-6 py-2 rounded-full bg-vert text-white font-bold no-underline cursor-pointer transition duration-150 hover:brightness-110 active:scale-95; }
+    .bouton.secondaire, button.secondaire { @apply bg-white text-nuit border border-slate-300; }
+    .bouton.danger, button.danger { @apply bg-red-700; }
+    .menu button { @apply mt-0 rounded-lg px-4 font-semibold hover:brightness-100 active:scale-100; }
+
+    .tuiles { @apply grid grid-cols-2 gap-3 mb-4 sm:grid-cols-3 lg:grid-cols-5; }
+    .tuiles > * { @apply m-0 transition duration-150; }
+    .tuiles a:hover { @apply -translate-y-0.5 shadow-lg; }
+    .tuiles b { @apply block text-2xl leading-tight whitespace-nowrap sm:text-3xl; }
+    .tuiles a[aria-current] { @apply border-vert ring-2 ring-vert; }
+    .tuiles .agir { @apply border-l-4 border-l-amber-500; }
+    .tuiles .agir b { @apply text-amber-700; }
+
+    .recherche { @apply flex flex-wrap items-end gap-2 mb-4; }
+    .recherche > div { @apply flex-1 basis-56; }
+    .recherche label { @apply mt-0; }
+    .recherche button { @apply m-0 w-full sm:w-auto; }
+
+    .badge { @apply inline-block px-2.5 py-0.5 rounded-full bg-trait text-xs font-bold; }
+    .badge.en_attente_paiement { @apply bg-amber-100; }
+    .badge.paye { @apply bg-blue-100; }
+    .badge.photos_recues { @apply bg-amber-200; }
+    .badge.ramassage_planifie { @apply bg-indigo-100; }
+    .badge.arrive { @apply bg-emerald-100; }
+    .badge.annule { @apply bg-red-100; }
+
+    .barre { @apply flex gap-1 my-2 max-w-36; }
+    .barre i { @apply flex-1 h-1.5 rounded-sm bg-trait; }
+    .barre i.fait { @apply bg-vert; }
+}
+
+/* Tableaux : lignes empilées sur mobile (chaque td porte data-titre). */
+@media (max-width: 1023px) {
+    thead { display: none; }
+    tr { @apply block py-2 border-b border-slate-300; }
+    td { @apply flex justify-between gap-3 border-0 py-0.5; }
+    td::before { content: attr(data-titre); @apply text-doux text-sm; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
 }
