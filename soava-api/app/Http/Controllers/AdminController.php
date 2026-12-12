@@ -60,7 +60,7 @@ class AdminController extends Controller
         'payees' => ['Payées', []],
         'paye' => ['Photos à recevoir', ['paye']],
         'relance' => ['À relancer (sans photos depuis 48 h)', ['paye']],
-        'photos_recues' => ['À saisir dans DHL', ['photos_recues']],
+        'photos_recues' => ['En attente de date de ramassage (à saisir dans DHL)', ['photos_recues']],
         'en_cours' => ['En cours', ['ramassage_planifie', 'ramasse', 'en_transit']],
         'arrive' => ['Arrivées', ['arrive']],
         'annule' => ['Annulées', ['annule']],
@@ -153,10 +153,10 @@ class AdminController extends Controller
         } catch (\Throwable $ex) {
             report($ex);
 
-            return back()->with('message', 'Ramassage planifié, mais le courriel au client n\'est pas parti : renvoyez-le en enregistrant de nouveau.');
+            return redirect("/admin/commandes/{$devis->reference}")->with('message', 'Ramassage planifié, mais le courriel au client n\'est pas parti : renvoyez-le en enregistrant de nouveau.');
         }
 
-        return back()->with('message', 'Ramassage planifié : le client est prévenu par courriel.');
+        return redirect("/admin/commandes/{$devis->reference}")->with('message', 'Ramassage planifié : le client est prévenu par courriel.');
     }
 
     public function renvoyerBordereau(Devis $devis): RedirectResponse
@@ -164,7 +164,7 @@ class AdminController extends Controller
         abort_unless($devis->paiement, 409);
         Mail::to($devis->client_courriel)->send(new Bordereau($devis));
 
-        return back()->with('message', 'Bordereau renvoyé au client.');
+        return redirect("/admin/commandes/{$devis->reference}")->with('message', 'Bordereau renvoyé au client.');
     }
 
     /** État et numéro DHL. */
@@ -179,7 +179,7 @@ class AdminController extends Controller
             $devis->changerStatut(Statut::codeDe((int) $d['statut_id']));
         });
 
-        return back()->with('message', 'Commande mise à jour.');
+        return redirect("/admin/commandes/{$devis->reference}")->with('message', 'Commande mise à jour.');
     }
 
     private function noterDhl(Devis $devis, ?string $numero): void
