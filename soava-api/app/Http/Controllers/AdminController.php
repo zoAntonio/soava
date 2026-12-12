@@ -31,7 +31,7 @@ class AdminController extends Controller
     {
         $d = $request->validate(['email' => 'required|email', 'password' => 'required|string']);
         try {
-            $ok = Auth::attempt($d, $request->boolean('souvenir'));
+            $ok = Auth::attempt($d + ['actif' => true], $request->boolean('souvenir'));
         } catch (QueryException $e) {
             report($e);
 

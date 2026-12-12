@@ -15,7 +15,12 @@ Artisan::command('admin:creer {email}', function (string $email) {
 
         return 1;
     }
-    App\Models\User::updateOrCreate(['email' => $email], ['name' => $email, 'password' => $mdp]);
+    $u = App\Models\User::firstOrNew(['email' => $email]);
+    $u->name = $u->name ?: $email;
+    $u->password = $mdp;
+    $u->role = 'admin'; // premier compte, ou secours si l'accès est perdu
+    $u->actif = true;
+    $u->save();
     $this->info('Compte prêt.');
 });
 

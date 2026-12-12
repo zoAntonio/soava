@@ -11,7 +11,7 @@
 
   <nav class="tuiles" aria-label="Chiffres clés et filtres">
     @foreach ($tuiles as $cle => [$nom, $nombre])
-      <a class="carte" href="/admin{{ $cle ? '?etat='.$cle : '' }}" @if ($filtre === (string) $cle) aria-current="true" @endif>
+      <a @class(['carte', 'agir' => in_array($cle, ['photos_recues', 'relance']) && $nombre > 0]) href="/admin{{ $cle ? '?etat='.$cle : '' }}" @if ($filtre === (string) $cle) aria-current="true" @endif>
         <span class="discret">{{ $nom }}</span><b>{{ $nombre }}</b>
       </a>
     @endforeach
@@ -75,5 +75,4 @@
     @if ($commandes->nextPageUrl())<a class="bouton secondaire" href="{{ $commandes->nextPageUrl() }}">Plus anciennes</a>@endif
   </div>
 
-  <form method="post" action="/admin/deconnexion">@csrf<button class="secondaire">Se déconnecter</button></form>
 @endsection
