@@ -12,7 +12,10 @@
 @auth
 <nav class="menu" aria-label="Menu principal">
   <b>Soava · admin</b>
-  <a href="/admin" @if (request()->is('admin', 'admin/commandes/*')) aria-current="page" @endif>Commandes</a>
+  <a href="/admin" @if (request()->is('admin/commandes/*') || (request()->is('admin') && ! request('etat'))) aria-current="page" @endif>Commandes</a>
+  @foreach (['paye' => 'En attente des photos', 'photos_recues' => 'À planifier', 'en_cours' => 'En route', 'arrive' => 'Arrivés'] as $cle => $nom)
+    <a class="sous" href="/admin?etat={{ $cle }}" @if (request()->is('admin') && request('etat') === $cle) aria-current="page" @endif>{{ $nom }}</a>
+  @endforeach
   @if (auth()->user()->role === 'admin')<a href="/admin/equipe" @if (request()->is('admin/equipe*')) aria-current="page" @endif>Équipe</a>@endif
   <form method="post" action="/admin/deconnexion">@csrf<button>Se déconnecter</button></form>
 </nav>

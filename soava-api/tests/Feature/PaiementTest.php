@@ -54,6 +54,16 @@ class PaiementTest extends TestCase
         $this->assertSame('en_attente_paiement', $d->fresh()->statut);
     }
 
+    public function test_la_page_merci_ne_voit_le_paiement_qu_apres_le_webhook(): void
+    {
+        $d = $this->commande();
+        $etat = fn () => $this->withHeaders(['X-Api-Key' => 'cle-de-test', 'Accept' => 'application/json'])->postJson('/api/paiement/etat', ['reference' => $d->reference]);
+
+        $etat()->assertOk()->assertExactJson(['paye' => false]);
+        $this->webhook($d)->assertOk();
+        $etat()->assertOk()->assertExactJson(['paye' => true]);
+    }
+
     public function test_le_paiement_confirme_la_commande_une_seule_fois(): void
     {
         $d = $this->commande();

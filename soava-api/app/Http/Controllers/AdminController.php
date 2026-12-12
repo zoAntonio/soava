@@ -11,6 +11,7 @@ use App\Services\Estimateur;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -58,11 +59,11 @@ class AdminController extends Controller
     private const GROUPES = [
         'en_attente_paiement' => ['En attente de paiement', ['en_attente_paiement']],
         'payees' => ['Payées', []],
-        'paye' => ['Photos à recevoir', ['paye']],
-        'relance' => ['À relancer (sans photos depuis 48 h)', ['paye']],
-        'photos_recues' => ['En attente de date de ramassage (à saisir dans DHL)', ['photos_recues']],
-        'en_cours' => ['En cours', ['ramassage_planifie', 'ramasse', 'en_transit']],
-        'arrive' => ['Arrivées', ['arrive']],
+        'paye' => ['En attente des photos', ['paye']],
+        'relance' => ['À relancer (48 h sans photos)', ['paye']],
+        'photos_recues' => ['À planifier (date de ramassage)', ['photos_recues']],
+        'en_cours' => ['En route (transit)', ['ramassage_planifie', 'ramasse', 'en_transit']],
+        'arrive' => ['Arrivés', ['arrive']],
         'annule' => ['Annulées', ['annule']],
     ];
 
@@ -89,10 +90,10 @@ class AdminController extends Controller
                 ->orWhere('client_courriel', 'like', $comme)
                 ->orWhere('client_telephone', 'like', $comme)
                 ->orWhereHas('destinataire', fn ($r) => $r->where('nom', 'like', $comme))))
-            ->latest('id')->paginate(20)->withQueryString();
+            ->latest('id')->paginate(10)->withQueryString();
 
         $parStatut = Devis::selectRaw('statut_id, count(*) as n')->groupBy('statut_id')->pluck('n', 'statut_id');
-        $tuiles = ['' => ['Commandes', $parStatut->sum()]];
+        $tuiles = ['' => ['Dernières commandes', $parStatut->sum()]];
         foreach (self::GROUPES as $cle => [$nom, $groupe]) {
             $tuiles[$cle] = [$nom, match ($cle) {
                 'payees' => Paiement::count(),
@@ -107,7 +108,6 @@ class AdminController extends Controller
             'filtre' => $filtre,
             'q' => $q,
             'tuiles' => $tuiles,
-            'encaisse' => Paiement::sum('montant') / 100,
         ]);
     }
 
@@ -120,12 +120,12 @@ class AdminController extends Controller
         ]);
     }
 
-    public function photo(Devis $devis, int $n): StreamedResponse
+    public function photo(Devis $devis, int $n): Response
     {
-        $chemin = $devis->photos[$n]->chemin ?? null;
-        abort_unless($chemin && Storage::disk('local')->exists($chemin), 404);
+        $photo = $devis->photos()->addSelect('contenu')->skip($n)->first();
+        abort_unless($photo?->contenu, 404);
 
-        return Storage::disk('local')->response($chemin);
+        return response($photo->contenu, 200, ['Content-Type' => $photo->mime ?? 'image/jpeg']);
     }
 
     public function packingSlip(Devis $devis): StreamedResponse

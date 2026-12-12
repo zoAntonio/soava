@@ -81,11 +81,80 @@
 /* Tableaux : lignes empilées sur mobile (chaque td porte data-titre). */
 @media (max-width: 1023px) {
     thead { display: none; }
-    tr { @apply block py-2 border-b border-slate-300; }
+    tr { @apply block py-2; }
     td { @apply flex justify-between gap-3 border-0 py-0.5; }
     td::before { content: attr(data-titre); @apply text-doux text-sm; }
 }
 
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
+}
+
+/* Tableau de bord et fiche : tout tient dans l'écran sur PC, une colonne sur mobile. */
+@layer components {
+    .entete { @apply flex flex-wrap items-center gap-x-4 gap-y-1 mb-3; }
+    .entete h1 { @apply m-0 mr-auto flex flex-wrap items-center gap-3; }
+    .entete .barre { @apply my-0 w-full max-w-xs; }
+    .entete .bouton { @apply mt-0; }
+    .tuiles { @apply grid-cols-2 gap-2 mb-3 sm:grid-cols-3 lg:grid-cols-6; }
+    .tuiles .carte { @apply p-3 sm:p-3; }
+    .tuiles .discret { @apply block text-xs leading-tight min-h-8; }
+    .tuiles b { @apply text-3xl; }
+    .pagination { @apply flex flex-wrap items-center justify-between gap-2; }
+    .pagination .bouton { @apply mt-0 ml-2; }
+    .ref { @apply font-bold; }
+    .ref .discret { @apply block font-normal; }
+
+    .fiche { @apply grid gap-4 lg:grid-cols-3 lg:items-start; }
+    .fiche-principal { @apply lg:col-span-2; }
+    .fiche .carte { @apply mb-3; }
+    .carte.action { @apply border-2 border-vert bg-emerald-50; }
+    .carte.action p { @apply mb-2; }
+    .en-ligne { @apply flex flex-wrap items-end gap-3; }
+    .en-ligne > div { @apply flex-1 basis-48; }
+    .en-ligne label { @apply mt-0; }
+    .en-ligne button { @apply mt-0; }
+    .actions-carte { @apply flex flex-wrap gap-2 mb-2; }
+    .actions-carte .bouton, .actions-carte button { @apply mt-0; }
+    .details { @apply grid gap-x-6 gap-y-1 sm:grid-cols-2; }
+    .details dd + dd { @apply mt-0; }
+    .historique { @apply m-0 p-0 list-none border-l-2 border-trait; }
+    .historique li { @apply relative pl-4 pb-3; }
+    .historique li::before { content: ''; @apply absolute -left-[7px] top-1.5 size-3 rounded-full bg-vert; }
+    .historique .discret { @apply block; }
+    .preuves { @apply grid grid-cols-2 gap-2; }
+    .preuves img { @apply mb-0 w-full aspect-square object-cover; }
+    summary { @apply cursor-pointer font-bold min-h-11 flex items-center; }
+    .sr-only { @apply absolute w-px h-px overflow-hidden whitespace-nowrap; clip-path: inset(50%); }
+}
+
+/* PC : tableau compact, sans défilement pour 10 lignes. */
+@media (min-width: 1024px) {
+    td, th { @apply py-2; }
+    td a { @apply min-h-0; }
+}
+
+/* Mobile : chaque commande est une carte lisible d'un coup d'œil. */
+@media (max-width: 1023px) {
+    tr { @apply bg-white rounded-xl border border-trait p-3 mb-2; }
+    td.ref { @apply flex-col gap-0 text-base; }
+    td.ref::before { display: none; }
+    td[data-titre="Trajet"], td[data-titre="Client"] { @apply font-semibold; }
+}
+
+@layer components {
+    .menu a.sous { @apply lg:ml-4 lg:min-h-9 text-sm lg:w-auto; }
+    .entete h1 { @apply text-3xl sm:text-4xl; }
+    .entete .badge { @apply text-sm px-3 py-1; }
+    .dhl { @apply inline-block px-3 py-1 rounded-lg bg-nuit text-white text-base font-bold tracking-wide; }
+}
+
+@layer components {
+    .entete-fiche { @apply mb-4; }
+    .retour { @apply inline-flex items-center min-h-11 font-bold text-vert no-underline hover:underline; }
+    .entete-fiche h1 { @apply m-0 flex flex-wrap items-center gap-3 text-3xl sm:text-4xl; }
+    .entete-fiche .badge { @apply text-sm px-3 py-1; }
+    .sous-titre { @apply flex flex-wrap items-center gap-x-4 gap-y-2 mt-2; }
+    .sous-titre .barre { @apply my-0 w-48; }
+    .dhl { @apply text-base px-3 py-0.5; }
 }

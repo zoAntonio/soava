@@ -46,8 +46,6 @@ class AdminSuiviTest extends TestCase
 
     public function test_la_fiche_montre_les_photos_et_met_a_jour_l_etat(): void
     {
-        Storage::fake('local');
-        Storage::disk('local')->put('colis/x/a.png', 'image');
         $d = $this->commande();
         $this->actingAs(User::factory()->create());
 
