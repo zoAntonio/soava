@@ -6,7 +6,6 @@ use App\Mail\FinaliserPaiement;
 use App\Models\Devis;
 use App\Models\Statut;
 use App\Services\Estimateur;
-use App\Services\PaiementStripe;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -93,16 +92,8 @@ class DevisController extends Controller
 
     private function reponse(Devis $devis, int $statut = 200): JsonResponse
     {
-        $url = null;
-        if ($devis->statut === 'en_attente_paiement') {
-            try {
-                $url = app(PaiementStripe::class)->creerSession($devis);
-            } catch (Throwable $ex) {
-                report($ex);
-            }
-        }
-
-        return response()->json(['reference' => $devis->reference, 'total' => $devis->colis->total, 'url' => $url], $statut);
+        // Pas de redirection : le client paie depuis le lien du courriel (FinaliserPaiement).
+        return response()->json(['reference' => $devis->reference, 'total' => $devis->colis->total], $statut);
     }
 
     private static function reglesMesures(): array
