@@ -36,18 +36,18 @@ class PaiementStripe
         ])->url;
     }
 
-    /** Commission et net en cents ; nulls si Stripe ne les a pas encore. */
+    /** Commission et net en cents, et lien du reçu ; nulls si Stripe ne les a pas encore. */
     public function frais(?string $paymentIntent): array
     {
         try {
-            $t = $this->client()->paymentIntents->retrieve($paymentIntent, ['expand' => ['latest_charge.balance_transaction']])
-                ->latest_charge?->balance_transaction;
+            $charge = $this->client()->paymentIntents->retrieve($paymentIntent, ['expand' => ['latest_charge.balance_transaction']])->latest_charge;
+            $t = $charge?->balance_transaction;
 
-            return ['commission' => $t?->fee, 'net' => $t?->net];
+            return ['commission' => $t?->fee, 'net' => $t?->net, 'receipt_url' => $charge?->receipt_url];
         } catch (Throwable $ex) {
             report($ex);
 
-            return ['commission' => null, 'net' => null];
+            return ['commission' => null, 'net' => null, 'receipt_url' => null];
         }
     }
 

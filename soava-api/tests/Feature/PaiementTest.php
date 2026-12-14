@@ -24,7 +24,7 @@ class PaiementTest extends TestCase
         parent::setUp();
         Mail::fake();
         $stripe = $this->mock(PaiementStripe::class);
-        $stripe->shouldReceive('frais')->andReturn(['commission' => 1828, 'net' => 60172]);
+        $stripe->shouldReceive('frais')->andReturn(['commission' => 1828, 'net' => 60172, 'receipt_url' => 'https://pay.stripe.com/receipts/r1']);
         $stripe->shouldReceive('creerSession')->andReturn('https://checkout.test/s');
     }
 
@@ -181,5 +181,34 @@ class PaiementTest extends TestCase
             $this->post("/admin/commandes/{$d->reference}/lien-paiement")->assertStatus(409);
         }
         Mail::assertNothingSent();
+    }
+
+    public function test_le_webhook_garde_l_url_du_recu_et_la_fiche_la_montre(): void
+    {
+        $this->equipe();
+        $d = $this->commande();
+        $this->webhook($d)->assertOk();
+
+        $this->assertSame('https://pay.stripe.com/receipts/r1', Paiement::sole()->receipt_url);
+        $this->get("/admin/commandes/{$d->reference}")->assertSee('Voir le reçu Stripe')->assertSee('https://pay.stripe.com/receipts/r1');
+    }
+
+    public function test_la_fiche_n_a_pas_de_lien_de_recu_pour_un_ancien_paiement(): void
+    {
+        $this->equipe();
+        $d = $this->commande();
+        Paiement::create(['devis_id' => $d->id, 'stripe_session_id' => 'cs_old', 'montant' => 62000, 'devise' => 'cad', 'paye_le' => now()]);
+
+        $this->get("/admin/commandes/{$d->reference}")->assertDontSee('Voir le reçu Stripe');
+    }
+
+    public function test_la_commande_recupere_les_recus_manquants(): void
+    {
+        $d = $this->commande();
+        $p = Paiement::create(['devis_id' => $d->id, 'stripe_session_id' => 'cs_old', 'stripe_payment_intent' => 'pi_old', 'montant' => 62000, 'devise' => 'cad', 'paye_le' => now()]);
+
+        $this->artisan('paiements:recus')->assertSuccessful();
+
+        $this->assertSame('https://pay.stripe.com/receipts/r1', $p->fresh()->receipt_url);
     }
 }
