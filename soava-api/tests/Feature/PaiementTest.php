@@ -19,11 +19,13 @@ class PaiementTest extends TestCase
 {
     use CreeUneCommande, RefreshDatabase;
 
+    private $stripe;
+
     protected function setUp(): void
     {
         parent::setUp();
         Mail::fake();
-        $stripe = $this->mock(PaiementStripe::class);
+        $stripe = $this->stripe = $this->mock(PaiementStripe::class);
         $stripe->shouldReceive('frais')->andReturn(['commission' => 1828, 'net' => 60172, 'receipt_url' => 'https://pay.stripe.com/receipts/r1']);
         $stripe->shouldReceive('creerSession')->andReturn('https://checkout.test/s');
     }
@@ -210,5 +212,79 @@ class PaiementTest extends TestCase
         $this->artisan('paiements:recus')->assertSuccessful();
 
         $this->assertSame('https://pay.stripe.com/receipts/r1', $p->fresh()->receipt_url);
+    }
+
+    /** Session Stripe telle que l'API la renvoie, pour la vérification depuis la page « merci ». */
+    private function sessionStripe(Devis $d, array $sur = []): object
+    {
+        return json_decode(json_encode(['id' => 'cs_ok', 'payment_status' => 'paid', 'payment_intent' => 'pi_1', 'amount_total' => 62000, 'currency' => 'cad', 'metadata' => ['devis' => $d->reference], ...$sur]));
+    }
+
+    private function etatAvec(Devis $d, ?string $session, ?string $reference = null)
+    {
+        return $this->withHeaders(['X-Api-Key' => 'cle-de-test', 'Accept' => 'application/json'])
+            ->postJson('/api/paiement/etat', ['reference' => $reference ?? $d->reference, 'session_id' => $session]);
+    }
+
+    public function test_la_page_merci_confirme_seule_un_paiement_que_stripe_atteste(): void
+    {
+        $d = $this->commande();
+        $this->stripe->shouldReceive('session')->with('cs_ok')->andReturn($this->sessionStripe($d));
+
+        $this->etatAvec($d, 'cs_ok')->assertOk()->assertExactJson(['paye' => true]);
+
+        $this->assertSame('paye', $d->fresh()->statut);
+        $this->assertSame(62000, Paiement::sole()->montant);
+        Mail::assertSent(Bordereau::class, 1);
+    }
+
+    public function test_la_verification_et_le_webhook_ne_paient_qu_une_fois(): void
+    {
+        $d = $this->commande();
+        $this->stripe->shouldReceive('session')->andReturn($this->sessionStripe($d));
+
+        $this->etatAvec($d, 'cs_ok')->assertOk();
+        $this->etatAvec($d, 'cs_ok')->assertOk()->assertExactJson(['paye' => true]);
+        $this->webhook($d, ['id' => 'cs_ok'])->assertOk();
+
+        $this->assertSame(1, Paiement::count());
+        Mail::assertSent(Bordereau::class, 1);
+        Mail::assertNotSent(SecondPaiement::class);
+    }
+
+    public function test_une_session_non_payee_ou_au_mauvais_montant_ne_confirme_rien(): void
+    {
+        $d = $this->commande();
+        $this->stripe->shouldReceive('session')->with('cs_impaye')->andReturn($this->sessionStripe($d, ['payment_status' => 'unpaid']));
+        $this->stripe->shouldReceive('session')->with('cs_petit')->andReturn($this->sessionStripe($d, ['amount_total' => 100]));
+        $this->stripe->shouldReceive('session')->with('cs_usd')->andReturn($this->sessionStripe($d, ['currency' => 'usd']));
+
+        foreach (['cs_impaye', 'cs_petit', 'cs_usd'] as $id) {
+            $this->etatAvec($d, $id)->assertExactJson(['paye' => false]);
+        }
+        $this->assertSame(0, Paiement::count());
+        $this->assertSame('en_attente_paiement', $d->fresh()->statut);
+    }
+
+    public function test_la_session_d_une_autre_commande_ne_valide_pas_celle_ci(): void
+    {
+        $payee = $this->commande();
+        $autre = $this->commande();
+        $this->stripe->shouldReceive('session')->andReturn($this->sessionStripe($payee));
+
+        $this->etatAvec($autre, 'cs_ok')->assertExactJson(['paye' => false]);
+
+        $this->assertSame(0, Paiement::count());
+    }
+
+    public function test_une_session_introuvable_ou_mal_formee_ne_confirme_rien(): void
+    {
+        $d = $this->commande();
+        $this->stripe->shouldReceive('session')->with('cs_inconnu')->andReturn(null);
+        $this->stripe->shouldNotReceive('session')->with('pas-une-session');
+
+        $this->etatAvec($d, 'cs_inconnu')->assertExactJson(['paye' => false]);
+        $this->etatAvec($d, 'pas-une-session')->assertStatus(422);
+        $this->assertSame(0, Paiement::count());
     }
 }

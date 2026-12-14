@@ -9,7 +9,7 @@ const PAUSE = 3000;
 const ESSAIS = 15; // environ 45 s
 
 /** Page de retour de Stripe : ne dit « payé » que si le backend a réellement reçu le paiement. */
-export function PaiementEtat({ t, numero }: { t: Dict["paiement"]; numero: string }) {
+export function PaiementEtat({ t, numero, sessionId }: { t: Dict["paiement"]; numero: string; sessionId?: string }) {
   const [etat, setEtat] = useState<"verif" | "paye" | "attente">(numero ? "verif" : "attente");
 
   useEffect(() => {
@@ -17,7 +17,7 @@ export function PaiementEtat({ t, numero }: { t: Dict["paiement"]; numero: strin
     let stop = false;
     (async () => {
       for (let i = 0; i < ESSAIS && !stop; i++) {
-        const r = await fetch("/api/paiement", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reference: numero }) })
+        const r = await fetch("/api/paiement", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reference: numero, session_id: sessionId }) })
           .then((x) => (x.ok ? x.json() : null))
           .catch(() => null);
         if (r?.paye) return setEtat("paye");
@@ -28,7 +28,7 @@ export function PaiementEtat({ t, numero }: { t: Dict["paiement"]; numero: strin
     return () => {
       stop = true;
     };
-  }, [numero]);
+  }, [numero, sessionId]);
 
   const titre = { verif: t.verifTitre, paye: t.merciTitre, attente: t.attenteTitre }[etat];
   const texte = { verif: t.verifTexte, paye: t.merciTexte, attente: t.attenteTexte }[etat].replace("{numero}", numero).replace("  ", " ");

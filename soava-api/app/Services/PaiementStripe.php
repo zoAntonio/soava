@@ -31,9 +31,21 @@ class PaiementStripe
             'customer_email' => $devis->client_courriel,
             'expires_at' => now()->addMinutes(30)->timestamp, // minimum Stripe : une page oubliée ouverte ne peut plus payer
             'locale' => $devis->langue === 'en' ? 'en' : 'fr-CA',
-            'success_url' => "$site/paiement/merci?numero={$devis->reference}",
+            'success_url' => "$site/paiement/merci?numero={$devis->reference}&session_id={CHECKOUT_SESSION_ID}",
             'cancel_url' => "$site/paiement/annule",
         ])->url;
+    }
+
+    /** Session relue chez Stripe (source de vérité) ; null si Stripe ne la connaît pas ou ne répond pas. */
+    public function session(string $id): ?object
+    {
+        try {
+            return $this->client()->checkout->sessions->retrieve($id);
+        } catch (Throwable $ex) {
+            report($ex);
+
+            return null;
+        }
     }
 
     /** Commission et net en cents, et lien du reçu ; nulls si Stripe ne les a pas encore. */
