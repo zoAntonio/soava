@@ -27,7 +27,7 @@ class PaiementStripe
             ]],
             'client_reference_id' => $devis->reference,
             'metadata' => ['devis' => $devis->reference],
-            'payment_intent_data' => ['metadata' => ['devis' => $devis->reference]],
+            'payment_intent_data' => ['description' => "Colis {$devis->reference}", 'metadata' => ['devis' => $devis->reference]],
             'customer_email' => $devis->client_courriel,
             'expires_at' => now()->addMinutes(30)->timestamp, // minimum Stripe : une page oubliée ouverte ne peut plus payer
             'locale' => $devis->langue === 'en' ? 'en' : 'fr-CA',
