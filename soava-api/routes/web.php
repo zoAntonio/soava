@@ -25,6 +25,7 @@ Route::prefix('admin')->middleware('admin.entetes')->group(function () {
         Route::get('/commandes/{devis:reference}/photos/{n}', [AdminController::class, 'photo'])->whereNumber('n');
         Route::get('/commandes/{devis:reference}/packing-slip', [AdminController::class, 'packingSlip']);
         Route::post('/commandes/{devis:reference}/planifier', [AdminController::class, 'planifier']);
+        Route::post('/commandes/{devis:reference}/lien-paiement', [AdminController::class, 'renvoyerLienPaiement']);
         Route::post('/commandes/{devis:reference}/bordereau', [AdminController::class, 'renvoyerBordereau']);
         Route::post('/commandes/{devis:reference}', [AdminController::class, 'modifier']);
         Route::get('/commandes/{devis:reference}/details', [AdminController::class, 'details']);

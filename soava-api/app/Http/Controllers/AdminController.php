@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\Bordereau;
+use App\Mail\FinaliserPaiement;
 use App\Mail\RamassagePlanifie;
 use App\Models\Devis;
 use App\Models\Paiement;
@@ -165,6 +166,16 @@ class AdminController extends Controller
         Mail::to($devis->client_courriel)->send(new Bordereau($devis));
 
         return redirect("/admin/commandes/{$devis->reference}")->with('message', 'Bordereau renvoyé au client.');
+    }
+
+    /** Le client a perdu ou laissé expirer son lien : nouveau lien de 3 jours par courriel. */
+    public function renvoyerLienPaiement(Devis $devis): RedirectResponse
+    {
+        abort_unless($devis->statut === 'en_attente_paiement', 409);
+        Mail::to($devis->client_courriel)->send(new FinaliserPaiement($devis));
+        $this->tracer($devis, ['Lien de paiement' => ''], ['Lien de paiement' => 'renvoyé le '.now()->format('Y-m-d H:i')]);
+
+        return redirect("/admin/commandes/{$devis->reference}")->with('message', 'Nouveau lien de paiement envoyé au client.');
     }
 
     /** État et numéro DHL. */

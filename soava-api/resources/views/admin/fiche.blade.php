@@ -83,6 +83,7 @@
         <h2 id="t-colis">Détails du colis</h2>
         <div class="actions-carte">
           <a class="bouton secondaire" href="{{ $url }}/details">Modifier les détails</a>
+          @if ($d->statut === 'en_attente_paiement')<form method="post" action="{{ $url }}/lien-paiement">@csrf<button class="secondaire">Renvoyer un lien de paiement</button></form>@endif
           @if ($d->paiement)<form method="post" action="{{ $url }}/bordereau">@csrf<button class="secondaire">Renvoyer le bordereau</button></form>@endif
         </div>
         <dl class="details">

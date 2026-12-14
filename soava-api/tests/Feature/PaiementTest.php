@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Mail\Bordereau;
 use App\Mail\DemandeDevisRecue;
+use App\Mail\FinaliserPaiement;
+use App\Models\User;
 use App\Mail\SecondPaiement;
 use App\Models\Devis;
 use App\Models\Paiement;
@@ -126,7 +128,58 @@ class PaiementTest extends TestCase
         $d->changerStatut('paye');
         $this->get($lien)->assertRedirect('https://site.test/paiement/merci?numero='.$d->reference);
 
+        // Lien expiré mais commande déjà payée : le client va vers « merci », pas vers une erreur.
         $this->travel(15)->days();
-        $this->get($lien)->assertForbidden();
+        $this->get($lien)->assertRedirect('https://site.test/paiement/merci?numero='.$d->reference);
+    }
+
+    public function test_un_lien_expire_affiche_l_avertissement_avec_les_contacts(): void
+    {
+        config(['mail.devis_destinataire' => 'equipe@example.com', 'app.contact_telephone' => '514 555 1234']);
+        $d = $this->commande();
+        $lien = URL::temporarySignedRoute('paiement', now()->addDays(3), ['devis' => $d->reference]);
+
+        $this->travel(4)->days();
+        $this->get($lien)->assertForbidden()->assertSee('equipe@example.com')->assertSee('514 555 1234');
+    }
+
+    public function test_un_lien_expire_pour_une_commande_payee_redirige_vers_merci(): void
+    {
+        $d = $this->commande();
+        $lien = URL::temporarySignedRoute('paiement', now()->addDays(3), ['devis' => $d->reference]);
+        $d->changerStatut('paye');
+
+        $this->travel(4)->days();
+        $this->get($lien)->assertRedirect('https://site.test/paiement/merci?numero='.$d->reference);
+    }
+
+    private function equipe(): User
+    {
+        $u = User::factory()->create();
+        $this->actingAs($u);
+
+        return $u;
+    }
+
+    public function test_l_admin_renvoie_un_lien_de_paiement(): void
+    {
+        $this->equipe();
+        $d = $this->commande();
+
+        $this->post("/admin/commandes/{$d->reference}/lien-paiement")->assertRedirect()->assertSessionHas('message');
+
+        Mail::assertSent(FinaliserPaiement::class, fn ($m) => $m->hasTo('jean@example.com'));
+        $this->assertSame(1, $d->modifications()->where('champ', 'Lien de paiement')->count());
+    }
+
+    public function test_pas_de_renvoi_si_payee_ou_annulee(): void
+    {
+        $this->equipe();
+        foreach (['paye', 'annule'] as $statut) {
+            $d = $this->commande();
+            $d->changerStatut($statut);
+            $this->post("/admin/commandes/{$d->reference}/lien-paiement")->assertStatus(409);
+        }
+        Mail::assertNothingSent();
     }
 }
