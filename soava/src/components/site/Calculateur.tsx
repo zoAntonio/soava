@@ -47,7 +47,7 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
   // Réponses figées au moment de « Vérifier » : ce que la personne confirme est exactement ce qui part.
   const [recap, setRecap] = useState<Record<string, string> | null>(null);
 
-  const [commande, setCommande] = useState<{ reference?: string; url?: string | null }>({});
+  const [commande, setCommande] = useState<{ reference?: string }>({});
 
   // La fenêtre de confirmation suit `recap` ; elle se ferme d'elle-même une fois la demande envoyée.
   // Jeton anti-robot (Turnstile) : requis pour envoyer, vérifié par le backend.
@@ -137,14 +137,10 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
       setCause(r?.status === 429 ? "erreurLimite" : r?.status === 403 ? "erreurRobot" : "erreur");
       return setEtat("erreur");
     }
-    const reponse: { reference?: string; url?: string | null } = await r.json();
+    const reponse: { reference?: string } = await r.json();
     setCommande(reponse);
     setEtat("valide");
-    // Le message reste derrière la redirection : utile si Stripe ne s'ouvre pas ou si la personne revient en arrière.
-    setTimeout(() => {
-      setEtat((s) => (s === "valide" ? "envoye" : s));
-      if (reponse.url) window.location.assign(reponse.url);
-    }, 900);
+    setTimeout(() => setEtat((s) => (s === "valide" ? "envoye" : s)), 900);
   };
 
   const mesure = (name: "poids" | "longueur" | "largeur" | "hauteur", label: string, max: number) => (
@@ -239,10 +235,8 @@ export default function Calculateur({ lang, t }: { lang: Lang; t: Dict["devis"] 
               <div role="status" className="fondu-entrant">
                 <p className="text-lg font-medium text-green-ink">{t.merci}</p>
                 <p className="mt-2 font-mono text-2xl text-navy">{commande.reference}</p>
-                <p className="mt-2 text-body">{t.delai}</p>
-                {commande.url && (
-                  <a href={commande.url} className={`${bouton} mt-5 sm:w-auto`}>{t.payer}</a>
-                )}
+                <p className="mt-2 text-body">{t.verifierCourriel}</p>
+                <a href={lang === "en" ? "/en/colis" : "/colis"} className={`${bouton} mt-5 sm:w-auto`}>{t.voirSuivi}</a>
               </div>
             ) : (
               <form ref={formulaire} onSubmit={verifier} className="space-y-6">

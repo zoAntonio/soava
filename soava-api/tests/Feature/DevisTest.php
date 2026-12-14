@@ -123,7 +123,7 @@ class DevisTest extends TestCase
         Mail::fake();
 
         $this->appeler('/api/devis', $this->demande(['total' => 1, 'pays' => 'FR']))
-            ->assertCreated()->assertJsonPath('total', 620)->assertJsonPath('url', 'https://checkout.test/s');
+            ->assertCreated()->assertJsonPath('total', 620)->assertJsonMissingPath('url');
 
         $devis = Devis::sole();
         $this->assertSame(620, $devis->colis->total); // le prix envoyé par le navigateur est ignoré
@@ -145,16 +145,6 @@ class DevisTest extends TestCase
 
         $this->appeler('/api/devis', ['jeton' => $d['jeton'], 'donnees' => json_encode(array_diff_key($d, ['jeton' => 1]))])
             ->assertCreated();
-    }
-
-    public function test_stripe_en_panne_garde_la_commande(): void
-    {
-        Mail::fake();
-        $this->mock(PaiementStripe::class)->shouldReceive('creerSession')->andThrow(new \RuntimeException('stripe'));
-
-        $this->appeler('/api/devis', $this->demande())->assertCreated()->assertJsonPath('url', null);
-
-        $this->assertSame(1, Devis::count());
     }
 
     public function test_l_adresse_est_exigee(): void
