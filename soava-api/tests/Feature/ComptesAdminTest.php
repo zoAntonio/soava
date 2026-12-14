@@ -65,4 +65,53 @@ class ComptesAdminTest extends TestCase
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
             ->assertHeader('Cache-Control', 'no-store, private');
     }
+
+    private function echecs(string $email, int $n, string $mdp = 'faux'): void
+    {
+        for ($i = 1; $i <= $n; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => "10.0.0.$i"])->post('/admin/connexion', ['email' => $email, 'password' => $mdp]);
+        }
+    }
+
+    public function test_cinq_echecs_bloquent_le_compte_meme_avec_le_bon_mot_de_passe(): void
+    {
+        User::factory()->create(['email' => 'aina@example.com', 'password' => 'un-bon-mot-de-passe']);
+        $this->echecs('aina@example.com', 5);
+
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.99'])->post('/admin/connexion', ['email' => 'aina@example.com', 'password' => 'un-bon-mot-de-passe'])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        $this->travel(16)->minutes();
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.98'])->post('/admin/connexion', ['email' => 'aina@example.com', 'password' => 'un-bon-mot-de-passe'])->assertRedirect('/admin');
+    }
+
+    public function test_un_courriel_inconnu_donne_le_meme_message_qu_un_mauvais_mot_de_passe(): void
+    {
+        User::factory()->create(['email' => 'aina@example.com', 'password' => 'un-bon-mot-de-passe']);
+
+        $a = $this->post('/admin/connexion', ['email' => 'aina@example.com', 'password' => 'faux'])->assertSessionHasErrors('email');
+        $b = $this->post('/admin/connexion', ['email' => 'inconnu@example.com', 'password' => 'faux'])->assertSessionHasErrors('email');
+
+        $this->assertSame(session('errors')->first('email'), 'Courriel ou mot de passe incorrect.');
+    }
+
+    public function test_la_reussite_remet_le_compteur_a_zero(): void
+    {
+        User::factory()->create(['email' => 'aina@example.com', 'password' => 'un-bon-mot-de-passe']);
+        $this->echecs('aina@example.com', 4);
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.50'])->post('/admin/connexion', ['email' => 'aina@example.com', 'password' => 'un-bon-mot-de-passe'])->assertRedirect('/admin');
+        auth()->logout();
+
+        $this->echecs('aina@example.com', 4);
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.51'])->post('/admin/connexion', ['email' => 'aina@example.com', 'password' => 'un-bon-mot-de-passe'])->assertRedirect('/admin');
+    }
+
+    public function test_une_injection_sql_dans_le_courriel_est_refusee(): void
+    {
+        $this->post('/admin/connexion', ['email' => "' OR '1'='1' --", 'password' => "' OR '1'='1"])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+        $this->assertSame(0, User::count());
+    }
 }

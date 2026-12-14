@@ -158,3 +158,13 @@
     .sous-titre .barre { @apply my-0 w-48; }
     .dhl { @apply text-base px-3 py-0.5; }
 }
+
+/* Page de connexion : une carte centrée, un seul bouton principal pleine largeur. */
+@layer components {
+    .connexion { @apply max-w-sm mx-auto mt-[8vh]; }
+    .connexion .marque { @apply text-center text-lg font-extrabold tracking-wide text-vert mb-4; }
+    .connexion .carte { @apply p-6 shadow-md; }
+    .connexion h1 { @apply text-2xl mt-0 mb-1; }
+    .connexion .souvenir { @apply flex items-center min-h-11 font-normal; }
+    .connexion .plein { @apply w-full mt-2; }
+}
