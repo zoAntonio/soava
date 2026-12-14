@@ -7,6 +7,8 @@ use App\Http\Middleware\VerifierTurnstile;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use App\Models\Devis;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -22,5 +24,18 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(before: ThrottleRequests::class, prepend: VerifierCleApi::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Lien de paiement expiré ou modifié : jamais une erreur brute pour le client.
+        $exceptions->render(function (InvalidSignatureException $e, $request) {
+            if ($request->route()?->getName() !== 'paiement') {
+                return null;
+            }
+            $ref = $request->route('devis');
+            $devis = $ref instanceof Devis ? $ref : Devis::firstWhere('reference', $ref);
+            $site = config('app.site_url').($devis?->langue === 'en' ? '/en' : '');
+            if ($devis && ! in_array($devis->statut, ['en_attente_paiement', 'annule'])) {
+                return redirect()->away("$site/paiement/merci?numero={$devis->reference}");
+            }
+
+            return response()->view('paiement-expire', ['fr' => $devis?->langue !== 'en'], 403);
+        });
     })->create();

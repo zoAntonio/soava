@@ -22,8 +22,8 @@ export function MonColisPage({ lang }: { lang: Lang }) {
   );
 }
 
-/** Retour de Stripe. La confirmation réelle vient du webhook : cette page ne marque rien comme payé. */
-export function PaiementPage({ lang, paye, numero }: { lang: Lang; paye: boolean; numero?: string }) {
+/** Retour de Stripe. La confirmation vient de Stripe (webhook, ou session relue par le backend) : cette page ne marque rien comme payé elle-même. */
+export function PaiementPage({ lang, paye, numero, sessionId }: { lang: Lang; paye: boolean; numero?: string; sessionId?: string }) {
   const t = dict[lang].paiement;
   const valide = numero && /^SV-[A-Z0-9]{8}$/.test(numero) ? numero : "";
   return (
@@ -31,7 +31,7 @@ export function PaiementPage({ lang, paye, numero }: { lang: Lang; paye: boolean
       <section className={section}>
         <Eyebrow>Soava Express</Eyebrow>
         {paye ? (
-          <PaiementEtat t={t} numero={valide} />
+          <PaiementEtat t={t} numero={valide} sessionId={/^cs_[A-Za-z0-9_]+$/.test(sessionId ?? "") ? sessionId : undefined} />
         ) : (
           <>
             <Heading as="h1" className="!text-[2.6rem] sm:!text-6xl">{t.annuleTitre}</Heading>

@@ -83,6 +83,7 @@
         <h2 id="t-colis">Détails du colis</h2>
         <div class="actions-carte">
           <a class="bouton secondaire" href="{{ $url }}/details">Modifier les détails</a>
+          @if ($d->statut === 'en_attente_paiement')<form method="post" action="{{ $url }}/lien-paiement">@csrf<button class="secondaire">Renvoyer un lien de paiement</button></form>@endif
           @if ($d->paiement)<form method="post" action="{{ $url }}/bordereau">@csrf<button class="secondaire">Renvoyer le bordereau</button></form>@endif
         </div>
         <dl class="details">
@@ -93,7 +94,7 @@
           <div><dt>Contenu</dt>@foreach ($d->articles as $a)<dd>{{ $a['quantite'] }} × {{ $a['description'] }}</dd>@endforeach</div>
           <div><dt>Valeur déclarée</dt><dd>{{ $d->valeur_declaree + 0 }} CAD</dd></div>
           <div><dt>Prix</dt><dd>{{ $d->colis->total }} {{ $d->colis->prix_kg ? 'CAD' : 'Ar' }}</dd></div>
-          <div><dt>Paiement</dt><dd>{{ $d->paiement ? number_format($d->paiement->montant / 100, 2, ',', ' ').' CAD, '.$d->paiement->paye_le->format('Y-m-d H:i') : 'Non payé' }}</dd></div>
+          <div><dt>Paiement</dt><dd>{{ $d->paiement ? number_format($d->paiement->montant / 100, 2, ',', ' ').' CAD, '.$d->paiement->paye_le->format('Y-m-d H:i') : 'Non payé' }}@if ($d->paiement?->receipt_url)<br><a href="{{ $d->paiement->receipt_url }}" target="_blank" rel="noopener">Voir le reçu Stripe</a>@endif</dd></div>
           @if ($d->paiement)
             @php $ecart = (int) ceil(max(config('tarifs.minimum'), $d->colis->poids_facture * $d->colis->prix_kg)) - $d->paiement->montant / 100; @endphp
             @if ($d->colis->prix_kg && $ecart > 0)<div><dt>Écart à réclamer (hors du site)</dt><dd class="erreur">{{ number_format($ecart, 2, ',', ' ') }} CAD</dd></div>@endif

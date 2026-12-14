@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\Bordereau;
+use App\Mail\FinaliserPaiement;
 use App\Mail\RamassagePlanifie;
 use App\Models\Devis;
 use App\Models\Paiement;
@@ -15,7 +16,9 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -31,6 +34,13 @@ class AdminController extends Controller
     public function connecter(Request $request): RedirectResponse
     {
         $d = $request->validate(['email' => 'required|email', 'password' => 'required|string']);
+        // Blocage par compte, en plus de la limite par adresse IP des routes.
+        $cle = 'admin-login:'.Str::lower($d['email']);
+        if (RateLimiter::tooManyAttempts($cle, 5)) {
+            $min = (int) ceil(RateLimiter::availableIn($cle) / 60);
+
+            return back()->withErrors(['email' => "Trop d'essais. Réessayez dans $min minute(s)."])->onlyInput('email');
+        }
         try {
             $ok = Auth::attempt($d + ['actif' => true], $request->boolean('souvenir'));
         } catch (QueryException $e) {
@@ -39,8 +49,11 @@ class AdminController extends Controller
             return back()->withErrors(['email' => 'Connexion impossible pour le moment : la base de données ne répond pas. Réessayez dans un instant ou contactez l\'administrateur.'])->onlyInput('email');
         }
         if (! $ok) {
+            RateLimiter::hit($cle, 900);
+
             return back()->withErrors(['email' => 'Courriel ou mot de passe incorrect.'])->onlyInput('email');
         }
+        RateLimiter::clear($cle);
         $request->session()->regenerate();
 
         return redirect()->intended('/admin');
@@ -165,6 +178,16 @@ class AdminController extends Controller
         Mail::to($devis->client_courriel)->send(new Bordereau($devis));
 
         return redirect("/admin/commandes/{$devis->reference}")->with('message', 'Bordereau renvoyé au client.');
+    }
+
+    /** Le client a perdu ou laissé expirer son lien : nouveau lien de 3 jours par courriel. */
+    public function renvoyerLienPaiement(Devis $devis): RedirectResponse
+    {
+        abort_unless($devis->statut === 'en_attente_paiement', 409);
+        Mail::to($devis->client_courriel)->send(new FinaliserPaiement($devis));
+        $this->tracer($devis, ['Lien de paiement' => ''], ['Lien de paiement' => 'renvoyé le '.now()->format('Y-m-d H:i')]);
+
+        return redirect("/admin/commandes/{$devis->reference}")->with('message', 'Nouveau lien de paiement envoyé au client.');
     }
 
     /** État et numéro DHL. */

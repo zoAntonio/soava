@@ -31,23 +31,35 @@ class PaiementStripe
             'customer_email' => $devis->client_courriel,
             'expires_at' => now()->addMinutes(30)->timestamp, // minimum Stripe : une page oubliée ouverte ne peut plus payer
             'locale' => $devis->langue === 'en' ? 'en' : 'fr-CA',
-            'success_url' => "$site/paiement/merci?numero={$devis->reference}",
+            'success_url' => "$site/paiement/merci?numero={$devis->reference}&session_id={CHECKOUT_SESSION_ID}",
             'cancel_url' => "$site/paiement/annule",
         ])->url;
     }
 
-    /** Commission et net en cents ; nulls si Stripe ne les a pas encore. */
-    public function frais(?string $paymentIntent): array
+    /** Session relue chez Stripe (source de vérité) ; null si Stripe ne la connaît pas ou ne répond pas. */
+    public function session(string $id): ?object
     {
         try {
-            $t = $this->client()->paymentIntents->retrieve($paymentIntent, ['expand' => ['latest_charge.balance_transaction']])
-                ->latest_charge?->balance_transaction;
-
-            return ['commission' => $t?->fee, 'net' => $t?->net];
+            return $this->client()->checkout->sessions->retrieve($id);
         } catch (Throwable $ex) {
             report($ex);
 
-            return ['commission' => null, 'net' => null];
+            return null;
+        }
+    }
+
+    /** Commission et net en cents, et lien du reçu ; nulls si Stripe ne les a pas encore. */
+    public function frais(?string $paymentIntent): array
+    {
+        try {
+            $charge = $this->client()->paymentIntents->retrieve($paymentIntent, ['expand' => ['latest_charge.balance_transaction']])->latest_charge;
+            $t = $charge?->balance_transaction;
+
+            return ['commission' => $t?->fee, 'net' => $t?->net, 'receipt_url' => $charge?->receipt_url];
+        } catch (Throwable $ex) {
+            report($ex);
+
+            return ['commission' => null, 'net' => null, 'receipt_url' => null];
         }
     }
 
